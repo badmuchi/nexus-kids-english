@@ -20,6 +20,7 @@ class BridgeReadingQuestion {
   final List<String> options;
   final int correctIndex;
   final String explanation;
+  final String explanationEn;
 
   const BridgeReadingQuestion({
     required this.prompt,
@@ -27,6 +28,7 @@ class BridgeReadingQuestion {
     required this.options,
     required this.correctIndex,
     required this.explanation,
+    required this.explanationEn,
   });
 }
 
@@ -58,6 +60,7 @@ class BridgeListeningTask {
   final List<String> options;
   final int correctIndex;
   final String rationale;
+  final String rationaleEn;
 
   const BridgeListeningTask({
     required this.id,
@@ -69,6 +72,7 @@ class BridgeListeningTask {
     required this.options,
     required this.correctIndex,
     required this.rationale,
+    required this.rationaleEn,
   });
 }
 

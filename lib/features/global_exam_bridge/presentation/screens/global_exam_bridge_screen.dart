@@ -28,6 +28,9 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
   late final TabController _tabController;
   late final KidVoiceRecorderService _recorder;
 
+  // Language immersion mode: false = RU/EN helper, true = Pure EN immersion
+  bool _englishOnly = false;
+
   // Reading & SRS state
   int _passageIndex = 0;
   final Map<String, int> _readingAnswers = {};
@@ -70,6 +73,8 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
     'although',
   ];
 
+  String _tr(String ru, String en) => _englishOnly ? en : ru;
+
   @override
   void initState() {
     super.initState();
@@ -106,7 +111,12 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
     setState(() => _savedVocabIds.add(item.id));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('«${item.english}» добавлено в колоду SRS!'),
+        content: Text(
+          _tr(
+            '«${item.english}» добавлено в колоду SRS!',
+            '"${item.english}" added to your SRS deck!',
+          ),
+        ),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -181,7 +191,10 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
         'toeflScore': 0,
         'ieltsBand': '0.0',
         'ttr': 0,
-        'advice': 'Напиши хотя бы 3–4 предложения с тезисом и примером, чтобы получить оценку.',
+        'advice': _tr(
+          'Напиши хотя бы 3–4 предложения с тезисом и примером, чтобы получить оценку.',
+          'Write at least 3–4 sentences with a clear thesis and an example to receive a rubric estimate.',
+        ),
       };
     }
     final wordList = trimmed
@@ -203,22 +216,38 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
     final vocabBonus = ttr >= 55 ? 4.0 : (ttr >= 45 ? 2.5 : 1.0);
 
     final rawToefl = (lengthRatio * 18.0 + connectorBonus + vocabBonus).round().clamp(8, 29);
-    final rawIelts = (4.0 + lengthRatio * 2.5 + (connectorsCount * 0.4).clamp(0.0, 1.2) + (ttr >= 55 ? 0.5 : 0.0))
+    final rawIelts = (4.0 +
+            lengthRatio * 2.5 +
+            (connectorsCount * 0.4).clamp(0.0, 1.2) +
+            (ttr >= 55 ? 0.5 : 0.0))
         .clamp(4.0, 8.5);
     final ieltsRounded = (rawIelts * 2).round() / 2;
 
     final tips = <String>[];
     if (totalWords < prompt.targetWords) {
-      tips.add('Добавь ещё ${prompt.targetWords - totalWords} слов (раскрой пример из жизни).');
+      final diff = prompt.targetWords - totalWords;
+      tips.add(_tr(
+        'Добавь ещё $diff слов (раскрой пример из жизни).',
+        'Add ~$diff more words by expanding your real-world example.',
+      ));
     }
     if (connectorsCount < 2) {
-      tips.add('Используй минимум 2–3 связки (Furthermore, However, Consequently).');
+      tips.add(_tr(
+        'Используй минимум 2–3 связки (Furthermore, However, Consequently).',
+        'Use at least 2–3 cohesive devices (e.g., Furthermore, However, Consequently).',
+      ));
     }
     if (ttr < 50) {
-      tips.add('Постарайся заменить повторяющиеся простые слова синонимами.');
+      tips.add(_tr(
+        'Постарайся заменить повторяющиеся простые слова синонимами.',
+        'Replace repeated basic words with more precise academic synonyms.',
+      ));
     }
     if (tips.isEmpty) {
-      tips.add('Отличный баланс объёма, связок и лексики! Сравни свой текст с эталоном ниже.');
+      tips.add(_tr(
+        'Отличный баланс объёма, связок и лексики! Сравни свой текст с эталоном ниже.',
+        'Strong balance of length, cohesion, and vocabulary! Compare with the Band 8.0 / TOEFL 28 model below.',
+      ));
     }
 
     return {
@@ -237,6 +266,30 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
           'TOEFL & IELTS Bridge',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FilterChip(
+              avatar: Icon(
+                _englishOnly ? Icons.language : Icons.translate,
+                size: 16,
+                color: _englishOnly ? Colors.white : AppTheme.primaryColor,
+              ),
+              label: Text(
+                _englishOnly ? 'EN Only' : 'RU / EN',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                  color: _englishOnly ? Colors.white : null,
+                ),
+              ),
+              selected: _englishOnly,
+              selectedColor: const Color(0xFF0F766E),
+              checkmarkColor: Colors.white,
+              onSelected: (val) => setState(() => _englishOnly = val),
+            ),
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
@@ -316,9 +369,12 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                     style: const TextStyle(fontSize: 15, height: 1.55),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
-                    'Академическая лексика (нажми, чтобы отправить в SRS):',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  Text(
+                    _tr(
+                      'Академическая лексика (нажми, чтобы отправить в SRS):',
+                      'Academic Vocabulary (tap to add to SRS deck):',
+                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -326,16 +382,16 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                     runSpacing: 8,
                     children: passage.keyVocabulary.map((vocab) {
                       final isSaved = _savedVocabIds.contains(vocab.id);
+                      final label = _englishOnly
+                          ? vocab.english
+                          : '${vocab.english} — ${vocab.russian}';
                       return ActionChip(
                         avatar: Icon(
                           isSaved ? Icons.check_circle : Icons.add_circle_outline,
                           size: 18,
                           color: isSaved ? Colors.green : AppTheme.primaryColor,
                         ),
-                        label: Text(
-                          '${vocab.english} — ${vocab.russian}',
-                          style: const TextStyle(fontSize: 12),
-                        ),
+                        label: Text(label, style: const TextStyle(fontSize: 12)),
                         backgroundColor: isSaved
                             ? Colors.green.withValues(alpha: 0.12)
                             : AppTheme.primaryColor.withValues(alpha: 0.08),
@@ -422,7 +478,7 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          q.explanation,
+                          _englishOnly ? q.explanationEn : q.explanation,
                           style: const TextStyle(fontSize: 13, height: 1.4),
                         ),
                       ),
@@ -504,8 +560,8 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                           icon: Icon(_isSpeakingAudio ? Icons.stop : Icons.play_arrow_rounded),
                           label: Text(
                             _isSpeakingAudio
-                                ? 'Остановить аудио'
-                                : 'Слушать (${task.accentCode})',
+                                ? _tr('Остановить аудио', 'Stop Audio')
+                                : _tr('Слушать (${task.accentCode})', 'Listen (${task.accentCode})'),
                           ),
                           onPressed: () async {
                             if (_isSpeakingAudio) {
@@ -525,7 +581,11 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                       const SizedBox(width: 10),
                       OutlinedButton(
                         onPressed: () => setState(() => _showTranscript = !_showTranscript),
-                        child: Text(_showTranscript ? 'Скрыть текст' : 'Транскрипт'),
+                        child: Text(
+                          _showTranscript
+                              ? _tr('Скрыть текст', 'Hide Script')
+                              : _tr('Транскрипт', 'Transcript'),
+                        ),
                       ),
                     ],
                   ),
@@ -588,7 +648,7 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                   if (chosen != null) ...[
                     const SizedBox(height: 8),
                     Text(
-                      task.rationale,
+                      _englishOnly ? task.rationaleEn : task.rationale,
                       style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
                     ),
                   ],
@@ -605,11 +665,23 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
     final prompt = ExamBridgeSeed.speakingPrompts
         .firstWhere((e) => e.examType == _speakingTrack);
 
-    const checklistItems = [
-      'Дал чёткий ответ / тезис в первые 5–7 секунд',
-      'Привёл 2 аргумента или конкретный пример из жизни',
-      'Использовал минимум 2 академические связки',
-      'Говорил ровно без длинных пауз до конца таймера',
+    final checklistItems = [
+      _tr(
+        'Дал чёткий ответ / тезис в первые 5–7 секунд',
+        'Delivered a clear thesis / direct answer within the first 5–7 seconds',
+      ),
+      _tr(
+        'Привёл 2 аргумента или конкретный пример из жизни',
+        'Supported my position with 2 reasons or a specific real-life example',
+      ),
+      _tr(
+        'Использовал минимум 2 академические связки',
+        'Used at least 2 cohesive academic transition phrases',
+      ),
+      _tr(
+        'Говорил ровно без длинных пауз до конца таймера',
+        'Maintained steady fluency without long pauses until the timer ended',
+      ),
     ];
 
     return SingleChildScrollView(
@@ -691,19 +763,19 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                 children: [
                   Text(
                     _timerPhase == 'PREP'
-                        ? 'ПОДГОТОВКА (ЗАМЕТКИ)'
+                        ? _tr('ПОДГОТОВКА (ЗАМЕТКИ)', 'PREPARATION (OUTLINE NOTES)')
                         : _timerPhase == 'SPEAK'
-                            ? 'ЗАПИСЬ ОТВЕТА В МИКРОФОН'
+                            ? _tr('ЗАПИСЬ ОТВЕТА В МИКРОФОН', 'SPEAK NOW — RECORDING')
                             : _timerPhase == 'DONE'
-                                ? 'ОТВЕТ ЗАПИСАН'
-                                : 'ГОТОВ К СТАРТУ',
+                                ? _tr('ОТВЕТ ЗАПИСАН', 'RESPONSE RECORDED')
+                                : _tr('ГОТОВ К СТАРТУ', 'READY TO START'),
                     style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.8),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     _timerPhase == 'IDLE'
                         ? '${prompt.prepSeconds}s prep → ${prompt.speakSeconds}s speak'
-                        : '$_secondsLeft сек',
+                        : '$_secondsLeft ${_tr('сек', 'sec')}',
                     style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
                   ),
                   const SizedBox(height: 14),
@@ -715,20 +787,22 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                       FilledButton.icon(
                         icon: const Icon(Icons.play_circle_fill),
                         label: Text(
-                          _timerPhase == 'IDLE' ? 'Запустить таймер экзамена' : 'Перезапустить',
+                          _timerPhase == 'IDLE'
+                              ? _tr('Запустить таймер экзамена', 'Start Exam Timer')
+                              : _tr('Перезапустить', 'Restart'),
                         ),
                         onPressed: () => _startSpeakingCycle(prompt),
                       ),
                       if (_timerPhase == 'PREP' || _timerPhase == 'SPEAK')
                         OutlinedButton.icon(
                           icon: const Icon(Icons.stop),
-                          label: const Text('Стоп'),
+                          label: Text(_tr('Стоп', 'Stop')),
                           onPressed: _stopSpeakingEarly,
                         ),
                       if (_timerPhase == 'DONE')
                         OutlinedButton.icon(
                           icon: const Icon(Icons.volume_up),
-                          label: const Text('Прослушать'),
+                          label: Text(_tr('Прослушать', 'Play Recording')),
                           onPressed: () => _recorder.playRecording(),
                         ),
                     ],
@@ -746,7 +820,10 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Чек-лист самооценки (${_speakingChecklist.length}/${checklistItems.length}):',
+                      _tr(
+                        'Чек-лист самооценки (${_speakingChecklist.length}/${checklistItems.length}):',
+                        'Self-Evaluation Checklist (${_speakingChecklist.length}/${checklistItems.length}):',
+                      ),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     ...List.generate(checklistItems.length, (idx) {
@@ -778,9 +855,12 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Клише высокого балла (Band 7+ / TOEFL 24+):',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  Text(
+                    _tr(
+                      'Клише высокого балла (Band 7+ / TOEFL 24+):',
+                      'High-Scoring Discourse Markers (Band 7+ / TOEFL 24+):',
+                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   ...prompt.usefulPhrases.map(
@@ -917,14 +997,14 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                   color: words >= prompt.targetWords ? Colors.green : null,
                   size: 18,
                 ),
-                label: Text('Слов: $words / ${prompt.targetWords}'),
+                label: Text('${_tr('Слов', 'Words')}: $words / ${prompt.targetWords}'),
               ),
               Chip(
-                label: Text('Связок: ${usedConnectors.length}'),
+                label: Text('${_tr('Связок', 'Connectors')}: ${usedConnectors.length}'),
               ),
               FilledButton.icon(
                 icon: const Icon(Icons.analytics_outlined, size: 18),
-                label: const Text('Оценить по рубрике'),
+                label: Text(_tr('Оценить по рубрике', 'Evaluate Rubric')),
                 onPressed: () => setState(() => _showEvaluation = true),
               ),
             ],
@@ -956,7 +1036,7 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Лексическое разнообразие (TTR): ${eval['ttr']}%',
+                      '${_tr('Лексическое разнообразие (TTR)', 'Lexical Diversity (TTR)')}: ${eval['ttr']}%',
                       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 8),
@@ -976,9 +1056,12 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Опорные фразы (нажми, чтобы вставить в текст):',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  Text(
+                    _tr(
+                      'Опорные фразы (нажми, чтобы вставить в текст):',
+                      'Sentence Starters (tap to insert into your draft):',
+                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                   const SizedBox(height: 8),
                   ...prompt.starterFrames.map(
@@ -1009,8 +1092,11 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                     icon: Icon(_showModelAnswer ? Icons.visibility_off : Icons.auto_awesome),
                     label: Text(
                       _showModelAnswer
-                          ? 'Скрыть эталонный ответ'
-                          : 'Показать эталон (Band 8.0 / TOEFL 28)',
+                          ? _tr('Скрыть эталонный ответ', 'Hide Model Answer')
+                          : _tr(
+                              'Показать эталон (Band 8.0 / TOEFL 28)',
+                              'Show Model Answer (Band 8.0 / TOEFL 28)',
+                            ),
                     ),
                     onPressed: () => setState(() => _showModelAnswer = !_showModelAnswer),
                   ),

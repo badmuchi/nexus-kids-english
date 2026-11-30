@@ -41,6 +41,7 @@ class ExamBridgeSeed {
           correctIndex: 1,
           explanation:
               'В последнем предложении указано, что высокие затраты на электричество делают вертикальные фермы рентабельными в основном для зелени и трав, а не для основных зерновых.',
+          explanationEn: 'The final sentence states that high electricity demands make vertical farms economically viable mainly for leafy greens rather than staple grains.',
         ),
         BridgeReadingQuestion(
           prompt: '[IELTS T/F/NG] Vertical farms completely eliminate the need for any water input.',
@@ -49,6 +50,7 @@ class ExamBridgeSeed {
           correctIndex: 1,
           explanation:
               'FALSE: в тексте сказано "consume up to 90 percent less water" (потребляют на 90% меньше), а не полностью обходятся без воды.',
+          explanationEn: 'FALSE: The passage states they consume up to 90% less water, not zero water.',
         ),
         BridgeReadingQuestion(
           prompt: '[IELTS T/F/NG] Most European governments already subsidize vertical farming projects.',
@@ -57,6 +59,7 @@ class ExamBridgeSeed {
           correctIndex: 2,
           explanation:
               'NOT GIVEN: в тексте ничего не говорится о государственных субсидиях в Европе.',
+          explanationEn: 'NOT GIVEN: European government subsidies are never mentioned in the text.',
         ),
       ],
     ),
@@ -94,6 +97,7 @@ class ExamBridgeSeed {
           correctIndex: 1,
           explanation:
               'В контексте "deploy this living glow for diverse survival strategies" глагол deploy означает «использовать, применять» (utilize).',
+          explanationEn: 'In "deploy this living glow for diverse survival strategies", deploy means to utilize or put to use.',
         ),
         BridgeReadingQuestion(
           prompt: '[IELTS T/F/NG] Bioluminescence generates less wasted heat than traditional incandescent bulbs.',
@@ -102,6 +106,7 @@ class ExamBridgeSeed {
           correctIndex: 0,
           explanation:
               'TRUE: лампы накаливания теряют большую часть энергии в виде тепла, тогда как биологический свет эффективен почти на 100%.',
+          explanationEn: 'TRUE: Incandescent bulbs waste most energy as heat, whereas bioluminescence is nearly 100% efficient.',
         ),
       ],
     ),
@@ -144,6 +149,7 @@ class ExamBridgeSeed {
           correctIndex: 1,
           explanation:
               'В тексте сказано: "when ancient volcanic rivers cooled on the outside while molten rock drained from within".',
+          explanationEn: 'The text explains they formed when volcanic rivers cooled on the outside while molten rock drained from within.',
         ),
         BridgeReadingQuestion(
           prompt: '[IELTS T/F/NG] Engineers plan to use inflatable modules inside the lava tubes.',
@@ -152,6 +158,7 @@ class ExamBridgeSeed {
           correctIndex: 0,
           explanation:
               'TRUE: последнее предложение подтверждает, что базальтовые своды позволят строить базы из лёгких надувных модулей ("lightweight inflatable modules").',
+          explanationEn: 'TRUE: The final sentence confirms habitats can be built from lightweight inflatable modules inside the tubes.',
         ),
       ],
     ),
@@ -194,6 +201,7 @@ class ExamBridgeSeed {
           correctIndex: 1,
           explanation:
               'Лабораторный метод занимал месяцы или годы, тогда как модели глубокого обучения предсказывают структуры за минуты.',
+          explanationEn: 'Laboratory crystallography took months or years, whereas deep-learning models predict structures in minutes.',
         ),
         BridgeReadingQuestion(
           prompt: '[IELTS T/F/NG] AI predictions have completely replaced the need for laboratory testing of new drugs.',
@@ -202,6 +210,7 @@ class ExamBridgeSeed {
           correctIndex: 1,
           explanation:
               'FALSE: в тексте прямо указано, что экспериментальная проверка остаётся необходимой ("experimental verification remains essential").',
+          explanationEn: 'FALSE: The passage explicitly notes that experimental verification remains essential.',
         ),
       ],
     ),
@@ -244,6 +253,7 @@ class ExamBridgeSeed {
           correctIndex: 1,
           explanation:
               'Текст балансирует два вывода: киберспорт развивает зрительное внимание и скорость решений, но без сна и спорта реакция падает.',
+          explanationEn: 'The passage highlights cognitive enhancements in attention and decision-making, while cautioning that sleep and exercise remain vital.',
         ),
         BridgeReadingQuestion(
           prompt: '[IELTS T/F/NG] Elite esports players always score higher on school math exams than traditional athletes.',
@@ -252,6 +262,7 @@ class ExamBridgeSeed {
           correctIndex: 2,
           explanation:
               'NOT GIVEN: про школьные экзамены по математике в тексте ничего не упоминается.',
+          explanationEn: 'NOT GIVEN: School mathematics exams are not mentioned anywhere in the passage.',
         ),
       ],
     ),
@@ -275,6 +286,7 @@ class ExamBridgeSeed {
       correctIndex: 1,
       rationale:
           'Профессор разрешает выдать временный пропуск при условии ("provided"), что один из аспирантов останется в здании для присмотра.',
+          rationaleEn: 'The professor agrees to issue a badge provided a graduate assistant stays in the building to supervise.',
     ),
     BridgeListeningTask(
       id: 'lt_ielts_1',
@@ -293,6 +305,7 @@ class ExamBridgeSeed {
       correctIndex: 1,
       rationale:
           'В британском объявлении чётко указано: "reserve a pod online for up to two hours per day".',
+          rationaleEn: 'The announcement clearly states students may reserve a pod online for up to two hours per day.',
     ),
     BridgeListeningTask(
       id: 'lt_toefl_2',
@@ -311,6 +324,7 @@ class ExamBridgeSeed {
       correctIndex: 1,
       rationale:
           'В лекции объясняется, что эти технологии нужны для сведения старых спутников с орбиты и предотвращения цепных столкновений (синдрома Кесслера).',
+          rationaleEn: 'The lecturer explains these tools drag defunct satellites into the atmosphere to prevent chain-reaction collisions.',
     ),
     BridgeListeningTask(
       id: 'lt_ielts_2',
@@ -329,6 +343,7 @@ class ExamBridgeSeed {
       correctIndex: 1,
       rationale:
           'Гид отмечает, что 80% акведуков проходило под землёй, чтобы защитить воду от испарения и загрязнения врагами.',
+          rationaleEn: 'The guide notes nearly 80% ran underground to protect water from evaporation and enemy contamination.',
     ),
   ];
 
