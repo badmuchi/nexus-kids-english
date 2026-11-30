@@ -8,6 +8,7 @@ import 'core/database/app_database.dart';
 import 'core/logging/app_logger.dart';
 import 'core/settings/app_settings_storage.dart';
 import 'core/theme/app_theme.dart';
+import 'core/settings/immersion_mode_controller.dart';
 import 'features/badges/data/repositories/drift_badges_repository.dart';
 import 'features/badges/domain/repositories/badges_repository.dart';
 import 'features/badges/presentation/badges_bloc.dart';
@@ -61,6 +62,7 @@ import 'features/vpr/presentation/vpr_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ImmersionModeController.instance.init();
 
   const logger = DeveloperAppLogger();
   final settingsStorage = SecureAppSettingsStorage(logger: logger);

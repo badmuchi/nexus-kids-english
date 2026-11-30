@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/audio/voice_recorder_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/settings/immersion_mode_controller.dart';
 import '../../data/speaking_coach_seed.dart';
 import '../../domain/models/speaking_coach_models.dart';
 
@@ -24,20 +25,24 @@ class _SpeakingCoachScreenState extends State<SpeakingCoachScreen> {
   int _turnIndex = 0;
   int? _selectedOptionIndex;
   int _earnedXp = 0;
-  bool _englishOnly = false;
+  bool get _englishOnly => ImmersionModeController.instance.isEnglishOnly;
   bool _isRecording = false;
   bool _hasRecorded = false;
 
   String _tr(String ru, String en) => _englishOnly ? en : ru;
 
+  void _onImmersionChanged() { if (mounted) setState(() {}); }
+
   @override
   void initState() {
     super.initState();
+    ImmersionModeController.instance.addListener(_onImmersionChanged);
     _recorder = KidVoiceRecorderService(audioService: widget.audioService);
   }
 
   @override
   void dispose() {
+    ImmersionModeController.instance.removeListener(_onImmersionChanged);
     widget.audioService.stop();
     _recorder.dispose();
     super.dispose();
@@ -91,30 +96,6 @@ class _SpeakingCoachScreenState extends State<SpeakingCoachScreen> {
           _tr('Разговор по уровням', 'Speaking Coach (A2–C1)'),
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilterChip(
-              avatar: Icon(
-                _englishOnly ? Icons.language : Icons.translate,
-                size: 16,
-                color: _englishOnly ? Colors.white : AppTheme.primaryColor,
-              ),
-              label: Text(
-                _englishOnly ? 'EN Only' : 'RU / EN',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                  color: _englishOnly ? Colors.white : null,
-                ),
-              ),
-              selected: _englishOnly,
-              selectedColor: const Color(0xFF0F766E),
-              checkmarkColor: Colors.white,
-              onSelected: (val) => setState(() => _englishOnly = val),
-            ),
-          ),
-        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),

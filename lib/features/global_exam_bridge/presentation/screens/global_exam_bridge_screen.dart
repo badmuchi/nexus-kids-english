@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/audio/voice_recorder_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/settings/immersion_mode_controller.dart';
 import '../../../srs/domain/entities/srs_card_entity.dart';
 import '../../../srs/domain/repositories/srs_repository.dart';
 import '../../../srs/presentation/srs_bloc.dart';
@@ -29,7 +30,7 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
   late final KidVoiceRecorderService _recorder;
 
   // Language immersion mode: false = RU/EN helper, true = Pure EN immersion
-  bool _englishOnly = false;
+  bool get _englishOnly => ImmersionModeController.instance.isEnglishOnly;
 
   // Reading & SRS state
   int _passageIndex = 0;
@@ -75,9 +76,12 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
 
   String _tr(String ru, String en) => _englishOnly ? en : ru;
 
+  void _onImmersionChanged() { if (mounted) setState(() {}); }
+
   @override
   void initState() {
     super.initState();
+    ImmersionModeController.instance.addListener(_onImmersionChanged);
     _tabController = TabController(length: 4, vsync: this);
     _recorder = KidVoiceRecorderService(audioService: widget.audioService);
     _writingController.addListener(() => setState(() {}));
@@ -85,6 +89,7 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
 
   @override
   void dispose() {
+    ImmersionModeController.instance.removeListener(_onImmersionChanged);
     _speakingTimer?.cancel();
     _writingTimer?.cancel();
     _writingController.dispose();
@@ -266,30 +271,6 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
           'TOEFL & IELTS Bridge',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilterChip(
-              avatar: Icon(
-                _englishOnly ? Icons.language : Icons.translate,
-                size: 16,
-                color: _englishOnly ? Colors.white : AppTheme.primaryColor,
-              ),
-              label: Text(
-                _englishOnly ? 'EN Only' : 'RU / EN',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                  color: _englishOnly ? Colors.white : null,
-                ),
-              ),
-              selected: _englishOnly,
-              selectedColor: const Color(0xFF0F766E),
-              checkmarkColor: Colors.white,
-              onSelected: (val) => setState(() => _englishOnly = val),
-            ),
-          ),
-        ],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
