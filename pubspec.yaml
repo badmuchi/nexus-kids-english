@@ -35,6 +35,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/audio/neural/
     - assets/seed/
     - assets/seed/oge_grammar_seed.json
     - assets/seed/oge_word_formation_seed.json

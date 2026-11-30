@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/services.dart';
 import '../logging/app_logger.dart';
 import 'audio_playback_service.dart';
 import 'just_audio_playback_service.dart';
@@ -13,6 +15,7 @@ class HybridAudioPlaybackService implements AudioPlaybackService {
   bool _isPlaying = false;
   String _currentAccent = 'en-US';
   double _playbackSpeed = 1.0;
+  Set<String>? _bundledAssets;
 
   HybridAudioPlaybackService({
     required JustAudioPlaybackService primaryAudioService,
@@ -24,6 +27,30 @@ class HybridAudioPlaybackService implements AudioPlaybackService {
     _primaryAudioService.isPlayingStream.listen((playing) {
       _setPlaying(playing);
     });
+    unawaited(_loadAssetManifest());
+  }
+
+  Future<void> _loadAssetManifest() async {
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      _bundledAssets = manifest.listAssets().toSet();
+    } catch (_) {
+      _bundledAssets = <String>{};
+    }
+  }
+
+  static String computeNeuralKey(String text, String language) {
+    final normalized = text.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final bytes = utf8.encode('${language.toLowerCase()}|$normalized');
+    int hash = 0x811c9dc5;
+    for (final b in bytes) {
+      hash ^= b;
+      hash = (hash * 0x01000193) & 0xffffffff;
+    }
+    final langTag = language.toLowerCase().contains('gb') || language.toLowerCase().contains('uk')
+        ? 'uk'
+        : 'us';
+    return '${langTag}_${hash.toRadixString(16).padLeft(8, '0')}';
   }
 
   void _setPlaying(bool val) {
@@ -61,7 +88,7 @@ class HybridAudioPlaybackService implements AudioPlaybackService {
     }
 
     if (!success && fallbackText != null && fallbackText.isNotEmpty) {
-      _logger.info('Audio', 'Asset playback fallback to natural TTS: $fallbackText');
+      _logger.info('Audio', 'Asset playback fallback to natural speech: $fallbackText');
       await speakText(fallbackText);
     }
   }
@@ -72,6 +99,18 @@ class HybridAudioPlaybackService implements AudioPlaybackService {
     _setPlaying(true);
     final lang = language ?? _currentAccent;
     final speed = rate ?? _playbackSpeed;
+
+    if (_bundledAssets == null) {
+      await _loadAssetManifest();
+    }
+
+    final neuralPath = 'assets/audio/neural/${computeNeuralKey(text, lang)}.mp3';
+    if (_bundledAssets != null && _bundledAssets!.contains(neuralPath)) {
+      await _primaryAudioService.setSpeed(speed);
+      final ok = await _primaryAudioService.playAsset(neuralPath);
+      if (ok) return;
+    }
+
     await _ttsService.speak(text, language: lang, rate: speed);
   }
 
