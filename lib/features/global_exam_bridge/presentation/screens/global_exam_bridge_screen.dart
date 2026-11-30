@@ -1,8 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/audio/voice_recorder_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../srs/domain/entities/srs_card_entity.dart';
+import '../../../srs/domain/repositories/srs_repository.dart';
+import '../../../srs/presentation/srs_bloc.dart';
+import '../../../srs/presentation/srs_event.dart';
 import '../../data/exam_bridge_seed.dart';
 import '../../domain/models/exam_bridge_models.dart';
 
@@ -23,24 +28,32 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
   late final TabController _tabController;
   late final KidVoiceRecorderService _recorder;
 
+  // Reading & SRS state
   int _passageIndex = 0;
   final Map<String, int> _readingAnswers = {};
+  final Set<String> _savedVocabIds = {};
 
+  // Listening state
   int _listeningIndex = 0;
   final Map<String, int> _listeningAnswers = {};
   bool _showTranscript = false;
   bool _isSpeakingAudio = false;
 
+  // Speaking state
   InternationalExamTrack _speakingTrack = InternationalExamTrack.toefl;
   Timer? _speakingTimer;
   String _timerPhase = 'IDLE';
   int _secondsLeft = 0;
+  final Set<int> _speakingChecklist = {};
 
+  // Writing state
   InternationalExamTrack _writingTrack = InternationalExamTrack.toefl;
   final TextEditingController _writingController = TextEditingController();
   Timer? _writingTimer;
   int _writingSecondsLeft = 600;
   bool _writingTimerRunning = false;
+  bool _showEvaluation = false;
+  bool _showModelAnswer = false;
 
   static const List<String> _academicConnectors = [
     'furthermore',
@@ -75,12 +88,37 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
     super.dispose();
   }
 
+  Future<void> _saveVocabToSrs(BridgeVocabItem item) async {
+    if (_savedVocabIds.contains(item.id)) return;
+    final repo = context.read<SrsRepository>();
+    final card = SrsCardEntity(
+      id: item.id,
+      frontEnglish: item.english,
+      backRussian: item.russian,
+      level: 'B2',
+      category: 'TOEFL / IELTS Bridge',
+      exampleSentence: item.exampleSentence,
+      dueAt: DateTime.now(),
+    );
+    await repo.addCard(card);
+    if (!mounted) return;
+    context.read<SrsBloc>().add(const LoadDueCardsEvent());
+    setState(() => _savedVocabIds.add(item.id));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('«${item.english}» добавлено в колоду SRS!'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
   void _startSpeakingCycle(BridgeSpeakingPrompt prompt) {
     _speakingTimer?.cancel();
     _recorder.reset();
     setState(() {
       _timerPhase = 'PREP';
       _secondsLeft = prompt.prepSeconds;
+      _speakingChecklist.clear();
     });
 
     _speakingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -136,6 +174,61 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
     });
   }
 
+  Map<String, dynamic> _evaluateEssay(String text, BridgeWritingPrompt prompt) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) {
+      return {
+        'toeflScore': 0,
+        'ieltsBand': '0.0',
+        'ttr': 0,
+        'advice': 'Напиши хотя бы 3–4 предложения с тезисом и примером, чтобы получить оценку.',
+      };
+    }
+    final wordList = trimmed
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z\s]'), '')
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    final totalWords = wordList.length;
+    final uniqueWords = wordList.toSet().length;
+    final ttr = totalWords == 0 ? 0 : ((uniqueWords / totalWords) * 100).round();
+
+    final lower = trimmed.toLowerCase();
+    final connectorsCount =
+        _academicConnectors.where((c) => lower.contains(c)).length;
+
+    final lengthRatio = (totalWords / prompt.targetWords).clamp(0.0, 1.2);
+    final connectorBonus = (connectorsCount * 2.5).clamp(0.0, 7.0);
+    final vocabBonus = ttr >= 55 ? 4.0 : (ttr >= 45 ? 2.5 : 1.0);
+
+    final rawToefl = (lengthRatio * 18.0 + connectorBonus + vocabBonus).round().clamp(8, 29);
+    final rawIelts = (4.0 + lengthRatio * 2.5 + (connectorsCount * 0.4).clamp(0.0, 1.2) + (ttr >= 55 ? 0.5 : 0.0))
+        .clamp(4.0, 8.5);
+    final ieltsRounded = (rawIelts * 2).round() / 2;
+
+    final tips = <String>[];
+    if (totalWords < prompt.targetWords) {
+      tips.add('Добавь ещё ${prompt.targetWords - totalWords} слов (раскрой пример из жизни).');
+    }
+    if (connectorsCount < 2) {
+      tips.add('Используй минимум 2–3 связки (Furthermore, However, Consequently).');
+    }
+    if (ttr < 50) {
+      tips.add('Постарайся заменить повторяющиеся простые слова синонимами.');
+    }
+    if (tips.isEmpty) {
+      tips.add('Отличный баланс объёма, связок и лексики! Сравни свой текст с эталоном ниже.');
+    }
+
+    return {
+      'toeflScore': rawToefl,
+      'ieltsBand': ieltsRounded.toStringAsFixed(1),
+      'ttr': ttr,
+      'advice': tips.join(' '),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -148,8 +241,8 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
           controller: _tabController,
           isScrollable: true,
           tabs: const [
-            Tab(icon: Icon(Icons.menu_book_rounded), text: 'Reading'),
-            Tab(icon: Icon(Icons.headphones_rounded), text: 'Listening'),
+            Tab(icon: Icon(Icons.menu_book_rounded), text: 'Reading (5)'),
+            Tab(icon: Icon(Icons.headphones_rounded), text: 'Listening (4)'),
             Tab(icon: Icon(Icons.mic_rounded), text: 'Speaking'),
             Tab(icon: Icon(Icons.edit_note_rounded), text: 'Writing'),
           ],
@@ -175,17 +268,20 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: List.generate(ExamBridgeSeed.passages.length, (idx) {
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: Text('Text ${idx + 1}'),
-                  selected: idx == _passageIndex,
-                  onSelected: (_) => setState(() => _passageIndex = idx),
-                ),
-              );
-            }),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: List.generate(ExamBridgeSeed.passages.length, (idx) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text('Text ${idx + 1}'),
+                    selected: idx == _passageIndex,
+                    onSelected: (_) => setState(() => _passageIndex = idx),
+                  ),
+                );
+              }),
+            ),
           ),
           const SizedBox(height: 12),
           Card(
@@ -221,21 +317,31 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                   ),
                   const SizedBox(height: 14),
                   const Text(
-                    'Academic Vocabulary:',
+                    'Академическая лексика (нажми, чтобы отправить в SRS):',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
-                    runSpacing: 6,
-                    children: passage.keyVocabulary
-                        .map(
-                          (vocab) => Chip(
-                            label: Text(vocab, style: const TextStyle(fontSize: 12)),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        )
-                        .toList(),
+                    runSpacing: 8,
+                    children: passage.keyVocabulary.map((vocab) {
+                      final isSaved = _savedVocabIds.contains(vocab.id);
+                      return ActionChip(
+                        avatar: Icon(
+                          isSaved ? Icons.check_circle : Icons.add_circle_outline,
+                          size: 18,
+                          color: isSaved ? Colors.green : AppTheme.primaryColor,
+                        ),
+                        label: Text(
+                          '${vocab.english} — ${vocab.russian}',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        backgroundColor: isSaved
+                            ? Colors.green.withValues(alpha: 0.12)
+                            : AppTheme.primaryColor.withValues(alpha: 0.08),
+                        onPressed: () => _saveVocabToSrs(vocab),
+                      );
+                    }).toList(),
                   ),
                 ],
               ),
@@ -341,29 +447,32 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: List.generate(ExamBridgeSeed.listeningTasks.length, (idx) {
-              final item = ExamBridgeSeed.listeningTasks[idx];
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: Text(
-                    item.examType == InternationalExamTrack.toefl
-                        ? 'TOEFL (US Audio)'
-                        : 'IELTS (UK Audio)',
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: List.generate(ExamBridgeSeed.listeningTasks.length, (idx) {
+                final item = ExamBridgeSeed.listeningTasks[idx];
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(
+                      item.examType == InternationalExamTrack.toefl
+                          ? 'TOEFL #${idx + 1} (US)'
+                          : 'IELTS #${idx + 1} (UK)',
+                    ),
+                    selected: idx == _listeningIndex,
+                    onSelected: (_) {
+                      widget.audioService.stop();
+                      setState(() {
+                        _listeningIndex = idx;
+                        _showTranscript = false;
+                        _isSpeakingAudio = false;
+                      });
+                    },
                   ),
-                  selected: idx == _listeningIndex,
-                  onSelected: (_) {
-                    widget.audioService.stop();
-                    setState(() {
-                      _listeningIndex = idx;
-                      _showTranscript = false;
-                      _isSpeakingAudio = false;
-                    });
-                  },
-                ),
-              );
-            }),
+                );
+              }),
+            ),
           ),
           const SizedBox(height: 12),
           Card(
@@ -496,6 +605,13 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
     final prompt = ExamBridgeSeed.speakingPrompts
         .firstWhere((e) => e.examType == _speakingTrack);
 
+    const checklistItems = [
+      'Дал чёткий ответ / тезис в первые 5–7 секунд',
+      'Привёл 2 аргумента или конкретный пример из жизни',
+      'Использовал минимум 2 академические связки',
+      'Говорил ровно без длинных пауз до конца таймера',
+    ];
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -522,6 +638,7 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                 _speakingTrack = set.first;
                 _timerPhase = 'IDLE';
                 _secondsLeft = 0;
+                _speakingChecklist.clear();
               });
             },
           ),
@@ -620,6 +737,40 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
               ),
             ),
           ),
+          if (_timerPhase == 'DONE') ...[
+            const SizedBox(height: 14),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Чек-лист самооценки (${_speakingChecklist.length}/${checklistItems.length}):',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    ...List.generate(checklistItems.length, (idx) {
+                      return CheckboxListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(checklistItems[idx], style: const TextStyle(fontSize: 13)),
+                        value: _speakingChecklist.contains(idx),
+                        onChanged: (val) {
+                          setState(() {
+                            if (val == true) {
+                              _speakingChecklist.add(idx);
+                            } else {
+                              _speakingChecklist.remove(idx);
+                            }
+                          });
+                        },
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           Card(
             child: Padding(
@@ -678,6 +829,7 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
 
     final minutes = (_writingSecondsLeft ~/ 60).toString().padLeft(2, '0');
     final seconds = (_writingSecondsLeft % 60).toString().padLeft(2, '0');
+    final eval = _evaluateEssay(_writingController.text, prompt);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -705,6 +857,8 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                 _writingTrack = next;
                 _writingTimerRunning = false;
                 _writingSecondsLeft = nextPrompt.timerMinutes * 60;
+                _showEvaluation = false;
+                _showModelAnswer = false;
               });
             },
           ),
@@ -753,7 +907,9 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
             ),
           ),
           const SizedBox(height: 10),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
               Chip(
                 avatar: Icon(
@@ -763,25 +919,54 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                 ),
                 label: Text('Слов: $words / ${prompt.targetWords}'),
               ),
-              const SizedBox(width: 8),
               Chip(
                 label: Text('Связок: ${usedConnectors.length}'),
               ),
+              FilledButton.icon(
+                icon: const Icon(Icons.analytics_outlined, size: 18),
+                label: const Text('Оценить по рубрике'),
+                onPressed: () => setState(() => _showEvaluation = true),
+              ),
             ],
           ),
-          if (usedConnectors.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 6,
-              children: usedConnectors
-                  .map(
-                    (c) => Chip(
-                      label: Text(c, style: const TextStyle(fontSize: 11)),
-                      backgroundColor: Colors.green.withValues(alpha: 0.12),
-                      visualDensity: VisualDensity.compact,
+          if (_showEvaluation) ...[
+            const SizedBox(height: 12),
+            Card(
+              color: const Color(0xFF1E3A8A).withValues(alpha: 0.08),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'TOEFL Est: ${eval['toeflScore']} / 30',
+                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            'IELTS Band: ${eval['ieltsBand']} / 9.0',
+                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                          ),
+                        ),
+                      ],
                     ),
-                  )
-                  .toList(),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Лексическое разнообразие (TTR): ${eval['ttr']}%',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      eval['advice'] as String,
+                      style: const TextStyle(fontSize: 13, height: 1.4),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
           const SizedBox(height: 12),
@@ -819,6 +1004,30 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                       ),
                     ),
                   ),
+                  const Divider(height: 20),
+                  TextButton.icon(
+                    icon: Icon(_showModelAnswer ? Icons.visibility_off : Icons.auto_awesome),
+                    label: Text(
+                      _showModelAnswer
+                          ? 'Скрыть эталонный ответ'
+                          : 'Показать эталон (Band 8.0 / TOEFL 28)',
+                    ),
+                    onPressed: () => setState(() => _showModelAnswer = !_showModelAnswer),
+                  ),
+                  if (_showModelAnswer) ...[
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.teal.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        prompt.modelAnswer,
+                        style: const TextStyle(fontSize: 13, height: 1.5),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

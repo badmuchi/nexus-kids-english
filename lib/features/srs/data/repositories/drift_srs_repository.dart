@@ -33,6 +33,34 @@ class DriftSrsRepository implements SrsRepository {
   }
 
   @override
+  Future<Result<void>> addCard(SrsCardEntity card) async {
+    try {
+      await _db.into(_db.srsCards).insertOnConflictUpdate(
+            SrsCardsCompanion(
+              id: Value(card.id),
+              frontEnglish: Value(card.frontEnglish),
+              backRussian: Value(card.backRussian),
+              transcriptionIpa: Value(card.transcriptionIpa),
+              level: Value(card.level),
+              category: Value(card.category),
+              exampleSentence: Value(card.exampleSentence),
+              exampleTranslation: Value(card.exampleTranslation),
+              fsrsState: Value(card.fsrsState),
+              stability: Value(card.stability),
+              difficulty: Value(card.difficulty),
+              reps: Value(card.reps),
+              lapses: Value(card.lapses),
+              dueAt: Value(card.dueAt),
+              lastReviewedAt: Value(card.lastReviewedAt),
+            ),
+          );
+      return const Result.success(null);
+    } catch (e, st) {
+      return Result.failure(DatabaseFailure('Failed to add SRS card: $e', st));
+    }
+  }
+
+  @override
   Future<Result<void>> rateCard({
     required String cardId,
     required int rating,

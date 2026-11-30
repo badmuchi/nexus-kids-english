@@ -1,5 +1,19 @@
 enum InternationalExamTrack { toefl, ielts }
 
+class BridgeVocabItem {
+  final String id;
+  final String english;
+  final String russian;
+  final String exampleSentence;
+
+  const BridgeVocabItem({
+    required this.id,
+    required this.english,
+    required this.russian,
+    required this.exampleSentence,
+  });
+}
+
 class BridgeReadingQuestion {
   final String prompt;
   final InternationalExamTrack format;
@@ -21,7 +35,7 @@ class BridgeReadingPassage {
   final String title;
   final String topicTag;
   final String text;
-  final List<String> keyVocabulary;
+  final List<BridgeVocabItem> keyVocabulary;
   final List<BridgeReadingQuestion> questions;
 
   const BridgeReadingPassage({
@@ -88,6 +102,7 @@ class BridgeWritingPrompt {
   final int targetWords;
   final int timerMinutes;
   final List<String> starterFrames;
+  final String modelAnswer;
 
   const BridgeWritingPrompt({
     required this.id,
@@ -97,5 +112,6 @@ class BridgeWritingPrompt {
     required this.targetWords,
     required this.timerMinutes,
     required this.starterFrames,
+    required this.modelAnswer,
   });
 }
