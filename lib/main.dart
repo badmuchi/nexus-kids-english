@@ -9,6 +9,8 @@ import 'core/logging/app_logger.dart';
 import 'core/settings/app_settings_storage.dart';
 import 'core/theme/app_theme.dart';
 import 'core/settings/immersion_mode_controller.dart';
+import 'core/settings/theme_mode_controller.dart';
+import 'core/widgets/global_audio_seek_dock.dart';
 import 'features/badges/data/repositories/drift_badges_repository.dart';
 import 'features/badges/domain/repositories/badges_repository.dart';
 import 'features/badges/presentation/badges_bloc.dart';
@@ -22,6 +24,10 @@ import 'features/ib_myp/data/repositories/drift_ib_repository.dart';
 import 'features/ib_myp/domain/repositories/ib_repository.dart';
 import 'features/ib_myp/presentation/ib_bloc.dart';
 import 'features/ib_myp/presentation/ib_event.dart';
+import 'features/ib_portfolio/data/repositories/drift_ib_portfolio_repository.dart';
+import 'features/ib_portfolio/domain/repositories/ib_portfolio_repository.dart';
+import 'features/ib_portfolio/presentation/ib_portfolio_bloc.dart';
+import 'features/ib_portfolio/presentation/ib_portfolio_event.dart';
 import 'features/ib_speaking/data/repositories/local_ib_speaking_repository.dart';
 import 'features/ib_speaking/domain/repositories/ib_speaking_repository.dart';
 import 'features/ib_speaking/presentation/ib_speaking_bloc.dart';
@@ -38,6 +44,10 @@ import 'features/mascot_wardrobe/data/repositories/local_mascot_wardrobe_reposit
 import 'features/mascot_wardrobe/domain/repositories/mascot_wardrobe_repository.dart';
 import 'features/mascot_wardrobe/presentation/mascot_wardrobe_bloc.dart';
 import 'features/mascot_wardrobe/presentation/mascot_wardrobe_event.dart';
+import 'features/mistakes/data/repositories/drift_mistakes_repository.dart';
+import 'features/mistakes/domain/repositories/mistakes_repository.dart';
+import 'features/mistakes/presentation/mistakes_bloc.dart';
+import 'features/mistakes/presentation/mistakes_event.dart';
 import 'features/oge_exam/data/repositories/drift_oge_exam_repository.dart';
 import 'features/oge_exam/domain/repositories/oge_exam_repository.dart';
 import 'features/oge_exam/presentation/oge_exam_bloc.dart';
@@ -62,10 +72,11 @@ import 'features/vpr/presentation/vpr_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await ImmersionModeController.instance.init();
 
   const logger = DeveloperAppLogger();
   final settingsStorage = SecureAppSettingsStorage(logger: logger);
+  await ImmersionModeController.instance.init(settingsStorage);
+  await ThemeModeController.instance.init(settingsStorage);
   final database = AppDatabase();
 
   // Populate initial seeds if empty
@@ -97,6 +108,8 @@ void main() async {
   final ibWritingRepository = LocalIbWritingRepository();
   final readingLabRepository = LocalReadingLabRepository();
   final mascotDuelRepository = LocalMascotDuelRepository();
+  final mistakesRepository = DriftMistakesRepository(database);
+  final ibPortfolioRepository = DriftIbPortfolioRepository(database);
 
   runApp(
     MyApp(
@@ -118,6 +131,8 @@ void main() async {
       ibWritingRepository: ibWritingRepository,
       readingLabRepository: readingLabRepository,
       mascotDuelRepository: mascotDuelRepository,
+      mistakesRepository: mistakesRepository,
+      ibPortfolioRepository: ibPortfolioRepository,
     ),
   );
 }
@@ -141,6 +156,8 @@ class MyApp extends StatelessWidget {
   final IbWritingRepository ibWritingRepository;
   final ReadingLabRepository readingLabRepository;
   final MascotDuelRepository mascotDuelRepository;
+  final MistakesRepository mistakesRepository;
+  final IbPortfolioRepository ibPortfolioRepository;
 
   const MyApp({
     super.key,
@@ -162,6 +179,8 @@ class MyApp extends StatelessWidget {
     required this.ibWritingRepository,
     required this.readingLabRepository,
     required this.mascotDuelRepository,
+    required this.mistakesRepository,
+    required this.ibPortfolioRepository,
   });
 
   @override
@@ -186,6 +205,8 @@ class MyApp extends StatelessWidget {
         RepositoryProvider<IbWritingRepository>.value(value: ibWritingRepository),
         RepositoryProvider<ReadingLabRepository>.value(value: readingLabRepository),
         RepositoryProvider<MascotDuelRepository>.value(value: mascotDuelRepository),
+        RepositoryProvider<MistakesRepository>.value(value: mistakesRepository),
+        RepositoryProvider<IbPortfolioRepository>.value(value: ibPortfolioRepository),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -234,18 +255,37 @@ class MyApp extends StatelessWidget {
           BlocProvider<MascotDuelBloc>(
             create: (_) => MascotDuelBloc(repository: mascotDuelRepository),
           ),
-        ],
-        child: MaterialApp(
-          title: 'English for Kids (5-7 Grade & IB)',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
-          themeMode: ThemeMode.system,
-          home: DashboardScreen(
-            audioService: audioService,
-            settingsStorage: settingsStorage,
-            examRepository: examRepository,
+          BlocProvider<MistakesBloc>(
+            create: (_) => MistakesBloc(repository: mistakesRepository)..add(const LoadMistakes()),
           ),
+          BlocProvider<IbPortfolioBloc>(
+            create: (_) => IbPortfolioBloc(repository: ibPortfolioRepository)..add(const LoadIbPortfolio()),
+          ),
+        ],
+        child: ValueListenableBuilder<ThemeMode>(
+          valueListenable: ThemeModeController.instance,
+          builder: (context, themeMode, _) {
+            return MaterialApp(
+              title: 'English for Kids (5-7 Grade & IB)',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: themeMode,
+              builder: (context, child) {
+                return Stack(
+                  children: [
+                    if (child != null) child,
+                    GlobalAudioSeekDock(audioService: audioService),
+                  ],
+                );
+              },
+              home: DashboardScreen(
+                audioService: audioService,
+                settingsStorage: settingsStorage,
+                examRepository: examRepository,
+              ),
+            );
+          },
         ),
       ),
     );

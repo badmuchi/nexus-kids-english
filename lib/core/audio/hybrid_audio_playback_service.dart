@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import '../logging/app_logger.dart';
 import 'audio_playback_service.dart';
@@ -12,7 +13,12 @@ class HybridAudioPlaybackService implements AudioPlaybackService {
   final AppLogger _logger;
 
   final _playingController = StreamController<bool>.broadcast();
+  final ValueNotifier<String?> activeTitleNotifier = ValueNotifier<String?>(null);
+  final ValueNotifier<bool> hasActiveAudioNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<double> speedNotifier = ValueNotifier<double>(1.0);
+
   bool _isPlaying = false;
+  bool _usingPrimaryPlayer = false;
   String _currentAccent = 'en-US';
   double _playbackSpeed = 1.0;
   Set<String>? _bundledAssets;
@@ -25,7 +31,9 @@ class HybridAudioPlaybackService implements AudioPlaybackService {
         _ttsService = ttsService,
         _logger = logger {
     _primaryAudioService.isPlayingStream.listen((playing) {
-      _setPlaying(playing);
+      if (_usingPrimaryPlayer) {
+        _setPlaying(playing);
+      }
     });
     unawaited(_loadAssetManifest());
   }
@@ -61,21 +69,57 @@ class HybridAudioPlaybackService implements AudioPlaybackService {
   }
 
   void handleTtsComplete() {
-    _setPlaying(false);
+    if (!_usingPrimaryPlayer) {
+      _setPlaying(false);
+    }
   }
 
   void handleTtsError(String msg) {
-    _setPlaying(false);
+    if (!_usingPrimaryPlayer) {
+      _setPlaying(false);
+    }
     _logger.warning('Audio', 'TTS playback error: $msg');
   }
 
   @override
   Stream<bool> get isPlayingStream => _playingController.stream;
+  bool get isPlaying => _isPlaying;
+  bool get supportsSeek => _usingPrimaryPlayer;
+  Stream<Duration> get positionStream => _primaryAudioService.positionStream;
+  Stream<Duration?> get durationStream => _primaryAudioService.durationStream;
+
+  Future<void> seek(Duration position) async {
+    if (_usingPrimaryPlayer) {
+      await _primaryAudioService.seek(position);
+    }
+  }
+
+  Future<void> seekRelative(Duration offset) async {
+    if (_usingPrimaryPlayer) {
+      await _primaryAudioService.seek(_primaryAudioService.currentPosition + offset);
+    }
+  }
+
+  Future<void> togglePlayPause() async {
+    if (!_usingPrimaryPlayer) {
+      await stop();
+      return;
+    }
+    if (_isPlaying) {
+      await _primaryAudioService.pause();
+    } else {
+      await _primaryAudioService.resume();
+    }
+  }
 
   @override
   Future<void> playAudio(String source, {bool isAsset = false, String? fallbackText}) async {
     await stop();
     _setPlaying(true);
+    _usingPrimaryPlayer = true;
+    activeTitleNotifier.value = fallbackText ?? source.split('/').last;
+    hasActiveAudioNotifier.value = true;
+
     bool success = false;
     try {
       if (isAsset) {
@@ -88,7 +132,7 @@ class HybridAudioPlaybackService implements AudioPlaybackService {
     }
 
     if (!success && fallbackText != null && fallbackText.isNotEmpty) {
-      _logger.info('Audio', 'Asset playback fallback to natural speech: $fallbackText');
+      _logger.info('Audio', 'Asset playback fallback to speech: $fallbackText');
       await speakText(fallbackText);
     }
   }
@@ -106,11 +150,17 @@ class HybridAudioPlaybackService implements AudioPlaybackService {
 
     final neuralPath = 'assets/audio/neural/${computeNeuralKey(text, lang)}.mp3';
     if (_bundledAssets != null && _bundledAssets!.contains(neuralPath)) {
+      _usingPrimaryPlayer = true;
+      activeTitleNotifier.value = text.trim();
+      hasActiveAudioNotifier.value = true;
       await _primaryAudioService.setSpeed(speed);
       final ok = await _primaryAudioService.playAsset(neuralPath);
       if (ok) return;
     }
 
+    _usingPrimaryPlayer = false;
+    activeTitleNotifier.value = text.trim();
+    hasActiveAudioNotifier.value = text.trim().split(' ').length >= 4;
     await _ttsService.speak(text, language: lang, rate: speed);
   }
 
@@ -118,7 +168,10 @@ class HybridAudioPlaybackService implements AudioPlaybackService {
   Future<void> stop() async {
     await _primaryAudioService.stop();
     await _ttsService.stop();
+    _usingPrimaryPlayer = false;
     _setPlaying(false);
+    hasActiveAudioNotifier.value = false;
+    activeTitleNotifier.value = null;
   }
 
   @override
@@ -131,6 +184,7 @@ class HybridAudioPlaybackService implements AudioPlaybackService {
   @override
   Future<void> setPlaybackSpeed(double speed) async {
     _playbackSpeed = speed;
+    speedNotifier.value = speed;
     await _primaryAudioService.setSpeed(speed);
     await _ttsService.setSpeechRate(speed);
   }
@@ -158,6 +212,9 @@ class HybridAudioPlaybackService implements AudioPlaybackService {
     await stop();
     await _primaryAudioService.dispose();
     await _ttsService.dispose();
+    activeTitleNotifier.dispose();
+    hasActiveAudioNotifier.dispose();
+    speedNotifier.dispose();
     await _playingController.close();
   }
 }

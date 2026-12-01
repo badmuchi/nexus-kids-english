@@ -16,6 +16,10 @@ class JustAudioPlaybackService {
         _logger = logger;
 
   Stream<bool> get isPlayingStream => _player.playingStream;
+  Stream<Duration> get positionStream => _player.positionStream;
+  Stream<Duration?> get durationStream => _player.durationStream;
+  Duration get currentPosition => _player.position;
+  Duration? get totalDuration => _player.duration;
 
   Future<bool> playUrl(String url) async {
     try {
@@ -34,16 +38,12 @@ class JustAudioPlaybackService {
 
     if (kIsWeb) {
       try {
-        final byteData = await rootBundle.load(clean);
-        final bytes = byteData.buffer.asUint8List();
-        final base64Audio = base64Encode(bytes);
-        final dataUri = 'data:audio/mpeg;base64,$base64Audio';
-        await _player.setUrl(dataUri);
+        final webAssetUrl = Uri.base.resolve('assets/$clean').toString();
+        await _player.setUrl(webAssetUrl);
         await _player.play();
         return true;
       } on Object catch (e, st) {
-        _logger.error('Audio', 'Web data URI audio playback failed for $clean', e, st);
-        return false;
+        _logger.warning('Audio', 'Web asset URL failed for $clean, trying setAsset', e, st);
       }
     }
 
@@ -52,7 +52,7 @@ class JustAudioPlaybackService {
       await _player.play();
       return true;
     } on Object catch (e, st) {
-      _logger.warning('Audio', 'Native setAsset failed for $clean, trying data URI fallback', e, st);
+      _logger.warning('Audio', 'setAsset failed for $clean, trying base64 fallback', e, st);
       try {
         final byteData = await rootBundle.load(clean);
         final bytes = byteData.buffer.asUint8List();
@@ -63,6 +63,26 @@ class JustAudioPlaybackService {
         return true;
       } catch (_) {}
       return false;
+    }
+  }
+
+  Future<void> seek(Duration position) async {
+    try {
+      final maxDur = _player.duration ?? Duration.zero;
+      final clamped = position < Duration.zero
+          ? Duration.zero
+          : (maxDur > Duration.zero && position > maxDur ? maxDur : position);
+      await _player.seek(clamped);
+    } on Object catch (e, st) {
+      _logger.warning('Audio', 'Error seeking audio', e, st);
+    }
+  }
+
+  Future<void> resume() async {
+    try {
+      await _player.play();
+    } on Object catch (e, st) {
+      _logger.warning('Audio', 'Error resuming audio', e, st);
     }
   }
 

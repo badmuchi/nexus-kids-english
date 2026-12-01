@@ -19,8 +19,29 @@ def compute_neural_key(text: str, language: str) -> str:
     return f"{lang_tag}_{h:08x}"
 
 
+def extract_english_strings_from_json(obj, out: list[str]) -> None:
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            kl = k.lower()
+            if isinstance(v, str) and len(v.strip()) >= 2:
+                # Skip Russian strings and technical IDs
+                if re.search(r"[А-Яа-яЁё]", v):
+                    continue
+                if kl in {
+                    "transcript", "text", "passage", "prompt", "question",
+                    "frontenglish", "front_english", "examplesentence",
+                    "example_sentence", "story", "content", "sentence",
+                    "worda", "wordb", "infinitive", "pastsimple", "pastparticiple",
+                }:
+                    out.append(v.strip())
+            else:
+                extract_english_strings_from_json(v, out)
+    elif isinstance(obj, list):
+        for item in obj:
+            extract_english_strings_from_json(item, out)
+
+
 def collect_items() -> list[tuple[str, str, str, str]]:
-    """Returns list of (text, lang, gender_hint, hash_key)."""
     items: list[tuple[str, str, str]] = []
 
     sc_seed = Path("lib/features/speaking_coach/data/speaking_coach_seed.dart").read_text(encoding="utf-8")
@@ -39,7 +60,6 @@ def collect_items() -> list[tuple[str, str, str, str]]:
             items.append((m_prompt.group(1).replace("\\'", "'"), current_accent, current_gender))
         m_opt = re.search(r"textEn:\s*'((?:\\'|[^'])+)'", line)
         if m_opt:
-            # Student replies voiced by clear US/UK youth-friendly voice
             items.append((m_opt.group(1).replace("\\'", "'"), current_accent, "M" if current_accent == "en-US" else "F"))
 
     eb_seed = Path("lib/features/global_exam_bridge/data/exam_bridge_seed.dart").read_text(encoding="utf-8")
@@ -47,19 +67,21 @@ def collect_items() -> list[tuple[str, str, str, str]]:
         m_acc = re.search(r"accentCode:\s*'([^']+)'", block)
         m_tr = re.search(r"transcript:\s*'((?:\\'|[^'])+)'", block)
         if m_acc and m_tr:
-            acc = m_acc.group(1)
-            items.append((m_tr.group(1).replace("\\'", "'"), acc, "F"))
+            items.append((m_tr.group(1).replace("\\'", "'"), m_acc.group(1), "F"))
 
-    srs_path = Path("assets/seed/srs_seed.json")
-    if srs_path.exists():
-        data = json.loads(srs_path.read_text(encoding="utf-8"))
-        for row in data:
-            en = row.get("frontEnglish") or row.get("front_english") or ""
-            ex = row.get("exampleSentence") or row.get("example_sentence") or ""
-            if en:
-                items.append((en, "en-US", "F"))
-            if ex:
-                items.append((ex, "en-US", "F"))
+    # Parse ALL JSON seeds (OGE, IB MYP, Reading Lab, SRS, Minimal Pairs, Verbs, etc.)
+    for json_file in sorted(Path("assets/seed").glob("*.json")):
+        try:
+            data = json.loads(json_file.read_text(encoding="utf-8"))
+            extracted: list[str] = []
+            extract_english_strings_from_json(data, extracted)
+            # OGE listening often uses UK accent; generate both US & UK keys so accent switch works everywhere
+            for txt in extracted:
+                if len(txt) <= 1800:
+                    items.append((txt, "en-US", "F"))
+                    items.append((txt, "en-GB", "M" if "oge" in json_file.name else "F"))
+        except Exception as e:
+            print(f"⚠️ Пропуск {json_file.name}: {e}")
 
     seen = set()
     unique = []
@@ -92,8 +114,10 @@ def synth_all(entries: list[tuple[str, str, str, str]]) -> None:
 
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
-        for txt, lang, gender, key in entries:
+        for idx, (txt, lang, gender, key) in enumerate(entries, 1):
             out_mp3 = OUT_DIR / f"{key}.mp3"
+            if out_mp3.exists() and out_mp3.stat().st_size > 500:
+                continue
             region = "uk" if ("gb" in lang.lower() or "uk" in lang.lower()) else "us"
             voice = voices[(region, gender)]
             aiff = tmp / f"{key}.aiff"
@@ -109,13 +133,15 @@ def synth_all(entries: list[tuple[str, str, str, str]]) -> None:
                     ["afconvert", "-f", "mp4f", "-d", "aac", "-b", "64000", str(aiff), str(out_mp3)],
                     check=True,
                 )
+            if idx % 50 == 0:
+                print(f"   ...озвучено {idx}/{len(entries)}")
 
 
 def main():
     entries = collect_items()
-    print(f"🎙️ Переозвучиваем все {len(entries)} реплик и текстов премиум-голосами...")
+    print(f"🎙️ Всего уникальных аудиодорожек по всем разделам (ОГЭ, IB, Reading, SRS, Coach): {len(entries)}")
     synth_all(entries)
-    print(f"✅ Готово! Обновлено {len(list(OUT_DIR.glob('*.mp3')))} аудиофайлов в {OUT_DIR}")
+    print(f"✅ Готово! В папке {OUT_DIR} теперь {len(list(OUT_DIR.glob('*.mp3')))} студийных MP3-файлов")
 
 
 if __name__ == "__main__":

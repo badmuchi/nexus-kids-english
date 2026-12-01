@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../core/settings/app_settings_storage.dart';
+import '../../../core/settings/theme_mode_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../badges/presentation/badges_bloc.dart';
 import '../../badges/presentation/badges_event.dart';
@@ -47,6 +48,10 @@ import '../../ib_speaking/presentation/screens/ib_speaking_studio_screen.dart';
 import '../../ib_writing/presentation/screens/ib_writing_studio_screen.dart';
 import '../../reading_lab/presentation/screens/reading_lab_screen.dart';
 import '../../mascot_duel/presentation/screens/mascot_duel_screen.dart';
+import '../../mistakes/presentation/mistakes_bloc.dart';
+import '../../mistakes/presentation/mistakes_event.dart';
+import '../../mistakes/presentation/screens/mistakes_screen.dart';
+import '../../parent_report/presentation/screens/parent_tutor_report_screen.dart';
 import 'screens/exam_readiness_report_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -95,6 +100,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
+          ValueListenableBuilder<ThemeMode>(
+            valueListenable: ThemeModeController.instance,
+            builder: (context, _, __) {
+              final isDark = ThemeModeController.instance.isDarkActive(
+                MediaQuery.platformBrightnessOf(context),
+              );
+              return IconButton(
+                icon: Icon(
+                  isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                  color: isDark ? AppTheme.accentColor : AppTheme.primaryColor,
+                ),
+                tooltip: isDark ? 'Светлая тема' : 'Темная молодежная тема',
+                onPressed: () {
+                  ThemeModeController.instance.toggle(
+                    MediaQuery.platformBrightnessOf(context),
+                  );
+                },
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.emoji_events_outlined, color: AppTheme.accentColor),
             tooltip: 'Мои ачивки',
@@ -256,7 +281,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       const SizedBox(height: 2),
                       Text(
                         'Привет! Готов к тренировке глаголов или новому пазлу предложений?',
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade700, height: 1.3),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          height: 1.3,
+                        ),
                       ),
                     ],
                   ),
@@ -927,40 +956,79 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildSystemGrid(BuildContext context) {
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          child: _buildActionTile(
-            context,
-            title: 'SRS Карточки\nЛексика & Аудио',
-            subtitle: 'Интервалы FSRS',
-            icon: Icons.view_carousel_outlined,
-            color: const Color(0xFFEC4899),
-            onTap: () {
-              context.read<SrsBloc>().add(const LoadDueCardsEvent());
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => SrsScreen(audioService: widget.audioService),
-                ),
-              );
-            },
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: _buildActionTile(
+                context,
+                title: 'SRS Карточки\nЛексика & Аудио',
+                subtitle: 'Интервалы FSRS',
+                icon: Icons.view_carousel_outlined,
+                color: const Color(0xFFEC4899),
+                onTap: () {
+                  context.read<SrsBloc>().add(const LoadDueCardsEvent());
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SrsScreen(audioService: widget.audioService),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: _buildActionTile(
+                context,
+                title: 'Мои цели\nи привычки',
+                subtitle: 'Рубеж 68/68 баллов',
+                icon: Icons.track_changes,
+                color: const Color(0xFF3B82F6),
+                onTap: () {
+                  context.read<GoalsBloc>().add(const LoadGoalsEvent());
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const GoalsScreen()),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: _buildActionTile(
-            context,
-            title: 'Мои цели\nи привычки',
-            subtitle: 'Рубеж 68/68 баллов',
-            icon: Icons.track_changes,
-            color: const Color(0xFF3B82F6),
-            onTap: () {
-              context.read<GoalsBloc>().add(const LoadGoalsEvent());
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const GoalsScreen()),
-              );
-            },
-          ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: _buildActionTile(
+                context,
+                title: 'Кабинет\nрепетитора',
+                subtitle: 'Табель, PDF и экспорт',
+                icon: Icons.assignment_ind_rounded,
+                color: const Color(0xFF7C3AED),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const ParentTutorReportScreen()),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: _buildActionTile(
+                context,
+                title: 'Тетрадь\nошибок',
+                subtitle: 'Блиц-закрепление правил',
+                icon: Icons.fact_check_outlined,
+                color: const Color(0xFFE11D48),
+                onTap: () {
+                  context.read<MistakesBloc>().add(const LoadMistakes());
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const MistakesScreen()),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -999,7 +1067,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600, height: 1.3),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  height: 1.3,
+                ),
               ),
             ],
           ),

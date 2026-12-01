@@ -25,6 +25,9 @@ abstract interface class AppSettingsStorage {
   Future<Set<String>> readCompletedTaskIds();
   Future<void> markTaskCompleted(String taskId);
 
+  Future<bool> readEnglishOnly();
+  Future<void> writeEnglishOnly(bool enabled);
+
   Future<void> clearAll();
 }
 
@@ -36,6 +39,7 @@ class SecureAppSettingsStorage implements AppSettingsStorage {
   static const _keyStreakCount = 'efc_streak_count';
   static const _keyLastActiveDate = 'efc_last_active_date';
   static const _keyCompletedTaskIds = 'efc_completed_task_ids';
+  static const _keyEnglishOnly = 'efc_english_only_mode';
 
   final FlutterSecureStorage _storage;
   final AppLogger _logger;
@@ -184,6 +188,23 @@ class SecureAppSettingsStorage implements AppSettingsStorage {
       final set = await readCompletedTaskIds();
       set.add(taskId);
       await _storage.write(key: _keyCompletedTaskIds, value: jsonEncode(set.toList()));
+    } catch (_) {}
+  }
+
+  @override
+  Future<bool> readEnglishOnly() async {
+    try {
+      final raw = await _storage.read(key: _keyEnglishOnly);
+      return raw == 'true';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> writeEnglishOnly(bool enabled) async {
+    try {
+      await _storage.write(key: _keyEnglishOnly, value: enabled ? 'true' : 'false');
     } catch (_) {}
   }
 
