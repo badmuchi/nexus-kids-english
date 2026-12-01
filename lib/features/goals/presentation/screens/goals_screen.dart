@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../domain/entities/study_goal_entity.dart';
 import '../goals_bloc.dart';
 import '../goals_state.dart';
@@ -10,23 +11,35 @@ class GoalsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Мои цели и трекер ОГЭ / IB'),
-      ),
-      body: BlocBuilder<GoalsBloc, GoalsState>(
-        builder: (context, state) {
-          return switch (state) {
-            GoalsInitial() || GoalsLoading() => const Center(child: CircularProgressIndicator()),
-            GoalsErrorState(message: final m) => Center(child: Text('Ошибка: $m')),
-            GoalsLoaded(goals: final list) => _buildGoalsList(context, list),
-          };
-        },
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: Text(tr('Мои цели и трекер ОГЭ / IB', 'My Goals & Exam Tracker')),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
+            ),
+          ],
+        ),
+        body: BlocBuilder<GoalsBloc, GoalsState>(
+          builder: (context, state) {
+            return switch (state) {
+              GoalsInitial() || GoalsLoading() => const Center(child: CircularProgressIndicator()),
+              GoalsErrorState(message: final m) => Center(child: Text('${tr('Ошибка', 'Error')}: $m')),
+              GoalsLoaded(goals: final list) => _buildGoalsList(context, list, tr),
+            };
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildGoalsList(BuildContext context, List<StudyGoalEntity> goals) {
+  Widget _buildGoalsList(
+    BuildContext context,
+    List<StudyGoalEntity> goals,
+    String Function(String, String) tr,
+  ) {
     return ListView.builder(
       padding: const EdgeInsets.all(20),
       itemCount: goals.length,
@@ -60,7 +73,7 @@ class GoalsScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Осталось: ${goal.deadlineDays} дней',
+                      tr('Осталось: ${goal.deadlineDays} дней', '${goal.deadlineDays} days left'),
                       style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                     ),
                   ],
@@ -80,7 +93,7 @@ class GoalsScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Прогресс: ${goal.currentValue} из ${goal.targetValue} ${goal.unit}',
+                      '${tr('Прогресс', 'Progress')}: ${goal.currentValue} / ${goal.targetValue} ${goal.unit}',
                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                     ),
                     Text(

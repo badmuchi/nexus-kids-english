@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../reading_lab_bloc.dart';
 import '../reading_lab_event.dart';
 import '../reading_lab_state.dart';
@@ -28,36 +29,47 @@ class _ReadingLabScreenState extends State<ReadingLabScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('📚 Reading Lab (Смысловое чтение)'),
-      ),
-      body: BlocBuilder<ReadingLabBloc, ReadingLabState>(
-        builder: (context, state) {
-          return switch (state) {
-            ReadingLabInitial() || ReadingLabLoading() =>
-              const Center(child: CircularProgressIndicator()),
-            ReadingLabErrorState(message: final m) => Center(child: Text('Ошибка: $m')),
-            ReadingLabLoaded() => _buildLoadedBody(context, state),
-          };
-        },
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: Text(tr('📚 Reading Lab (Смысловое чтение)', '📚 Reading Lab (Comprehension)')),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
+            ),
+          ],
+        ),
+        body: BlocBuilder<ReadingLabBloc, ReadingLabState>(
+          builder: (context, state) {
+            return switch (state) {
+              ReadingLabInitial() || ReadingLabLoading() =>
+                const Center(child: CircularProgressIndicator()),
+              ReadingLabErrorState(message: final m) => Center(child: Text('${tr('Ошибка', 'Error')}: $m')),
+              ReadingLabLoaded() => _buildLoadedBody(context, state, tr),
+            };
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildLoadedBody(BuildContext context, ReadingLabLoaded state) {
+  Widget _buildLoadedBody(
+    BuildContext context,
+    ReadingLabLoaded state,
+    String Function(String, String) tr,
+  ) {
     return Column(
       children: [
-        // Grade Filter Chips
         Container(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(
             children: [
-              const Text('Класс: ', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(tr('Класс: ', 'Grade: '), style: const TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(width: 8),
               ChoiceChip(
-                label: const Text('Все'),
+                label: Text(tr('Все', 'All')),
                 selected: state.selectedGrade == null,
                 selectedColor: AppTheme.primaryColor.withAlpha(40),
                 onSelected: (selected) {
@@ -71,7 +83,7 @@ class _ReadingLabScreenState extends State<ReadingLabScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text('$grade класс'),
+                    label: Text(tr('$grade класс', 'Grade $grade')),
                     selected: state.selectedGrade == grade,
                     selectedColor: AppTheme.primaryColor.withAlpha(40),
                     onSelected: (selected) {
@@ -139,7 +151,7 @@ class _ReadingLabScreenState extends State<ReadingLabScreen> {
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                     child: Text(
-                                      '${story.grade} класс',
+                                      tr('${story.grade} класс', 'Grade ${story.grade}'),
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
@@ -172,7 +184,7 @@ class _ReadingLabScreenState extends State<ReadingLabScreen> {
                                 children: [
                                   if (story.isCompleted)
                                     Text(
-                                      'Решено: ${story.quizScore}/${story.questions.length} ⭐',
+                                      '${tr('Решено', 'Score')}: ${story.quizScore}/${story.questions.length} ⭐',
                                       style: const TextStyle(
                                         color: AppTheme.successColor,
                                         fontWeight: FontWeight.bold,
@@ -181,7 +193,7 @@ class _ReadingLabScreenState extends State<ReadingLabScreen> {
                                     )
                                   else
                                     Text(
-                                      '3 вопроса теста',
+                                      tr('3 вопроса теста', '3 quiz questions'),
                                       style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                                     ),
                                   const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.grey),

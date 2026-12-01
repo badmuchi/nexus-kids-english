@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/settings/immersion_mode_controller.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../domain/entities/ib_portfolio_entity.dart';
 import '../ib_portfolio_bloc.dart';
 import '../ib_portfolio_event.dart';
@@ -21,6 +23,7 @@ class _IbPortfolioScreenState extends State<IbPortfolioScreen> {
   }
 
   void _openAddSubmissionDialog() {
+    final tr = ImmersionModeController.instance.tr;
     final formKey = GlobalKey<FormState>();
     String unitTitle = 'Digital Footprint: Who Are We Online?';
     String criterion = 'Criterion D';
@@ -34,7 +37,7 @@ class _IbPortfolioScreenState extends State<IbPortfolioScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text('Добавить работу в портфолио'),
+              title: Text(tr('Добавить работу в портфолио', 'Add Portfolio Submission')),
               content: SingleChildScrollView(
                 child: Form(
                   key: formKey,
@@ -43,7 +46,7 @@ class _IbPortfolioScreenState extends State<IbPortfolioScreen> {
                     children: [
                       DropdownButtonFormField<String>(
                         value: criterion,
-                        decoration: const InputDecoration(labelText: 'Критерий IB'),
+                        decoration: InputDecoration(labelText: tr('Критерий IB', 'IB Criterion')),
                         items: const [
                           DropdownMenuItem(
                               value: 'Criterion A', child: Text('Criterion A: Listening / Audio')),
@@ -58,28 +61,28 @@ class _IbPortfolioScreenState extends State<IbPortfolioScreen> {
                       ),
                       TextFormField(
                         initialValue: unitTitle,
-                        decoration: const InputDecoration(labelText: 'Название юнита'),
+                        decoration: InputDecoration(labelText: tr('Название юнита', 'Unit Title')),
                         onSaved: (v) => unitTitle = v ?? '',
-                        validator: (v) => v == null || v.isEmpty ? 'Заполните поле' : null,
+                        validator: (v) => v == null || v.isEmpty ? tr('Заполните поле', 'Required') : null,
                       ),
                       TextFormField(
-                        decoration: const InputDecoration(labelText: 'Тема работы / эссе'),
+                        decoration: InputDecoration(labelText: tr('Тема работы / эссе', 'Task / Essay Title')),
                         onSaved: (v) => taskTitle = v ?? '',
-                        validator: (v) => v == null || v.isEmpty ? 'Заполните поле' : null,
+                        validator: (v) => v == null || v.isEmpty ? tr('Заполните поле', 'Required') : null,
                       ),
                       TextFormField(
                         maxLines: 4,
-                        decoration: const InputDecoration(
-                          labelText: 'Текст эссе или монолога',
+                        decoration: InputDecoration(
+                          labelText: tr('Текст эссе или монолога', 'Essay / Speech Text'),
                           hintText: 'Paste written response or transcription...',
                         ),
                         onSaved: (v) => content = v ?? '',
-                        validator: (v) => v == null || v.isEmpty ? 'Заполните поле' : null,
+                        validator: (v) => v == null || v.isEmpty ? tr('Заполните поле', 'Required') : null,
                       ),
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          const Text('Оценка (из 8): '),
+                          Text('${tr('Оценка (из 8)', 'Score (out of 8)')}: '),
                           DropdownButton<int>(
                             value: score,
                             items: List.generate(8, (i) => i + 1)
@@ -96,7 +99,7 @@ class _IbPortfolioScreenState extends State<IbPortfolioScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Отмена'),
+                  child: Text(tr('Отмена', 'Cancel')),
                 ),
                 ElevatedButton(
                   onPressed: () {
@@ -115,7 +118,7 @@ class _IbPortfolioScreenState extends State<IbPortfolioScreen> {
                       Navigator.pop(ctx);
                     }
                   },
-                  child: const Text('Сохранить в портфолио'),
+                  child: Text(tr('Сохранить в портфолио', 'Save Submission')),
                 ),
               ],
             );
@@ -127,75 +130,84 @@ class _IbPortfolioScreenState extends State<IbPortfolioScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('IB MYP Portfolio Studio'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            tooltip: 'Добавить работу',
-            onPressed: _openAddSubmissionDialog,
-          ),
-        ],
-      ),
-      body: BlocBuilder<IbPortfolioBloc, IbPortfolioState>(
-        builder: (context, state) {
-          if (state is IbPortfolioLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (state is IbPortfolioError) {
-            return Center(child: Text('Ошибка: ${state.message}'));
-          }
-          if (state is IbPortfolioLoaded) {
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildSummaryCard(state.summary),
-                  const SizedBox(height: 16),
-                  _buildCriteriaGrid(state.summary),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      const Icon(Icons.folder_shared, color: AppTheme.primaryColor),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Работы в портфолио (${state.items.length})',
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                      const Spacer(),
-                      TextButton.icon(
-                        icon: const Icon(Icons.add, size: 18),
-                        label: const Text('Добавить'),
-                        onPressed: _openAddSubmissionDialog,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  if (state.items.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(24.0),
-                      child: Center(
-                        child: Text(
-                          'Портфолио пока пусто. Выполняй задания критериев A–D!',
-                          style: TextStyle(color: Colors.grey),
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: const Text('IB MYP Portfolio Studio'),
+          actions: [
+            const ImmersionModeToggleButton(),
+            IconButton(
+              icon: const Icon(Icons.add),
+              tooltip: tr('Добавить работу', 'Add submission'),
+              onPressed: _openAddSubmissionDialog,
+            ),
+          ],
+        ),
+        body: BlocBuilder<IbPortfolioBloc, IbPortfolioState>(
+          builder: (context, state) {
+            if (state is IbPortfolioLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (state is IbPortfolioError) {
+              return Center(child: Text('${tr('Ошибка', 'Error')}: ${state.message}'));
+            }
+            if (state is IbPortfolioLoaded) {
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildSummaryCard(state.summary, tr),
+                    const SizedBox(height: 16),
+                    _buildCriteriaGrid(state.summary, tr),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        const Icon(Icons.folder_shared, color: AppTheme.primaryColor),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${tr('Работы в портфолио', 'Portfolio Entries')} (${state.items.length})',
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                         ),
-                      ),
-                    )
-                  else
-                    ...state.items.map((item) => _buildPortfolioItemCard(item)),
-                ],
-              ),
-            );
-          }
-          return const SizedBox.shrink();
-        },
+                        const Spacer(),
+                        TextButton.icon(
+                          icon: const Icon(Icons.add, size: 18),
+                          label: Text(tr('Добавить', 'Add')),
+                          onPressed: _openAddSubmissionDialog,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    if (state.items.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.all(24.0),
+                        child: Center(
+                          child: Text(
+                            tr(
+                              'Портфолио пока пусто. Выполняй задания критериев A–D!',
+                              'Portfolio is empty yet. Complete Criteria A–D tasks!',
+                            ),
+                            style: const TextStyle(color: Colors.grey),
+                          ),
+                        ),
+                      )
+                    else
+                      ...state.items.map((item) => _buildPortfolioItemCard(item)),
+                  ],
+                ),
+              );
+            }
+            return const SizedBox.shrink();
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildSummaryCard(IbScoreSummary summary) {
+  Widget _buildSummaryCard(
+    IbScoreSummary summary,
+    String Function(String, String) tr,
+  ) {
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       elevation: 3,
@@ -216,7 +228,7 @@ class _IbPortfolioScreenState extends State<IbPortfolioScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '${summary.totalOutOf32} / 32 баллов',
+                        '${summary.totalOutOf32} / 32 ${tr('баллов', 'pts')}',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 28,
@@ -234,7 +246,7 @@ class _IbPortfolioScreenState extends State<IbPortfolioScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.15),
+                    color: Colors.white.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
                   child: Text(
@@ -254,16 +266,19 @@ class _IbPortfolioScreenState extends State<IbPortfolioScreen> {
     );
   }
 
-  Widget _buildCriteriaGrid(IbScoreSummary summary) {
+  Widget _buildCriteriaGrid(
+    IbScoreSummary summary,
+    String Function(String, String) tr,
+  ) {
     return Row(
       children: [
-        _buildCriteriaBox('Criterion A', 'Слушание', summary.criterionA),
+        _buildCriteriaBox('Criterion A', tr('Слушание', 'Listening'), summary.criterionA),
         const SizedBox(width: 8),
-        _buildCriteriaBox('Criterion B', 'Чтение', summary.criterionB),
+        _buildCriteriaBox('Criterion B', tr('Чтение', 'Reading'), summary.criterionB),
         const SizedBox(width: 8),
-        _buildCriteriaBox('Criterion C', 'Говорение', summary.criterionC),
+        _buildCriteriaBox('Criterion C', tr('Говорение', 'Speaking'), summary.criterionC),
         const SizedBox(width: 8),
-        _buildCriteriaBox('Criterion D', 'Письмо', summary.criterionD),
+        _buildCriteriaBox('Criterion D', tr('Письмо', 'Writing'), summary.criterionD),
       ],
     );
   }
@@ -278,7 +293,7 @@ class _IbPortfolioScreenState extends State<IbPortfolioScreen> {
           border: Border.all(color: Colors.grey.shade200),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.03),
+              color: Colors.black.withValues(alpha: 0.03),
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
@@ -326,7 +341,7 @@ class _IbPortfolioScreenState extends State<IbPortfolioScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppTheme.secondaryColor.withOpacity(0.15),
+                    color: AppTheme.secondaryColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -345,7 +360,7 @@ class _IbPortfolioScreenState extends State<IbPortfolioScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.amber.withOpacity(0.2),
+                    color: Colors.amber.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(

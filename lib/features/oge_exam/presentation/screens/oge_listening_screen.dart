@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../domain/entities/oge_exam_entity.dart';
 import '../../domain/repositories/oge_exam_repository.dart';
 
@@ -50,78 +51,93 @@ class _OgeListeningScreenState extends State<OgeListeningScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('ОГЭ • Аудирование 1–11')),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) {
+        if (_isLoading) {
+          return Scaffold(
+            appBar: AppBar(title: Text(tr('ОГЭ • Аудирование 1–11', 'OGE • Listening 1–11'))),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('ОГЭ • Аудирование 1–11'),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Audio player header
-            Card(
-              color: AppTheme.primaryColor.withValues(alpha: 0.08),
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Row(
-                  children: [
-                    IconButton.filled(
-                      icon: const Icon(Icons.volume_up, size: 28),
-                      onPressed: () => widget.audioService.speakText(_audioScript),
-                    ),
-                    const SizedBox(width: 16),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Аудиозапись ОГЭ (Диалоги 1–4)',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Нажми на кнопку, чтобы прослушать диалоги в оригинальной озвучке.',
-                            style: TextStyle(color: Colors.grey, fontSize: 13),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(tr('ОГЭ • Аудирование 1–11', 'OGE • Listening 1–11')),
+            actions: const [
+              Padding(
+                padding: EdgeInsets.only(right: 12),
+                child: ImmersionModeToggleButton(),
               ),
+            ],
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Card(
+                  color: AppTheme.primaryColor.withValues(alpha: 0.08),
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Row(
+                      children: [
+                        IconButton.filled(
+                          icon: const Icon(Icons.volume_up, size: 28),
+                          onPressed: () => widget.audioService.speakText(_audioScript),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tr('Аудиозапись ОГЭ (Диалоги 1–4)', 'OGE Audio Track (Dialogues 1–4)'),
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                tr(
+                                  'Нажми на кнопку, чтобы прослушать диалоги в оригинальной озвучке.',
+                                  'Tap the speaker button to listen to the native dialogues.',
+                                ),
+                                style: const TextStyle(color: Colors.grey, fontSize: 13),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  tr('Задания 1–4: Выберите правильный вариант', 'Tasks 1–4: Choose the correct option'),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                ..._tasks1_4.map((q) => _buildQuestionCard(q)),
+                const SizedBox(height: 24),
+                Text(
+                  tr(
+                    'Задания 6–11: Заполнение таблицы фактов (Интервью)',
+                    'Tasks 6–11: Complete the Fact Table (Interview)',
+                  ),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                _buildTableSection(tr),
+                const SizedBox(height: 24),
+                ElevatedButton(
+                  onPressed: () {
+                    setState(() => _isSubmitted = true);
+                  },
+                  child: Text(tr('Проверить все ответы раздела', 'Check All Answers')),
+                ),
+              ],
             ),
-            const SizedBox(height: 20),
-            const Text(
-              'Задания 1–4: Выберите правильный вариант',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            ..._tasks1_4.map((q) => _buildQuestionCard(q)),
-            const SizedBox(height: 24),
-            const Text(
-              'Задания 6–11: Заполнение таблицы фактов (Интервью)',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            _buildTableSection(),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () {
-                setState(() => _isSubmitted = true);
-              },
-              child: const Text('Проверить все ответы раздела'),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -185,7 +201,7 @@ class _OgeListeningScreenState extends State<OgeListeningScreen> {
     );
   }
 
-  Widget _buildTableSection() {
+  Widget _buildTableSection(String Function(String, String) tr) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -206,7 +222,7 @@ class _OgeListeningScreenState extends State<OgeListeningScreen> {
                       enabled: !_isSubmitted,
                       decoration: InputDecoration(
                         isDense: true,
-                        hintText: 'Ответ...',
+                        hintText: tr('Ответ...', 'Answer...'),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         suffixIcon: _isSubmitted
                             ? const Icon(Icons.check_circle, color: AppTheme.successColor, size: 20)

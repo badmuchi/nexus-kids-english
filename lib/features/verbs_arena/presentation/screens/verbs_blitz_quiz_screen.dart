@@ -1,7 +1,9 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
+import '../../../../core/settings/immersion_mode_controller.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../domain/entities/irregular_verb_entity.dart';
 
 class VerbsBlitzQuizScreen extends StatefulWidget {
@@ -92,19 +94,20 @@ class _VerbsBlitzQuizScreenState extends State<VerbsBlitzQuizScreen> {
 
   void _showResultsDialog() {
     final earnedXp = _score * 10;
+    final tr = ImmersionModeController.instance.tr;
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('🎉 Блиц завершен!'),
+        title: Text(tr('🎉 Блиц завершен!', '🎉 Blitz Complete!')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text('🦊', style: TextStyle(fontSize: 48)),
             const SizedBox(height: 12),
             Text(
-              'Твой результат: $_score из ${_quizQuestions.length}',
+              tr('Твой результат: $_score из ${_quizQuestions.length}', 'Your score: $_score / ${_quizQuestions.length}'),
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -115,7 +118,7 @@ class _VerbsBlitzQuizScreenState extends State<VerbsBlitzQuizScreen> {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
-                '+$earnedXp XP получено!',
+                '+$earnedXp XP ${tr('получено!', 'earned!')}',
                 style: const TextStyle(color: AppTheme.accentColor, fontWeight: FontWeight.bold),
               ),
             ),
@@ -127,7 +130,7 @@ class _VerbsBlitzQuizScreenState extends State<VerbsBlitzQuizScreen> {
               Navigator.of(ctx).pop();
               Navigator.of(context).pop();
             },
-            child: const Text('В Атлас глаголов'),
+            child: Text(tr('В Атлас глаголов', 'Back to Verbs Atlas')),
           ),
         ],
       ),
@@ -138,104 +141,124 @@ class _VerbsBlitzQuizScreenState extends State<VerbsBlitzQuizScreen> {
   Widget build(BuildContext context) {
     final verb = _quizQuestions[_currentIndex];
     final correctAnswer = _askForV2 ? verb.v2 : verb.v3;
-    final formName = _askForV2 ? '2-ю форму (Past Simple / V2)' : '3-ю форму (Past Participle / V3)';
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Вопрос ${_currentIndex + 1} из ${_quizQuestions.length}'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            LinearProgressIndicator(
-              value: (_currentIndex + 1) / _quizQuestions.length,
-              minHeight: 8,
-              borderRadius: BorderRadius.circular(8),
-              backgroundColor: Colors.grey.shade200,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) {
+        final formName = _askForV2
+            ? tr('2-ю форму (Past Simple / V2)', 'Past Simple (V2)')
+            : tr('3-ю форму (Past Participle / V3)', 'Past Participle (V3)');
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(
+              tr(
+                'Вопрос ${_currentIndex + 1} из ${_quizQuestions.length}',
+                'Question ${_currentIndex + 1} of ${_quizQuestions.length}',
+              ),
             ),
-            const SizedBox(height: 24),
-            Card(
-              elevation: 3,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  children: [
-                    Text(
-                      'Выбери $formName:',
-                      style: TextStyle(color: Colors.grey.shade600, fontSize: 13, fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      verb.v1.toUpperCase(),
-                      style: const TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w900,
-                        color: AppTheme.primaryColor,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      verb.translation,
-                      style: const TextStyle(fontSize: 16, color: Color(0xFF64748B), fontWeight: FontWeight.w500),
-                    ),
-                  ],
+            actions: const [
+              Padding(
+                padding: EdgeInsets.only(right: 12),
+                child: ImmersionModeToggleButton(),
+              ),
+            ],
+          ),
+          body: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                LinearProgressIndicator(
+                  value: (_currentIndex + 1) / _quizQuestions.length,
+                  minHeight: 8,
+                  borderRadius: BorderRadius.circular(8),
+                  backgroundColor: Colors.grey.shade200,
+                  valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
                 ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Expanded(
-              child: GridView.count(
-                crossAxisCount: 2,
-                childAspectRatio: 1.8,
-                crossAxisSpacing: 14,
-                mainAxisSpacing: 14,
-                children: _currentOptions.map((opt) {
-                  Color btnBg = Colors.white;
-                  Color textColor = const Color(0xFF1E293B);
-                  BorderSide border = BorderSide(color: Colors.grey.shade300, width: 1.5);
-
-                  if (_answered) {
-                    if (opt == correctAnswer) {
-                      btnBg = Colors.green.shade50;
-                      border = const BorderSide(color: Colors.green, width: 2.5);
-                      textColor = Colors.green.shade900;
-                    } else if (opt == _selectedOption) {
-                      btnBg = Colors.red.shade50;
-                      border = const BorderSide(color: Colors.red, width: 2.5);
-                      textColor = Colors.red.shade900;
-                    }
-                  }
-
-                  return ElevatedButton(
-                    onPressed: _answered ? null : () => _handleOptionTap(opt),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: btnBg,
-                      elevation: 1,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: border,
-                      ),
+                const SizedBox(height: 24),
+                Card(
+                  elevation: 3,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      children: [
+                        Text(
+                          '${tr('Выбери', 'Choose')} $formName:',
+                          style: TextStyle(color: Colors.grey.shade600, fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          verb.v1.toUpperCase(),
+                          style: const TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.w900,
+                            color: AppTheme.primaryColor,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        if (!englishOnly) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            verb.translation,
+                            style: const TextStyle(fontSize: 16, color: Color(0xFF64748B), fontWeight: FontWeight.w500),
+                          ),
+                        ],
+                      ],
                     ),
-                    child: Text(
-                      opt,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: textColor,
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Expanded(
+                  child: GridView.count(
+                    crossAxisCount: 2,
+                    childAspectRatio: 1.8,
+                    crossAxisSpacing: 14,
+                    mainAxisSpacing: 14,
+                    children: _currentOptions.map((opt) {
+                      Color btnBg = Colors.white;
+                      Color textColor = const Color(0xFF1E293B);
+                      BorderSide border = BorderSide(color: Colors.grey.shade300, width: 1.5);
+
+                      if (_answered) {
+                        if (opt == correctAnswer) {
+                          btnBg = Colors.green.shade50;
+                          border = const BorderSide(color: Colors.green, width: 2.5);
+                          textColor = Colors.green.shade900;
+                        } else if (opt == _selectedOption) {
+                          btnBg = Colors.red.shade50;
+                          border = const BorderSide(color: Colors.red, width: 2.5);
+                          textColor = Colors.red.shade900;
+                        }
+                      }
+
+                      return ElevatedButton(
+                        onPressed: _answered ? null : () => _handleOptionTap(opt),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: btnBg,
+                          elevation: 1,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            side: border,
+                          ),
+                        ),
+                        child: Text(
+                          opt,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: textColor,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../domain/entities/irregular_verb_entity.dart';
 import '../verbs_bloc.dart';
 import '../verbs_event.dart';
@@ -38,61 +39,69 @@ class _VerbsAtlasScreenState extends State<VerbsAtlasScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('⚡ Арена неправильных глаголов'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.flash_on, color: AppTheme.accentColor),
-            tooltip: 'Блиц-квиз',
-            onPressed: () {
-              final state = context.read<VerbsBloc>().state;
-              if (state is VerbsLoaded && state.allVerbs.isNotEmpty) {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => VerbsBlitzQuizScreen(
-                      allVerbs: state.allVerbs,
-                      audioService: widget.audioService,
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: Text(tr('⚡ Арена неправильных глаголов', '⚡ Irregular Verbs Arena')),
+          actions: [
+            const ImmersionModeToggleButton(),
+            IconButton(
+              icon: const Icon(Icons.flash_on, color: AppTheme.accentColor),
+              tooltip: tr('Блиц-квиз', 'Blitz Quiz'),
+              onPressed: () {
+                final state = context.read<VerbsBloc>().state;
+                if (state is VerbsLoaded && state.allVerbs.isNotEmpty) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => VerbsBlitzQuizScreen(
+                        allVerbs: state.allVerbs,
+                        audioService: widget.audioService,
+                      ),
                     ),
+                  );
+                }
+              },
+            ),
+          ],
+        ),
+        body: BlocBuilder<VerbsBloc, VerbsState>(
+          builder: (context, state) {
+            return switch (state) {
+              VerbsInitial() || VerbsLoading() => const Center(child: CircularProgressIndicator()),
+              VerbsErrorState(message: final m) => Center(child: Text('${tr('Ошибка', 'Error')}: $m')),
+              VerbsLoaded() => _buildAtlasBody(context, state, englishOnly, tr),
+            };
+          },
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          backgroundColor: AppTheme.primaryColor,
+          foregroundColor: Colors.white,
+          icon: const Icon(Icons.play_arrow),
+          label: Text(tr('Начать Блиц-квиз!', 'Start Blitz Quiz!')),
+          onPressed: () {
+            final state = context.read<VerbsBloc>().state;
+            if (state is VerbsLoaded && state.allVerbs.isNotEmpty) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => VerbsBlitzQuizScreen(
+                    allVerbs: state.allVerbs,
+                    audioService: widget.audioService,
                   ),
-                );
-              }
-            },
-          ),
-        ],
-      ),
-      body: BlocBuilder<VerbsBloc, VerbsState>(
-        builder: (context, state) {
-          return switch (state) {
-            VerbsInitial() || VerbsLoading() => const Center(child: CircularProgressIndicator()),
-            VerbsErrorState(message: final m) => Center(child: Text('Ошибка: $m')),
-            VerbsLoaded() => _buildAtlasBody(context, state),
-          };
-        },
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppTheme.primaryColor,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.play_arrow),
-        label: const Text('Начать Блиц-квиз!'),
-        onPressed: () {
-          final state = context.read<VerbsBloc>().state;
-          if (state is VerbsLoaded && state.allVerbs.isNotEmpty) {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => VerbsBlitzQuizScreen(
-                  allVerbs: state.allVerbs,
-                  audioService: widget.audioService,
                 ),
-              ),
-            );
-          }
-        },
+              );
+            }
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildAtlasBody(BuildContext context, VerbsLoaded state) {
+  Widget _buildAtlasBody(
+    BuildContext context,
+    VerbsLoaded state,
+    bool englishOnly,
+    String Function(String, String) tr,
+  ) {
     final filtered = state.displayedVerbs.where((v) {
       if (_searchQuery.isEmpty) return true;
       final q = _searchQuery.toLowerCase();
@@ -109,7 +118,7 @@ class _VerbsAtlasScreenState extends State<VerbsAtlasScreen> {
           child: TextField(
             controller: _searchController,
             decoration: InputDecoration(
-              hintText: 'Поиск глагола или перевода...',
+              hintText: tr('Поиск глагола или перевода...', 'Search verb (V1/V2/V3)...'),
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
@@ -131,13 +140,13 @@ class _VerbsAtlasScreenState extends State<VerbsAtlasScreen> {
         _buildRhymeFilter(context, state),
         Expanded(
           child: filtered.isEmpty
-              ? const Center(child: Text('Ничего не найдено'))
+              ? Center(child: Text(tr('Ничего не найдено', 'No verbs found')))
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
                   itemCount: filtered.length,
                   itemBuilder: (context, index) {
                     final verb = filtered[index];
-                    return _buildVerbCard(verb);
+                    return _buildVerbCard(verb, englishOnly, tr);
                   },
                 ),
         ),
@@ -168,7 +177,11 @@ class _VerbsAtlasScreenState extends State<VerbsAtlasScreen> {
     );
   }
 
-  Widget _buildVerbCard(IrregularVerbEntity verb) {
+  Widget _buildVerbCard(
+    IrregularVerbEntity verb,
+    bool englishOnly,
+    String Function(String, String) tr,
+  ) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -188,24 +201,25 @@ class _VerbsAtlasScreenState extends State<VerbsAtlasScreen> {
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E293B),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        verb.translation,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.indigo.shade600,
+                      if (!englishOnly) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          verb.translation,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.indigo.shade400,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.volume_up, color: AppTheme.primaryColor),
-                  tooltip: 'Слушать все 3 формы',
+                  tooltip: tr('Слушать все 3 формы', 'Listen to all 3 forms'),
                   onPressed: () {
                     widget.audioService.speakText('${verb.v1}, ${verb.v2}, ${verb.v3}');
                   },
@@ -216,9 +230,8 @@ class _VerbsAtlasScreenState extends State<VerbsAtlasScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.grey.shade50,
+                color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade200),
               ),
               child: Row(
                 children: [
@@ -227,7 +240,7 @@ class _VerbsAtlasScreenState extends State<VerbsAtlasScreen> {
                   Expanded(
                     child: Text(
                       verb.exampleSentence,
-                      style: TextStyle(fontSize: 13, color: Colors.grey.shade800, fontStyle: FontStyle.italic),
+                      style: const TextStyle(fontSize: 13, fontStyle: FontStyle.italic),
                     ),
                   ),
                   IconButton(

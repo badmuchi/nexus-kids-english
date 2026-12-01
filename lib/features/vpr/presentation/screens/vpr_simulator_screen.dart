@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:english_for_children/features/srs/domain/services/english_answer_evaluator.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../../../core/widgets/interactive_voice_recorder.dart';
-import 'package:english_for_children/features/srs/domain/services/english_answer_evaluator.dart';
 import '../../domain/entities/vpr_task_entity.dart';
 import '../vpr_bloc.dart';
 import '../vpr_event.dart';
@@ -45,57 +46,65 @@ class _VprSimulatorScreenState extends State<VprSimulatorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('🎒 Симулятор ВПР'),
-        centerTitle: false,
-      ),
-      body: Column(
-        children: [
-          _buildGradeSelector(),
-          Expanded(
-            child: BlocBuilder<VprBloc, VprState>(
-              builder: (context, state) {
-                return switch (state) {
-                  VprInitial() || VprLoading() => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                  VprErrorState(message: final msg) => Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24.0),
-                        child: Text(
-                          'Ошибка: $msg',
-                          style: const TextStyle(color: AppTheme.errorColor),
-                          textAlign: TextAlign.center,
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: Text(tr('🎒 Симулятор ВПР', '🎒 VPR Simulator')),
+          centerTitle: false,
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
+            ),
+          ],
+        ),
+        body: Column(
+          children: [
+            _buildGradeSelector(tr),
+            Expanded(
+              child: BlocBuilder<VprBloc, VprState>(
+                builder: (context, state) {
+                  return switch (state) {
+                    VprInitial() || VprLoading() => const Center(
+                        child: CircularProgressIndicator(),
+                      ),
+                    VprErrorState(message: final msg) => Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24.0),
+                          child: Text(
+                            '${tr('Ошибка', 'Error')}: $msg',
+                            style: const TextStyle(color: AppTheme.errorColor),
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                       ),
-                    ),
-                  VprLoaded() => _buildTasksList(context, state),
-                };
-              },
+                    VprLoaded() => _buildTasksList(context, state, englishOnly, tr),
+                  };
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildGradeSelector() {
+  Widget _buildGradeSelector(String Function(String, String) tr) {
     return Container(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
-          const Text(
-            'Класс: ',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          Text(
+            tr('Класс: ', 'Grade: '),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           const SizedBox(width: 8),
           for (final grade in [5, 6, 7]) ...[
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
-                label: Text('$grade класс'),
+                label: Text(tr('$grade класс', 'Grade $grade')),
                 selected: _selectedGrade == grade,
                 selectedColor: AppTheme.primaryColor.withAlpha(50),
                 onSelected: (selected) {
@@ -114,23 +123,32 @@ class _VprSimulatorScreenState extends State<VprSimulatorScreen> {
     );
   }
 
-  Widget _buildTasksList(BuildContext context, VprLoaded state) {
+  Widget _buildTasksList(
+    BuildContext context,
+    VprLoaded state,
+    bool englishOnly,
+    String Function(String, String) tr,
+  ) {
     final completedCount = state.tasks.where((t) => t.isCompleted).length;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _buildSummaryCard(completedCount, state.tasks.length),
+        _buildSummaryCard(completedCount, state.tasks.length, tr),
         const SizedBox(height: 16),
         for (final task in state.tasks) ...[
-          _buildTaskCard(context, task, state.feedbacks[task.id]),
+          _buildTaskCard(context, task, state.feedbacks[task.id], englishOnly, tr),
           const SizedBox(height: 16),
         ],
       ],
     );
   }
 
-  Widget _buildSummaryCard(int completed, int total) {
+  Widget _buildSummaryCard(
+    int completed,
+    int total,
+    String Function(String, String) tr,
+  ) {
     final progress = total > 0 ? completed / total : 0.0;
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -144,11 +162,11 @@ class _VprSimulatorScreenState extends State<VprSimulatorScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Прогресс ВПР $_selectedGrade класс',
+                  tr('Прогресс ВПР $_selectedGrade класс', 'VPR Grade $_selectedGrade Progress'),
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 Text(
-                  '$completed / $total выполнено',
+                  '$completed / $total ${tr('выполнено', 'completed')}',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: AppTheme.primaryColor,
@@ -176,6 +194,8 @@ class _VprSimulatorScreenState extends State<VprSimulatorScreen> {
     BuildContext context,
     VprTaskEntity task,
     EvaluationResult? feedback,
+    bool englishOnly,
+    String Function(String, String) tr,
   ) {
     final controller = _getController(task.id);
 
@@ -223,11 +243,11 @@ class _VprSimulatorScreenState extends State<VprSimulatorScreen> {
                   ),
                 ),
                 if (task.isCompleted)
-                  const Chip(
-                    backgroundColor: Color(0xFFDCFCE7),
+                  Chip(
+                    backgroundColor: const Color(0xFFDCFCE7),
                     label: Text(
-                      'Решено 🎉',
-                      style: TextStyle(
+                      tr('Решено 🎉', 'Solved 🎉'),
+                      style: const TextStyle(
                         color: AppTheme.successColor,
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
@@ -260,13 +280,13 @@ class _VprSimulatorScreenState extends State<VprSimulatorScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Текст задания:',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                        Text(
+                          tr('Текст задания:', 'Task Passage:'),
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                         ),
                         IconButton(
                           icon: const Icon(Icons.volume_up, color: AppTheme.primaryColor),
-                          tooltip: 'Озвучить текст',
+                          tooltip: tr('Озвучить текст', 'Listen to passage'),
                           onPressed: () {
                             widget.audioService.speakText(task.textPassage!);
                           },
@@ -286,7 +306,7 @@ class _VprSimulatorScreenState extends State<VprSimulatorScreen> {
             if (task.taskType == VprTaskType.readingAloud) ...[
               InteractiveVoiceRecorder(
                 audioService: widget.audioService,
-                label: 'Запиши чтение текста вслух (1.5 мин):',
+                label: tr('Запиши чтение текста вслух (1.5 мин):', 'Record reading aloud (1.5 min):'),
               ),
               const SizedBox(height: 12),
               ElevatedButton.icon(
@@ -306,7 +326,7 @@ class _VprSimulatorScreenState extends State<VprSimulatorScreen> {
                       );
                 },
                 icon: const Icon(Icons.check_circle_outline),
-                label: const Text('Я прочитал(а) вслух! ✅'),
+                label: Text(tr('Я прочитал(а) вслух! ✅', 'Done Reading Aloud! ✅')),
               ),
             ] else ...[
               if (task.options.isNotEmpty) ...[
@@ -336,7 +356,7 @@ class _VprSimulatorScreenState extends State<VprSimulatorScreen> {
                     child: TextField(
                       controller: controller,
                       decoration: InputDecoration(
-                        hintText: 'Введи ответ...',
+                        hintText: tr('Введи ответ...', 'Type your answer...'),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       ),
@@ -360,7 +380,7 @@ class _VprSimulatorScreenState extends State<VprSimulatorScreen> {
                             ),
                           );
                     },
-                    child: const Text('Проверить'),
+                    child: Text(tr('Проверить', 'Check')),
                   ),
                 ],
               ),
@@ -389,8 +409,11 @@ class _VprSimulatorScreenState extends State<VprSimulatorScreen> {
                         children: [
                           Text(
                             feedback.isAccepted
-                                ? 'Отлично! Верный ответ! 🌟'
-                                : 'Попробуй еще раз! (Ожидалось: ${feedback.expected})',
+                                ? tr('Отлично! Верный ответ! 🌟', 'Great! Correct answer! 🌟')
+                                : tr(
+                                    'Попробуй еще раз! (Ожидалось: ${feedback.expected})',
+                                    'Try again! (Expected: ${feedback.expected})',
+                                  ),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: feedback.isAccepted
@@ -398,7 +421,7 @@ class _VprSimulatorScreenState extends State<VprSimulatorScreen> {
                                   : AppTheme.errorColor,
                             ),
                           ),
-                          if (task.explanation != null) ...[
+                          if (!englishOnly && task.explanation != null) ...[
                             const SizedBox(height: 4),
                             Text(
                               task.explanation!,

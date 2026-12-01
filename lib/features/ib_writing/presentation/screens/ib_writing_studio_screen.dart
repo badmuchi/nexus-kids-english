@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/theme/app_theme.dart';
 import 'package:english_for_children/features/ib_myp/domain/services/cohesive_devices_analyzer.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../ib_writing_bloc.dart';
 import '../ib_writing_event.dart';
 import '../ib_writing_state.dart';
@@ -31,36 +32,48 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('✍️ IB MYP Writing Studio'),
-      ),
-      body: BlocConsumer<IbWritingBloc, IbWritingState>(
-        listener: (context, state) {
-          if (state is IbWritingLoaded) {
-            final task = state.currentTask;
-            if (task != null && task.id != _lastLoadedTaskId) {
-              _lastLoadedTaskId = task.id;
-              _textController.text = state.currentText;
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: const Text('✍️ IB MYP Writing Studio'),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
+            ),
+          ],
+        ),
+        body: BlocConsumer<IbWritingBloc, IbWritingState>(
+          listener: (context, state) {
+            if (state is IbWritingLoaded) {
+              final task = state.currentTask;
+              if (task != null && task.id != _lastLoadedTaskId) {
+                _lastLoadedTaskId = task.id;
+                _textController.text = state.currentText;
+              }
             }
-          }
-        },
-        builder: (context, state) {
-          return switch (state) {
-            IbWritingInitial() || IbWritingLoading() =>
-              const Center(child: CircularProgressIndicator()),
-            IbWritingErrorState(message: final m) => Center(child: Text('Ошибка: $m')),
-            IbWritingLoaded() => _buildLoadedBody(context, state),
-          };
-        },
+          },
+          builder: (context, state) {
+            return switch (state) {
+              IbWritingInitial() || IbWritingLoading() =>
+                const Center(child: CircularProgressIndicator()),
+              IbWritingErrorState(message: final m) => Center(child: Text('${tr('Ошибка', 'Error')}: $m')),
+              IbWritingLoaded() => _buildLoadedBody(context, state, tr),
+            };
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildLoadedBody(BuildContext context, IbWritingLoaded state) {
+  Widget _buildLoadedBody(
+    BuildContext context,
+    IbWritingLoaded state,
+    String Function(String, String) tr,
+  ) {
     final task = state.currentTask;
     if (task == null) {
-      return const Center(child: Text('Задания по письму не найдены'));
+      return Center(child: Text(tr('Задания по письму не найдены', 'No writing tasks found')));
     }
 
     final analysis = state.analysis;
@@ -70,7 +83,6 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // Task selection chips
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -93,8 +105,6 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
           ),
         ),
         const SizedBox(height: 16),
-
-        // Brief Card
         Card(
           elevation: 2,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -117,7 +127,7 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
                       ),
                     ),
                     Text(
-                      '${task.minWords}–${task.maxWords} слов',
+                      '${task.minWords}–${task.maxWords} ${tr('слов', 'words')}',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                   ],
@@ -138,9 +148,9 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
                   style: const TextStyle(fontSize: 14, height: 1.4),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Чек-лист требований:',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                Text(
+                  tr('Чек-лист требований:', 'Requirements Checklist:'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
                 const SizedBox(height: 6),
                 ...task.requiredPrompts.map(
@@ -161,8 +171,6 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
           ),
         ),
         const SizedBox(height: 16),
-
-        // Editor & Live Word Count
         Card(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
@@ -173,9 +181,9 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Текст работы (Criterion D):',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    Text(
+                      tr('Текст работы (Criterion D):', 'Your Essay (Criterion D):'),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -186,7 +194,7 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        '$wordsCount слов (цель: ${task.minWords}-${task.maxWords})',
+                        '$wordsCount ${tr('слов (цель', 'words (target')}: ${task.minWords}-${task.maxWords})',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -203,7 +211,10 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
                   controller: _textController,
                   maxLines: 10,
                   decoration: InputDecoration(
-                    hintText: 'Пиши свой текст здесь на английском языке...',
+                    hintText: tr(
+                      'Пиши свой текст здесь на английском языке...',
+                      'Write your response in English here...',
+                    ),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   onChanged: (text) {
@@ -224,7 +235,7 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
                             );
                       },
                       icon: const Icon(Icons.lightbulb_outline, size: 18),
-                      label: const Text('Вставить шаблон'),
+                      label: Text(tr('Вставить шаблон', 'Insert Template')),
                     ),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
@@ -243,12 +254,15 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              'Черновик сохранен! Оценка связности: ${score.toStringAsFixed(1)}/8. +50 XP! 🎉',
+                              tr(
+                                'Черновик сохранен! Оценка связности: ${score.toStringAsFixed(1)}/8. +50 XP! 🎉',
+                                'Draft saved! Cohesion score: ${score.toStringAsFixed(1)}/8. +50 XP! 🎉',
+                              ),
                             ),
                           ),
                         );
                       },
-                      child: const Text('Сохранить и оценить'),
+                      child: Text(tr('Сохранить и оценить', 'Save & Score')),
                     ),
                   ],
                 ),
@@ -257,8 +271,6 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
           ),
         ),
         const SizedBox(height: 16),
-
-        // Live Cohesive Devices Tracker
         if (analysis != null) ...[
           Card(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -270,25 +282,28 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Row(
+                      Row(
                         children: [
-                          Icon(Icons.auto_awesome, color: AppTheme.accentColor),
-                          SizedBox(width: 8),
+                          const Icon(Icons.auto_awesome, color: AppTheme.accentColor),
+                          const SizedBox(width: 8),
                           Text(
-                            'Анализатор связности текста:',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                            tr('Анализатор связности текста:', 'Cohesion Analyzer:'),
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                           ),
                         ],
                       ),
                       Text(
-                        '${analysis.cohesionScoreOutOf8.toStringAsFixed(1)} / 8 баллов',
+                        '${analysis.cohesionScoreOutOf8.toStringAsFixed(1)} / 8 ${tr('баллов', 'pts')}',
                         style: const TextStyle(fontWeight: FontWeight.w900, color: AppTheme.primaryColor),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Найдено связующих слов: ${analysis.foundDevices.length} (${analysis.uniqueCategoriesCount} категорий)',
+                    tr(
+                      'Найдено связующих слов: ${analysis.foundDevices.length} (${analysis.uniqueCategoriesCount} категорий)',
+                      'Cohesive devices found: ${analysis.foundDevices.length} (${analysis.uniqueCategoriesCount} categories)',
+                    ),
                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
@@ -305,14 +320,17 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
                     )
                   else
                     Text(
-                      'Пока нет связующих слов. Попробуй добавить: however, furthermore, because, therefore.',
+                      tr(
+                        'Пока нет связующих слов. Попробуй добавить: however, furthermore, because, therefore.',
+                        'No linkers detected yet. Try adding: however, furthermore, because, therefore.',
+                      ),
                       style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                     ),
                   if (analysis.suggestions.isNotEmpty) ...[
                     const Divider(height: 20),
-                    const Text(
-                      '💡 Советы по улучшению (IB MYP):',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    Text(
+                      tr('💡 Советы по улучшению (IB MYP):', '💡 Improvement Tips (IB MYP):'),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                     const SizedBox(height: 6),
                     ...analysis.suggestions.map((s) => Padding(

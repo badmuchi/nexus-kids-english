@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../../../core/widgets/interactive_voice_recorder.dart';
 import '../../domain/entities/ib_speaking_entity.dart';
 import '../ib_speaking_bloc.dart';
@@ -56,7 +57,6 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
         setState(() {
           _isRunning = false;
           if (_isPreparation) {
-            // Auto-switch to speaking phase
             _isPreparation = false;
             _secondsLeft = 90;
           } else {
@@ -95,33 +95,44 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('🎙️ IB MYP Speaking Studio'),
-      ),
-      body: BlocBuilder<IbSpeakingBloc, IbSpeakingState>(
-        builder: (context, state) {
-          return switch (state) {
-            IbSpeakingInitial() || IbSpeakingLoading() =>
-              const Center(child: CircularProgressIndicator()),
-            IbSpeakingErrorState(message: final m) => Center(child: Text('Ошибка: $m')),
-            IbSpeakingLoaded() => _buildLoadedBody(context, state),
-          };
-        },
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: const Text('🎙️ IB MYP Speaking Studio'),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
+            ),
+          ],
+        ),
+        body: BlocBuilder<IbSpeakingBloc, IbSpeakingState>(
+          builder: (context, state) {
+            return switch (state) {
+              IbSpeakingInitial() || IbSpeakingLoading() =>
+                const Center(child: CircularProgressIndicator()),
+              IbSpeakingErrorState(message: final m) => Center(child: Text('${tr('Ошибка', 'Error')}: $m')),
+              IbSpeakingLoaded() => _buildLoadedBody(context, state, tr),
+            };
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildLoadedBody(BuildContext context, IbSpeakingLoaded state) {
+  Widget _buildLoadedBody(
+    BuildContext context,
+    IbSpeakingLoaded state,
+    String Function(String, String) tr,
+  ) {
     final task = state.currentTask;
     if (task == null) {
-      return const Center(child: Text('Задания устной части не найдены'));
+      return Center(child: Text(tr('Задания устной части не найдены', 'No speaking tasks found')));
     }
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // Task switcher chips
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -145,8 +156,6 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
           ),
         ),
         const SizedBox(height: 16),
-
-        // Visual Illustration Card
         Card(
           elevation: 2,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -177,7 +186,7 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
                       Chip(
                         backgroundColor: const Color(0xFFDCFCE7),
                         label: Text(
-                          '${task.scoreOutOf8}/8 баллов ⭐',
+                          '${task.scoreOutOf8}/8 ${tr('баллов', 'pts')} ⭐',
                           style: const TextStyle(
                             color: AppTheme.successColor,
                             fontWeight: FontWeight.bold,
@@ -211,8 +220,6 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
           ),
         ),
         const SizedBox(height: 16),
-
-        // Interactive Speaking Timer
         Card(
           color: _isPreparation ? const Color(0xFFEFF6FF) : const Color(0xFFFEF3C7),
           shape: RoundedRectangleBorder(
@@ -230,7 +237,9 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      _isPreparation ? '⏳ Фаза 1: Подготовка (1 мин)' : '🗣️ Фаза 2: Ответ (1.5 мин)',
+                      _isPreparation
+                          ? tr('⏳ Фаза 1: Подготовка (1 мин)', '⏳ Phase 1: Preparation (1 min)')
+                          : tr('🗣️ Фаза 2: Ответ (1.5 мин)', '🗣️ Phase 2: Speaking (1.5 min)'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
@@ -264,13 +273,15 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
                           }
                         },
                         icon: Icon(_isRunning ? Icons.pause : Icons.play_arrow),
-                        label: Text(_isRunning ? 'Пауза' : 'Старт таймера'),
+                        label: Text(
+                          _isRunning ? tr('Пауза', 'Pause') : tr('Старт таймера', 'Start Timer'),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     IconButton.filledTonal(
                       icon: const Icon(Icons.refresh),
-                      tooltip: 'Сбросить',
+                      tooltip: tr('Сбросить', 'Reset'),
                       onPressed: () => _resetTimer(task),
                     ),
                   ],
@@ -280,15 +291,11 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
           ),
         ),
         const SizedBox(height: 16),
-
-        // Voice recorder practice
         InteractiveVoiceRecorder(
           audioService: widget.audioService,
-          label: 'Запись твоего ответа (Picture Description):',
+          label: tr('Запись твоего ответа (Picture Description):', 'Record your response (Picture Description):'),
         ),
         const SizedBox(height: 16),
-
-        // Guiding questions
         Card(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
@@ -296,13 +303,15 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.help_outline, color: AppTheme.primaryColor),
-                    SizedBox(width: 8),
-                    Text(
-                      'Опорные вопросы (Guiding Questions):',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    const Icon(Icons.help_outline, color: AppTheme.primaryColor),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        tr('Опорные вопросы (Guiding Questions):', 'Guiding Questions:'),
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
                     ),
                   ],
                 ),
@@ -318,7 +327,7 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
                             icon: const Icon(Icons.volume_up, size: 20, color: AppTheme.primaryColor),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
-                            tooltip: 'Послушать вопрос',
+                            tooltip: tr('Послушать вопрос', 'Listen to question'),
                             onPressed: () => widget.audioService.speakText(q),
                           ),
                         ],
@@ -329,8 +338,6 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
           ),
         ),
         const SizedBox(height: 16),
-
-        // Phrase Bank
         Card(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
@@ -338,13 +345,15 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.chat_bubble_outline, color: AppTheme.secondaryColor),
-                    SizedBox(width: 8),
-                    Text(
-                      'Банк речевых клише (Speech Bank):',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    const Icon(Icons.chat_bubble_outline, color: AppTheme.secondaryColor),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        tr('Банк речевых клише (Speech Bank):', 'Speaking Phrase Bank:'),
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
                     ),
                   ],
                 ),
@@ -365,8 +374,6 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
           ),
         ),
         const SizedBox(height: 16),
-
-        // Sample Model Response
         Card(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
@@ -377,9 +384,11 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      '🌟 Эталонный ответ (8/8 баллов):',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    Expanded(
+                      child: Text(
+                        tr('🌟 Эталонный ответ (8/8 баллов):', '🌟 Model Response (8/8 Band):'),
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      ),
                     ),
                     TextButton(
                       onPressed: () {
@@ -387,7 +396,9 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
                           _showSampleAnswer = !_showSampleAnswer;
                         });
                       },
-                      child: Text(_showSampleAnswer ? 'Скрыть' : 'Показать'),
+                      child: Text(
+                        _showSampleAnswer ? tr('Скрыть', 'Hide') : tr('Показать', 'Show'),
+                      ),
                     ),
                   ],
                 ),
@@ -405,7 +416,7 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
                     ),
                     onPressed: () => widget.audioService.speakText(task.sampleAnswer),
                     icon: const Icon(Icons.volume_up),
-                    label: const Text('Слушать эталон целиком'),
+                    label: Text(tr('Слушать эталон целиком', 'Listen to Full Model')),
                   ),
                 ],
               ],
@@ -413,8 +424,6 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
           ),
         ),
         const SizedBox(height: 16),
-
-        // Criterion C Rubric Score Submission
         Card(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
@@ -422,13 +431,16 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Оценка Criterion C: Speaking (1-8 баллов)',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                Text(
+                  tr('Оценка Criterion C: Speaking (1-8 баллов)', 'Criterion C Self-Assessment (1–8)'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Самооценка или оценка наставника: уверенность речи, организация и использование речевых клише.',
+                  tr(
+                    'Самооценка или оценка наставника: уверенность речи, организация и использование речевых клише.',
+                    'Rate fluency, clarity, organization, and use of speaking linkers.',
+                  ),
                   style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
                 ),
                 Slider(
@@ -459,11 +471,16 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
                           );
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Балл $_selfScore/8 сохранен! +50 XP получено! 🎉'),
+                          content: Text(
+                            tr(
+                              'Балл $_selfScore/8 сохранен! +50 XP получено! 🎉',
+                              'Score $_selfScore/8 saved! +50 XP earned! 🎉',
+                            ),
+                          ),
                         ),
                       );
                     },
-                    child: Text('Сохранить результат ($_selfScore / 8)'),
+                    child: Text('${tr('Сохранить результат', 'Save Score')} ($_selfScore / 8)'),
                   ),
                 ),
               ],

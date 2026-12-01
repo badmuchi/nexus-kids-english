@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
+import '../../../../core/settings/immersion_mode_controller.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/confetti_overlay.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../domain/entities/mascot_accessory_entity.dart';
 import '../mascot_wardrobe_bloc.dart';
 import '../mascot_wardrobe_event.dart';
@@ -24,24 +26,33 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('🏆 Достижения и Бейджи'),
-      ),
-      body: BlocBuilder<MascotWardrobeBloc, MascotWardrobeState>(
-        builder: (context, state) {
-          return switch (state) {
-            MascotWardrobeInitial() || MascotWardrobeLoading() =>
-              const Center(child: CircularProgressIndicator()),
-            MascotWardrobeErrorState(message: final m) => Center(child: Text('Ошибка: $m')),
-            MascotWardrobeLoaded(badges: final list) => _buildBadgesGrid(context, list),
-          };
-        },
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: Text(tr('🏆 Достижения и Бейджи', '🏆 Achievements & Badges')),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
+            ),
+          ],
+        ),
+        body: BlocBuilder<MascotWardrobeBloc, MascotWardrobeState>(
+          builder: (context, state) {
+            return switch (state) {
+              MascotWardrobeInitial() || MascotWardrobeLoading() =>
+                const Center(child: CircularProgressIndicator()),
+              MascotWardrobeErrorState(message: final m) => Center(child: Text('${tr('Ошибка', 'Error')}: $m')),
+              MascotWardrobeLoaded(badges: final list) => _buildBadgesGrid(context, list),
+            };
+          },
+        ),
       ),
     );
   }
 
   void _showBadgeCelebrationDialog(BuildContext context, BadgeEntity badge) {
+    final tr = ImmersionModeController.instance.tr;
     if (badge.isUnlocked) {
       try {
         context.read<HybridAudioPlaybackService>().playBadgeEarnedSound();
@@ -86,8 +97,8 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                   ),
                   child: Text(
                     badge.isUnlocked
-                        ? '🎉 Награда разблокирована! Отличная работа!'
-                        : '🔒 Продолжай тренировки, чтобы открыть этот бейдж!',
+                        ? tr('🎉 Награда разблокирована! Отличная работа!', '🎉 Badge unlocked! Great job!')
+                        : tr('🔒 Продолжай тренировки, чтобы открыть этот бейдж!', '🔒 Keep practicing to unlock this badge!'),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: badge.isUnlocked ? const Color(0xFFB45309) : Colors.grey.shade700,
@@ -101,7 +112,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Супер!'),
+                child: Text(tr('Супер!', 'Awesome!')),
               ),
             ],
           ),

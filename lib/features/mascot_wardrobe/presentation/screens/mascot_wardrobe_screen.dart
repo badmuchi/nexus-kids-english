@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../../sparky_progress/presentation/sparky_progress_bloc.dart';
 import '../../../sparky_progress/presentation/sparky_progress_event.dart';
 import '../../../sparky_progress/presentation/sparky_progress_state.dart';
@@ -28,62 +29,70 @@ class _MascotWardrobeScreenState extends State<MascotWardrobeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('🦊 Гардероб Спарки'),
-        actions: [
-          BlocBuilder<SparkyProgressBloc, SparkyProgressState>(
-            builder: (context, sparkyState) {
-              final xp = sparkyState is SparkyProgressLoaded
-                  ? sparkyState.bundle.stats.xp
-                  : 0;
-              return Padding(
-                padding: const EdgeInsets.only(right: 14),
-                child: Chip(
-                  avatar: const Icon(Icons.bolt, color: Colors.amber, size: 18),
-                  label: Text(
-                    '$xp XP',
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: Text(tr('🦊 Гардероб Спарки', '🦊 Sparky Wardrobe')),
+          actions: [
+            const ImmersionModeToggleButton(),
+            const SizedBox(width: 6),
+            BlocBuilder<SparkyProgressBloc, SparkyProgressState>(
+              builder: (context, sparkyState) {
+                final xp = sparkyState is SparkyProgressLoaded
+                    ? sparkyState.bundle.stats.xp
+                    : 0;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 14),
+                  child: Chip(
+                    avatar: const Icon(Icons.bolt, color: Colors.amber, size: 18),
+                    label: Text(
+                      '$xp XP',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
                   ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-      body: BlocConsumer<MascotWardrobeBloc, MascotWardrobeState>(
-        listener: (context, state) {
-          if (state is MascotWardrobeLoaded && state.feedbackMessage != null) {
-            if (!state.isErrorFeedback) {
-              try {
-                context.read<SparkyProgressBloc>().add(const LoadSparkyProgressEvent());
-              } catch (_) {}
+                );
+              },
+            ),
+          ],
+        ),
+        body: BlocConsumer<MascotWardrobeBloc, MascotWardrobeState>(
+          listener: (context, state) {
+            if (state is MascotWardrobeLoaded && state.feedbackMessage != null) {
+              if (!state.isErrorFeedback) {
+                try {
+                  context.read<SparkyProgressBloc>().add(const LoadSparkyProgressEvent());
+                } catch (_) {}
+              }
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text(state.feedbackMessage!),
+                    backgroundColor: state.isErrorFeedback
+                        ? AppTheme.errorColor
+                        : AppTheme.successColor,
+                  ),
+                );
             }
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(
-                  content: Text(state.feedbackMessage!),
-                  backgroundColor: state.isErrorFeedback
-                      ? AppTheme.errorColor
-                      : AppTheme.successColor,
-                ),
-              );
-          }
-        },
-        builder: (context, state) {
-          return switch (state) {
-            MascotWardrobeInitial() || MascotWardrobeLoading() =>
-              const Center(child: CircularProgressIndicator()),
-            MascotWardrobeErrorState(message: final m) => Center(child: Text('Ошибка: $m')),
-            MascotWardrobeLoaded() => _buildWardrobeBody(context, state),
-          };
-        },
+          },
+          builder: (context, state) {
+            return switch (state) {
+              MascotWardrobeInitial() || MascotWardrobeLoading() =>
+                const Center(child: CircularProgressIndicator()),
+              MascotWardrobeErrorState(message: final m) => Center(child: Text('${tr('Ошибка', 'Error')}: $m')),
+              MascotWardrobeLoaded() => _buildWardrobeBody(context, state, tr),
+            };
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildWardrobeBody(BuildContext context, MascotWardrobeLoaded state) {
+  Widget _buildWardrobeBody(
+    BuildContext context,
+    MascotWardrobeLoaded state,
+    String Function(String, String) tr,
+  ) {
     final equipped = state.equippedItem;
     final sparkyState = context.watch<SparkyProgressBloc>().state;
     final currentXp =
@@ -148,18 +157,20 @@ class _MascotWardrobeScreenState extends State<MascotWardrobeScreen> {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  const Text(
-                    'Лисёнок Спарки',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                  Text(
+                    tr('Лисёнок Спарки', 'Sparky the Fox'),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    equipped != null ? 'Надето: ${equipped.name} ${equipped.emoji}' : 'Без аксессуаров',
+                    equipped != null
+                        ? '${tr('Надето', 'Equipped')}: ${equipped.name} ${equipped.emoji}'
+                        : tr('Без аксессуаров', 'No accessory equipped'),
                     style: const TextStyle(fontSize: 13, color: AppTheme.primaryColor, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Доступный баланс: $currentXp XP',
+                    '${tr('Доступный баланс', 'Available XP')}: $currentXp XP',
                     style: const TextStyle(
                       fontSize: 12,
                       color: Color(0xFF475569),
@@ -171,9 +182,12 @@ class _MascotWardrobeScreenState extends State<MascotWardrobeScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          const Text(
-            'Аксессуары за XP (сохраняются в Drift):',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Text(
+            tr(
+              'Аксессуары за XP (сохраняются в Drift):',
+              'XP Accessories Shop (Saved in Drift):',
+            ),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
           ListView.builder(
@@ -182,7 +196,7 @@ class _MascotWardrobeScreenState extends State<MascotWardrobeScreen> {
             itemCount: state.accessories.length,
             itemBuilder: (context, index) {
               final acc = state.accessories[index];
-              return _buildAccessoryTile(context, acc, currentXp);
+              return _buildAccessoryTile(context, acc, currentXp, tr);
             },
           ),
         ],
@@ -194,6 +208,7 @@ class _MascotWardrobeScreenState extends State<MascotWardrobeScreen> {
     BuildContext context,
     MascotAccessoryEntity item,
     int currentXp,
+    String Function(String, String) tr,
   ) {
     final canAfford = currentXp >= item.costXp;
 
@@ -231,7 +246,7 @@ class _MascotWardrobeScreenState extends State<MascotWardrobeScreen> {
                 onPressed: () {
                   context.read<MascotWardrobeBloc>().add(EquipAccessoryEvent(item.id));
                 },
-                child: Text(item.isEquipped ? 'Снять' : 'Надеть'),
+                child: Text(item.isEquipped ? tr('Снять', 'Remove') : tr('Надеть', 'Equip')),
               )
             : OutlinedButton.icon(
                 icon: Icon(

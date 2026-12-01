@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../domain/entities/ib_unit_entity.dart';
 import '../ib_bloc.dart';
 import '../ib_state.dart';
@@ -11,23 +12,35 @@ class IbUnitsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('IB MYP • Language Acquisition'),
-      ),
-      body: BlocBuilder<IbBloc, IbState>(
-        builder: (context, state) {
-          return switch (state) {
-            IbInitial() || IbLoading() => const Center(child: CircularProgressIndicator()),
-            IbErrorState(message: final m) => Center(child: Text('Ошибка: $m')),
-            IbLoaded(units: final list) => _buildUnitsList(context, list),
-          };
-        },
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: const Text('IB MYP • Language Acquisition'),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
+            ),
+          ],
+        ),
+        body: BlocBuilder<IbBloc, IbState>(
+          builder: (context, state) {
+            return switch (state) {
+              IbInitial() || IbLoading() => const Center(child: CircularProgressIndicator()),
+              IbErrorState(message: final m) => Center(child: Text('${tr('Ошибка', 'Error')}: $m')),
+              IbLoaded(units: final list) => _buildUnitsList(context, list, tr),
+            };
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildUnitsList(BuildContext context, List<IbInquiryUnitEntity> units) {
+  Widget _buildUnitsList(
+    BuildContext context,
+    List<IbInquiryUnitEntity> units,
+    String Function(String, String) tr,
+  ) {
     return ListView.builder(
       padding: const EdgeInsets.all(20),
       itemCount: units.length,
@@ -97,7 +110,7 @@ class IbUnitsScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Выполнено заданий: ${unit.completedTasksCount}/$totalTasks',
+                              '${tr('Выполнено заданий', 'Tasks completed')}: ${unit.completedTasksCount}/$totalTasks',
                               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                             const SizedBox(height: 6),

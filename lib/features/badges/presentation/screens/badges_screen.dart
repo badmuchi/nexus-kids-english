@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
+import '../../../../core/settings/immersion_mode_controller.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/confetti_overlay.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../domain/entities/badge_entity.dart';
 import '../badges_bloc.dart';
 import '../badges_state.dart';
@@ -24,23 +26,32 @@ class BadgesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Коллекция ачивок и наград'),
-      ),
-      body: BlocBuilder<BadgesBloc, BadgesState>(
-        builder: (context, state) {
-          return switch (state) {
-            BadgesInitial() || BadgesLoading() => const Center(child: CircularProgressIndicator()),
-            BadgesErrorState(message: final m) => Center(child: Text('Ошибка: $m')),
-            BadgesLoaded() => _buildBadgesGrid(context, state),
-          };
-        },
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: Text(tr('Коллекция ачивок и наград', 'Badges & Achievements')),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
+            ),
+          ],
+        ),
+        body: BlocBuilder<BadgesBloc, BadgesState>(
+          builder: (context, state) {
+            return switch (state) {
+              BadgesInitial() || BadgesLoading() => const Center(child: CircularProgressIndicator()),
+              BadgesErrorState(message: final m) => Center(child: Text('${tr('Ошибка', 'Error')}: $m')),
+              BadgesLoaded() => _buildBadgesGrid(context, state, tr),
+            };
+          },
+        ),
       ),
     );
   }
 
   void _showBadgeCelebrationDialog(BuildContext context, BadgeEntity badge) {
+    final tr = ImmersionModeController.instance.tr;
     if (badge.isUnlocked) {
       try {
         context.read<HybridAudioPlaybackService>().playBadgeEarnedSound();
@@ -86,8 +97,8 @@ class BadgesScreen extends StatelessWidget {
                   ),
                   child: Text(
                     badge.isUnlocked
-                        ? '🎉 Награда разблокирована! Отличная работа!'
-                        : '🔒 Продолжай выполнять задания, чтобы открыть этот трофей!',
+                        ? tr('🎉 Награда разблокирована! Отличная работа!', '🎉 Badge unlocked! Awesome job!')
+                        : tr('🔒 Продолжай выполнять задания, чтобы открыть этот трофей!', '🔒 Keep practicing to unlock this trophy!'),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: badge.isUnlocked ? const Color(0xFFB45309) : Colors.grey.shade700,
@@ -101,7 +112,7 @@ class BadgesScreen extends StatelessWidget {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Супер!'),
+                child: Text(tr('Супер!', 'Awesome!')),
               ),
             ],
           ),
@@ -110,7 +121,11 @@ class BadgesScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBadgesGrid(BuildContext context, BadgesLoaded state) {
+  Widget _buildBadgesGrid(
+    BuildContext context,
+    BadgesLoaded state,
+    String Function(String, String) tr,
+  ) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -134,13 +149,16 @@ class BadgesScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Твои трофеи',
-                        style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                      Text(
+                        tr('Твои трофеи', 'Your Trophies'),
+                        style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Разблокировано: ${state.unlockedCount} из ${state.badges.length}',
+                        tr(
+                          'Разблокировано: ${state.unlockedCount} из ${state.badges.length}',
+                          'Unlocked: ${state.unlockedCount} of ${state.badges.length}',
+                        ),
                         style: const TextStyle(color: Colors.white70, fontSize: 14),
                       ),
                     ],

@@ -2,6 +2,27 @@ import 'package:flutter/material.dart';
 import '../settings/immersion_mode_controller.dart';
 import '../theme/app_theme.dart';
 
+/// Reactive wrapper providing [englishOnly] and a [tr] helper to any screen.
+class ImmersionBuilder extends StatelessWidget {
+  final Widget Function(
+    BuildContext context,
+    bool englishOnly,
+    String Function(String ru, String en) tr,
+  ) builder;
+
+  const ImmersionBuilder({super.key, required this.builder});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: ImmersionModeController.instance,
+      builder: (context, englishOnly, _) {
+        return builder(context, englishOnly, (ru, en) => englishOnly ? en : ru);
+      },
+    );
+  }
+}
+
 /// Compact AppBar toggle switching between RU/EN helper mode and pure EN immersion.
 class ImmersionModeToggleButton extends StatelessWidget {
   final bool showSnackBarOnToggle;

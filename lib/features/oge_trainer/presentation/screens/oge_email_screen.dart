@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 
 class OgeEmailScreen extends StatefulWidget {
   const OgeEmailScreen({super.key});
@@ -47,155 +48,201 @@ class _OgeEmailScreenState extends State<OgeEmailScreen> {
     final isTooShort = _wordCount > 0 && _wordCount < 90;
     final isTooLong = _wordCount > 132;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('ОГЭ • Задание 35: Электронное письмо'),
-        actions: [
-          TextButton.icon(
-            icon: Icon(
-              _showSampleAnswer ? Icons.edit_note : Icons.visibility_outlined,
-              color: AppTheme.primaryColor,
-            ),
-            label: Text(_showSampleAnswer ? 'Мой текст' : 'Эталон (10/10)'),
-            onPressed: () => setState(() => _showSampleAnswer = !_showSampleAnswer),
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Card(
-              color: const Color(0xFFF1F5F9),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Row(
-                      children: [
-                        Icon(Icons.mail_outline, color: AppTheme.primaryColor, size: 20),
-                        SizedBox(width: 8),
-                        Text(
-                          'Письмо-стимул от друга Ben (UK):',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _letterPrompt,
-                      style: const TextStyle(fontSize: 14, height: 1.5),
-                    ),
-                  ],
-                ),
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: Text(tr('ОГЭ • Задание 35: Электронное письмо', 'OGE • Task 35: Friend Email')),
+          actions: [
+            const ImmersionModeToggleButton(),
+            TextButton.icon(
+              icon: Icon(
+                _showSampleAnswer ? Icons.edit_note : Icons.visibility_outlined,
+                color: AppTheme.primaryColor,
               ),
+              label: Text(
+                _showSampleAnswer
+                    ? tr('Мой текст', 'My Draft')
+                    : tr('Эталон (10/10)', 'Model (10/10)'),
+              ),
+              onPressed: () => setState(() => _showSampleAnswer = !_showSampleAnswer),
             ),
-            const SizedBox(height: 20),
-            if (_showSampleAnswer) ...[
+          ],
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: const BorderSide(color: AppTheme.successColor, width: 2),
-                ),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 child: Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
-                          Icon(Icons.check_circle, color: AppTheme.successColor),
-                          SizedBox(width: 8),
+                          const Icon(Icons.mail_outline, color: AppTheme.primaryColor, size: 20),
+                          const SizedBox(width: 8),
                           Text(
-                            'Идеальный эталон ответа на максимум баллов:',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            tr('Письмо-стимул от друга Ben (UK):', 'Prompt Email from Ben (UK):'),
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                      SelectableText(
-                        _sampleAnswer,
-                        style: const TextStyle(fontSize: 15, height: 1.6),
-                      ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'Объем эталона: 108 слов (идеально попадает в норматив 100-120 слов).',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                      const SizedBox(height: 8),
+                      Text(
+                        _letterPrompt,
+                        style: const TextStyle(fontSize: 14, height: 1.5),
                       ),
                     ],
                   ),
                 ),
               ),
-            ] else ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Твой ответ:',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: isCountValid
-                          ? AppTheme.successColor.withValues(alpha: 0.1)
-                          : (isTooShort || isTooLong
-                              ? AppTheme.errorColor.withValues(alpha: 0.1)
-                              : Colors.grey.shade100),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: isCountValid
-                            ? AppTheme.successColor
-                            : (isTooShort || isTooLong ? AppTheme.errorColor : Colors.grey.shade300),
-                      ),
-                    ),
-                    child: Text(
-                      '$_wordCount / 100–120 слов',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: isCountValid
-                            ? AppTheme.successColor
-                            : (isTooShort || isTooLong ? AppTheme.errorColor : Colors.black87),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (isTooShort)
-                const Text(
-                  '⚠️ Внимание: менее 90 слов на ОГЭ не проверяются (0 баллов)! Добавь подробностей.',
-                  style: TextStyle(color: AppTheme.errorColor, fontSize: 12),
-                ),
-              if (isTooLong)
-                const Text(
-                  '⚠️ Внимание: более 132 слов! Эксперт отсчитает ровно 120 слов, а концовка будет отрезана.',
-                  style: TextStyle(color: AppTheme.errorColor, fontSize: 12),
-                ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _emailController,
-                maxLines: 12,
-                decoration: const InputDecoration(
-                  hintText: 'Dear Ben,\n\nThanks for your email!...\n\nBest wishes,\nAlex',
-                  alignLabelWithHint: true,
-                ),
-              ),
               const SizedBox(height: 20),
-              const Text(
-                'Чек-лист критериев ОГЭ:',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-              ),
-              const SizedBox(height: 8),
-              _buildChecklistItem('1. Неформальное обращение (Dear Ben, / Hello Ben,) на отдельной строке.'),
-              _buildChecklistItem('2. Благодарность за полученное письмо в начале.'),
-              _buildChecklistItem('3. Полные развернутые ответы на ВСЕ 3 вопроса Бена.'),
-              _buildChecklistItem('4. Ссылка на будущие контакты (Write back soon!).'),
-              _buildChecklistItem('5. Прощальная фраза (Best wishes,) и только имя на новой строке БЕЗ точки.'),
+              if (_showSampleAnswer) ...[
+                Card(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: AppTheme.successColor, width: 2),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.check_circle, color: AppTheme.successColor),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                tr(
+                                  'Идеальный эталон ответа на максимум баллов:',
+                                  'Model 10/10 Email Sample:',
+                                ),
+                                style: const TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        SelectableText(
+                          _sampleAnswer,
+                          style: const TextStyle(fontSize: 15, height: 1.6),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          tr(
+                            'Объем эталона: 108 слов (идеально попадает в норматив 100-120 слов).',
+                            'Word count: 108 words (right inside the 100–120 target).',
+                          ),
+                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ] else ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      tr('Твой ответ:', 'Your Reply:'),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: isCountValid
+                            ? AppTheme.successColor.withValues(alpha: 0.1)
+                            : (isTooShort || isTooLong
+                                ? AppTheme.errorColor.withValues(alpha: 0.1)
+                                : Colors.grey.shade100),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: isCountValid
+                              ? AppTheme.successColor
+                              : (isTooShort || isTooLong ? AppTheme.errorColor : Colors.grey.shade300),
+                        ),
+                      ),
+                      child: Text(
+                        '$_wordCount / 100–120 ${tr('слов', 'words')}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: isCountValid
+                              ? AppTheme.successColor
+                              : (isTooShort || isTooLong ? AppTheme.errorColor : Colors.black87),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (isTooShort)
+                  Text(
+                    tr(
+                      '⚠️ Внимание: менее 90 слов на ОГЭ не проверяются (0 баллов)! Добавь подробностей.',
+                      '⚠️ Under 90 words scores 0 on the exam! Add more details.',
+                    ),
+                    style: const TextStyle(color: AppTheme.errorColor, fontSize: 12),
+                  ),
+                if (isTooLong)
+                  Text(
+                    tr(
+                      '⚠️ Внимание: более 132 слов! Эксперт отсчитает ровно 120 слов, а концовка будет отрезана.',
+                      '⚠️ Over 132 words! Examiners cut off everything past word 120.',
+                    ),
+                    style: const TextStyle(color: AppTheme.errorColor, fontSize: 12),
+                  ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _emailController,
+                  maxLines: 12,
+                  decoration: const InputDecoration(
+                    hintText: 'Dear Ben,\n\nThanks for your email!...\n\nBest wishes,\nAlex',
+                    alignLabelWithHint: true,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  tr('Чек-лист критериев ОГЭ:', 'OGE Rubric Checklist:'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                ),
+                const SizedBox(height: 8),
+                _buildChecklistItem(
+                  tr(
+                    '1. Неформальное обращение (Dear Ben, / Hello Ben,) на отдельной строке.',
+                    '1. Informal greeting (Dear Ben, / Hello Ben,) on its own line.',
+                  ),
+                ),
+                _buildChecklistItem(
+                  tr(
+                    '2. Благодарность за полученное письмо в начале.',
+                    '2. Thank Ben for his email in the opening paragraph.',
+                  ),
+                ),
+                _buildChecklistItem(
+                  tr(
+                    '3. Полные развернутые ответы на ВСЕ 3 вопроса Бена.',
+                    '3. Clear, complete answers to ALL 3 questions.',
+                  ),
+                ),
+                _buildChecklistItem(
+                  tr(
+                    '4. Ссылка на будущие контакты (Write back soon!).',
+                    '4. Reference to future contact (Write back soon!).',
+                  ),
+                ),
+                _buildChecklistItem(
+                  tr(
+                    '5. Прощальная фраза (Best wishes,) и только имя на новой строке БЕЗ точки.',
+                    '5. Sign-off (Best wishes,) + your first name only, NO period.',
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

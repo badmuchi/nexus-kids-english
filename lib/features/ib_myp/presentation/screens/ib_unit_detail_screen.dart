@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../domain/entities/ib_unit_entity.dart';
 import '../ib_bloc.dart';
 import '../ib_event.dart';
@@ -12,81 +13,104 @@ class IbUnitDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(unit.title),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Statement of Inquiry Banner
-            Card(
-              color: AppTheme.primaryColor.withValues(alpha: 0.08),
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Row(
-                      children: [
-                        Icon(Icons.lightbulb_outline, color: AppTheme.primaryColor),
-                        SizedBox(width: 8),
-                        Text(
-                          'Statement of Inquiry:',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      unit.statementOfInquiry,
-                      style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        Chip(
-                          label: Text('Key: ${unit.keyConcept}'),
-                          backgroundColor: Colors.white,
-                          side: BorderSide.none,
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        ...unit.relatedConcepts.map((c) => Chip(
-                              label: Text(c),
-                              backgroundColor: Colors.white,
-                              side: BorderSide.none,
-                              visualDensity: VisualDensity.compact,
-                            )),
-                      ],
-                    ),
-                  ],
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: Text(unit.title),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
+            ),
+          ],
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Card(
+                color: AppTheme.primaryColor.withValues(alpha: 0.08),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.lightbulb_outline, color: AppTheme.primaryColor),
+                          SizedBox(width: 8),
+                          Text(
+                            'Statement of Inquiry:',
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        unit.statementOfInquiry,
+                        style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          Chip(
+                            label: Text('Key: ${unit.keyConcept}'),
+                            backgroundColor: Colors.white,
+                            side: BorderSide.none,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          ...unit.relatedConcepts.map((c) => Chip(
+                                label: Text(c),
+                                backgroundColor: Colors.white,
+                                side: BorderSide.none,
+                                visualDensity: VisualDensity.compact,
+                              )),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
-            // Inquiry Questions Section
-            const Text(
-              'Исследовательские вопросы (Inquiry Questions):',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            _buildQuestionCard('Factual (Фактологический):', unit.inquiryQuestions.factual, AppTheme.secondaryColor),
-            const SizedBox(height: 8),
-            _buildQuestionCard('Conceptual (Концептуальный):', unit.inquiryQuestions.conceptual, AppTheme.primaryColor),
-            const SizedBox(height: 8),
-            _buildQuestionCard('Debatable (Дискуссионный):', unit.inquiryQuestions.debatable, AppTheme.accentColor),
-            const SizedBox(height: 24),
-            // Criteria Tasks
-            const Text(
-              'Задания по 4 критериям оценки (Criteria A–D):',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            ...unit.criteriaTasks.map((t) => _buildCriterionTaskCard(context, t)),
-          ],
+              const SizedBox(height: 20),
+              Text(
+                tr(
+                  'Исследовательские вопросы (Inquiry Questions):',
+                  'Inquiry Questions:',
+                ),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              _buildQuestionCard(
+                tr('Factual (Фактологический):', 'Factual Question:'),
+                unit.inquiryQuestions.factual,
+                AppTheme.secondaryColor,
+              ),
+              const SizedBox(height: 8),
+              _buildQuestionCard(
+                tr('Conceptual (Концептуальный):', 'Conceptual Question:'),
+                unit.inquiryQuestions.conceptual,
+                AppTheme.primaryColor,
+              ),
+              const SizedBox(height: 8),
+              _buildQuestionCard(
+                tr('Debatable (Дискуссионный):', 'Debatable Question:'),
+                unit.inquiryQuestions.debatable,
+                AppTheme.accentColor,
+              ),
+              const SizedBox(height: 24),
+              Text(
+                tr(
+                  'Задания по 4 критериям оценки (Criteria A–D):',
+                  'Assessment Tasks (Criteria A–D):',
+                ),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              ...unit.criteriaTasks.map((t) => _buildCriterionTaskCard(context, t, tr)),
+            ],
+          ),
         ),
       ),
     );
@@ -121,7 +145,11 @@ class IbUnitDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCriterionTaskCard(BuildContext context, IbCriterionTaskEntity task) {
+  Widget _buildCriterionTaskCard(
+    BuildContext context,
+    IbCriterionTaskEntity task,
+    String Function(String, String) tr,
+  ) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -143,7 +171,7 @@ class IbUnitDetailScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    'макс. ${task.maxScore} баллов',
+                    tr('макс. ${task.maxScore} баллов', 'max ${task.maxScore} pts'),
                     style: const TextStyle(color: AppTheme.successColor, fontWeight: FontWeight.bold, fontSize: 11),
                   ),
                 ),
@@ -152,17 +180,24 @@ class IbUnitDetailScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Text(task.taskTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
-            Text(task.prompt, style: const TextStyle(fontSize: 14, color: Colors.black87, height: 1.4)),
+            Text(task.prompt, style: const TextStyle(fontSize: 14, height: 1.4)),
             const SizedBox(height: 12),
             Align(
               alignment: Alignment.centerRight,
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.check_circle_outline, size: 18),
-                label: const Text('Отметить как выполненное'),
+                label: Text(tr('Отметить как выполненное', 'Mark as Completed')),
                 onPressed: () {
                   context.read<IbBloc>().add(CompleteIbTaskEvent(unit.id));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Критерий "${task.criterion}" зачтен!')),
+                    SnackBar(
+                      content: Text(
+                        tr(
+                          'Критерий "${task.criterion}" зачтен!',
+                          '"${task.criterion}" marked as complete!',
+                        ),
+                      ),
+                    ),
                   );
                 },
               ),

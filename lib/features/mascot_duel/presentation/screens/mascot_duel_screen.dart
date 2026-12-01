@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/confetti_overlay.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../../sparky_progress/domain/entities/sparky_progress_entity.dart';
 import '../../../sparky_progress/presentation/sparky_activity_reporter.dart';
 import '../mascot_duel_bloc.dart';
@@ -65,48 +66,59 @@ class _MascotDuelScreenState extends State<MascotDuelScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('⚔️ Блиц-дуэль со Спарки (60с)'),
-      ),
-      body: BlocConsumer<MascotDuelBloc, MascotDuelState>(
-        listener: (context, state) {
-          if (state is MascotDuelFinished) {
-            _gameTimer?.cancel();
-            reportSparkyActivity(
-              context,
-              activityType: state.isUserWinner
-                  ? SparkyActivityType.duelWon
-                  : SparkyActivityType.duelPlayed,
-              xpEarned: state.xpEarned,
-              studyMinutes: 2,
-            );
-            if (state.isUserWinner) {
-              widget.audioService.playVictorySound();
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: Text(tr('⚔️ Блиц-дуэль со Спарки (60с)', '⚔️ Sparky Blitz Duel (60s)')),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
+            ),
+          ],
+        ),
+        body: BlocConsumer<MascotDuelBloc, MascotDuelState>(
+          listener: (context, state) {
+            if (state is MascotDuelFinished) {
+              _gameTimer?.cancel();
+              reportSparkyActivity(
+                context,
+                activityType: state.isUserWinner
+                    ? SparkyActivityType.duelWon
+                    : SparkyActivityType.duelPlayed,
+                xpEarned: state.xpEarned,
+                studyMinutes: 2,
+              );
+              if (state.isUserWinner) {
+                widget.audioService.playVictorySound();
+              }
             }
-          }
-        },
-        builder: (context, state) {
-          return switch (state) {
-            MascotDuelInitial() || MascotDuelLoading() =>
-              const Center(child: CircularProgressIndicator()),
-            MascotDuelErrorState(message: final m) => Center(child: Text('Ошибка: $m')),
-            MascotDuelInProgress() => _buildActiveDuel(context, state),
-            MascotDuelFinished() => _buildFinishedDuel(context, state),
-          };
-        },
+          },
+          builder: (context, state) {
+            return switch (state) {
+              MascotDuelInitial() || MascotDuelLoading() =>
+                const Center(child: CircularProgressIndicator()),
+              MascotDuelErrorState(message: final m) => Center(child: Text('${tr('Ошибка', 'Error')}: $m')),
+              MascotDuelInProgress() => _buildActiveDuel(context, state, tr),
+              MascotDuelFinished() => _buildFinishedDuel(context, state, tr),
+            };
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildActiveDuel(BuildContext context, MascotDuelInProgress state) {
+  Widget _buildActiveDuel(
+    BuildContext context,
+    MascotDuelInProgress state,
+    String Function(String, String) tr,
+  ) {
     final q = state.currentQuestion;
 
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          // Scoreboard Header
           Card(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             elevation: 2,
@@ -115,10 +127,9 @@ class _MascotDuelScreenState extends State<MascotDuelScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // User score
                   Column(
                     children: [
-                      const Text('👤 Ты', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                      Text(tr('👤 Ты', '👤 You'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                       const SizedBox(height: 4),
                       Text(
                         '${state.userScore}',
@@ -130,7 +141,6 @@ class _MascotDuelScreenState extends State<MascotDuelScreen> {
                       ),
                     ],
                   ),
-                  // Timer
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
@@ -138,7 +148,7 @@ class _MascotDuelScreenState extends State<MascotDuelScreen> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      '⏱️ ${state.secondsRemaining} сек',
+                      '⏱️ ${state.secondsRemaining} ${tr('сек', 'sec')}',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
@@ -146,10 +156,9 @@ class _MascotDuelScreenState extends State<MascotDuelScreen> {
                       ),
                     ),
                   ),
-                  // Sparky score
                   Column(
                     children: [
-                      const Text('🦊 Спарки', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                      Text(tr('🦊 Спарки', '🦊 Sparky'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                       const SizedBox(height: 4),
                       Text(
                         '${state.sparkyScore}',
@@ -166,8 +175,6 @@ class _MascotDuelScreenState extends State<MascotDuelScreen> {
             ),
           ),
           const SizedBox(height: 20),
-
-          // Question Card
           Expanded(
             child: Card(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -186,7 +193,7 @@ class _MascotDuelScreenState extends State<MascotDuelScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          'Вопрос ${state.currentQuestionIndex + 1} • ${q.type}',
+                          '${tr('Вопрос', 'Question')} ${state.currentQuestionIndex + 1} • ${q.type}',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -267,16 +274,31 @@ class _MascotDuelScreenState extends State<MascotDuelScreen> {
     return Colors.black54;
   }
 
-  Widget _buildFinishedDuel(BuildContext context, MascotDuelFinished state) {
+  Widget _buildFinishedDuel(
+    BuildContext context,
+    MascotDuelFinished state,
+    String Function(String, String) tr,
+  ) {
     final title = state.isUserWinner
-        ? '🏆 Ты победил Спарки!'
-        : (state.isDraw ? '🤝 Боевая ничья!' : '🦊 Спарки победил!');
+        ? tr('🏆 Ты победил Спарки!', '🏆 You beat Sparky!')
+        : (state.isDraw
+            ? tr('🤝 Боевая ничья!', '🤝 Close Draw!')
+            : tr('🦊 Спарки победил!', '🦊 Sparky Won!'));
 
     final subtitle = state.isUserWinner
-        ? 'Невероятная скорость и точность! Спарки аплодирует стоя.'
+        ? tr(
+            'Невероятная скорость и точность! Спарки аплодирует стоя.',
+            'Amazing speed and accuracy! Sparky is cheering for you.',
+          )
         : (state.isDraw
-            ? 'Вы шли ноздря в ноздрю! Отличный результат!'
-            : 'Лисёнок сегодня был быстрее. Потренируйся и возьми реванш!');
+            ? tr(
+                'Вы шли ноздря в ноздрю! Отличный результат!',
+                'Neck and neck! Great match!',
+              )
+            : tr(
+                'Лисёнок сегодня был быстрее. Потренируйся и возьми реванш!',
+                'Sparky was faster this round. Practice and go for a rematch!',
+              ));
 
     return ConfettiOverlay(
       isPlaying: state.isUserWinner,
@@ -313,7 +335,7 @@ class _MascotDuelScreenState extends State<MascotDuelScreen> {
                     children: [
                       Column(
                         children: [
-                          const Text('Ты:', style: TextStyle(fontWeight: FontWeight.bold)),
+                          Text('${tr('Ты', 'You')}:', style: const TextStyle(fontWeight: FontWeight.bold)),
                           Text(
                             '${state.userScore}',
                             style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: AppTheme.primaryColor),
@@ -323,7 +345,7 @@ class _MascotDuelScreenState extends State<MascotDuelScreen> {
                       const Text('VS', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.grey)),
                       Column(
                         children: [
-                          const Text('Спарки:', style: TextStyle(fontWeight: FontWeight.bold)),
+                          Text('${tr('Спарки', 'Sparky')}:', style: const TextStyle(fontWeight: FontWeight.bold)),
                           Text(
                             '${state.sparkyScore}',
                             style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: AppTheme.accentColor),
@@ -337,7 +359,7 @@ class _MascotDuelScreenState extends State<MascotDuelScreen> {
                     backgroundColor: AppTheme.accentColor.withAlpha(40),
                     avatar: const Icon(Icons.star, color: AppTheme.accentColor),
                     label: Text(
-                      '+${state.xpEarned} XP получено!',
+                      '+${state.xpEarned} XP ${tr('получено!', 'earned!')}',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -351,7 +373,7 @@ class _MascotDuelScreenState extends State<MascotDuelScreen> {
                     ),
                     onPressed: _startDuel,
                     icon: const Icon(Icons.replay),
-                    label: const Text('Сыграть реванш (60с)'),
+                    label: Text(tr('Сыграть реванш (60с)', 'Play Rematch (60s)')),
                   ),
                 ],
               ),

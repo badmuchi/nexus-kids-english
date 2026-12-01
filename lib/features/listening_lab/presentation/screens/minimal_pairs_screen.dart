@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../listening_lab_bloc.dart';
 import '../listening_lab_event.dart';
 import '../listening_lab_state.dart';
@@ -31,31 +32,44 @@ class _MinimalPairsScreenState extends State<MinimalPairsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('🎯 Minimal Pairs Lab'),
-      ),
-      body: BlocConsumer<ListeningLabBloc, ListeningLabState>(
-        listener: (context, state) {
-          if (state is ListeningLabActive && state.selectedChoice == null) {
-            Future.delayed(const Duration(milliseconds: 300), () {
-              if (mounted) _playTargetWord(state.targetWord);
-            });
-          }
-        },
-        builder: (context, state) {
-          return switch (state) {
-            ListeningLabInitial() || ListeningLabLoading() =>
-              const Center(child: CircularProgressIndicator()),
-            ListeningLabErrorState(message: final m) => Center(child: Text('Ошибка: $m')),
-            ListeningLabActive() => _buildActiveBody(context, state),
-          };
-        },
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: const Text('🎯 Minimal Pairs Lab'),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
+            ),
+          ],
+        ),
+        body: BlocConsumer<ListeningLabBloc, ListeningLabState>(
+          listener: (context, state) {
+            if (state is ListeningLabActive && state.selectedChoice == null) {
+              Future.delayed(const Duration(milliseconds: 300), () {
+                if (mounted) _playTargetWord(state.targetWord);
+              });
+            }
+          },
+          builder: (context, state) {
+            return switch (state) {
+              ListeningLabInitial() || ListeningLabLoading() =>
+                const Center(child: CircularProgressIndicator()),
+              ListeningLabErrorState(message: final m) => Center(child: Text('${tr('Ошибка', 'Error')}: $m')),
+              ListeningLabActive() => _buildActiveBody(context, state, englishOnly, tr),
+            };
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildActiveBody(BuildContext context, ListeningLabActive state) {
+  Widget _buildActiveBody(
+    BuildContext context,
+    ListeningLabActive state,
+    bool englishOnly,
+    String Function(String, String) tr,
+  ) {
     final pair = state.currentPair;
 
     return Padding(
@@ -78,7 +92,7 @@ class _MinimalPairsScreenState extends State<MinimalPairsScreen> {
                 ),
               ),
               Text(
-                'Счет: ${state.score} • Пара ${state.currentIndex + 1}/${state.pairs.length}',
+                '${tr('Счет', 'Score')}: ${state.score} • ${tr('Пара', 'Pair')} ${state.currentIndex + 1}/${state.pairs.length}',
                 style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
               ),
             ],
@@ -109,17 +123,17 @@ class _MinimalPairsScreenState extends State<MinimalPairsScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          const Center(
+          Center(
             child: Text(
-              'Нажми, чтобы послушать звук',
-              style: TextStyle(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w500),
+              tr('Нажми, чтобы послушать звук', 'Tap to play sound'),
+              style: const TextStyle(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w500),
             ),
           ),
           const SizedBox(height: 30),
-          const Text(
-            'Какое слово прозвучало?',
+          Text(
+            tr('Какое слово прозвучало?', 'Which word did you hear?'),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           Row(
@@ -130,6 +144,7 @@ class _MinimalPairsScreenState extends State<MinimalPairsScreen> {
                   word: pair.wordA,
                   ipa: pair.ipaA,
                   meaning: pair.meaningA,
+                  englishOnly: englishOnly,
                   state: state,
                 ),
               ),
@@ -140,6 +155,7 @@ class _MinimalPairsScreenState extends State<MinimalPairsScreen> {
                   word: pair.wordB,
                   ipa: pair.ipaB,
                   meaning: pair.meaningB,
+                  englishOnly: englishOnly,
                   state: state,
                 ),
               ),
@@ -166,7 +182,9 @@ class _MinimalPairsScreenState extends State<MinimalPairsScreen> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        state.isCorrect! ? 'Супер слух! Правильно!' : 'Было слово: ${state.targetWord}',
+                        state.isCorrect!
+                            ? tr('Супер слух! Правильно!', 'Sharp ears! Correct!')
+                            : '${tr('Было слово', 'Target word')}: ${state.targetWord}',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: state.isCorrect! ? Colors.green.shade900 : Colors.orange.shade900,
@@ -174,8 +192,10 @@ class _MinimalPairsScreenState extends State<MinimalPairsScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  Text('💡 Подсказка: ${pair.tip}', style: const TextStyle(fontSize: 13, height: 1.3)),
+                  if (!englishOnly) ...[
+                    const SizedBox(height: 6),
+                    Text('💡 Подсказка: ${pair.tip}', style: const TextStyle(fontSize: 13, height: 1.3)),
+                  ],
                 ],
               ),
             ),
@@ -188,7 +208,7 @@ class _MinimalPairsScreenState extends State<MinimalPairsScreen> {
               onPressed: () {
                 context.read<ListeningLabBloc>().add(const NextPairEvent());
               },
-              child: const Text('Следующая пара слов ➔'),
+              child: Text(tr('Следующая пара слов ➔', 'Next Pair ➔')),
             ),
           ] else ...[
             const Spacer(),
@@ -203,6 +223,7 @@ class _MinimalPairsScreenState extends State<MinimalPairsScreen> {
     required String word,
     required String ipa,
     required String meaning,
+    required bool englishOnly,
     required ListeningLabActive state,
   }) {
     final isSelected = state.selectedChoice == word;
@@ -253,11 +274,13 @@ class _MinimalPairsScreenState extends State<MinimalPairsScreen> {
               ipa,
               style: const TextStyle(fontSize: 14, color: AppTheme.primaryColor, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 4),
-            Text(
-              meaning,
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-            ),
+            if (!englishOnly) ...[
+              const SizedBox(height: 4),
+              Text(
+                meaning,
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+            ],
           ],
         ),
       ),

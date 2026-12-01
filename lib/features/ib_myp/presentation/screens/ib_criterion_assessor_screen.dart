@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../domain/services/cohesive_devices_analyzer.dart';
 
 class IbCriterionAssessorScreen extends StatefulWidget {
@@ -56,33 +57,41 @@ class _IbCriterionAssessorScreenState extends State<IbCriterionAssessorScreen> w
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('IB MYP • Критериальный асессор (1–8)'),
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: AppTheme.primaryColor,
-          unselectedLabelColor: Colors.grey,
-          indicatorColor: AppTheme.primaryColor,
-          tabs: const [
-            Tab(text: 'Дескрипторы Criteria A–D'),
-            Tab(text: 'Анализатор связок (Criterion D)'),
-          ],
-        ),
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : TabBarView(
-              controller: _tabController,
-              children: [
-                _buildRubricsTab(),
-                _buildAnalyzerTab(),
-              ],
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: Text(tr('IB MYP • Критериальный асессор (1–8)', 'IB MYP • Criterion Assessor (1–8)')),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
             ),
+          ],
+          bottom: TabBar(
+            controller: _tabController,
+            labelColor: AppTheme.primaryColor,
+            unselectedLabelColor: Colors.grey,
+            indicatorColor: AppTheme.primaryColor,
+            tabs: [
+              Tab(text: tr('Дескрипторы Criteria A–D', 'Criteria A–D Rubrics')),
+              Tab(text: tr('Анализатор связок (Criterion D)', 'Cohesion Analyzer (Crit. D)')),
+            ],
+          ),
+        ),
+        body: _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildRubricsTab(tr),
+                  _buildAnalyzerTab(tr),
+                ],
+              ),
+      ),
     );
   }
 
-  Widget _buildRubricsTab() {
+  Widget _buildRubricsTab(String Function(String, String) tr) {
     return ListView.builder(
       padding: const EdgeInsets.all(20),
       itemCount: _rubrics.length,
@@ -110,7 +119,10 @@ class _IbCriterionAssessorScreenState extends State<IbCriterionAssessorScreen> w
                         color: AppTheme.primaryColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Text('Макс: 8 баллов', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      child: Text(
+                        tr('Макс: 8 баллов', 'Max: 8 pts'),
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 ),
@@ -156,20 +168,23 @@ class _IbCriterionAssessorScreenState extends State<IbCriterionAssessorScreen> w
     );
   }
 
-  Widget _buildAnalyzerTab() {
+  Widget _buildAnalyzerTab(String Function(String, String) tr) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Анализ письменной речи (Criterion D)',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Text(
+            tr('Анализ письменной речи (Criterion D)', 'Written Discourse Analysis (Criterion D)'),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Введи свой текст или эссе, чтобы проверить связующие конструкции (Cohesive Devices) и получить прогнозируемый балл IB.',
-            style: TextStyle(color: Colors.grey, fontSize: 13),
+          Text(
+            tr(
+              'Введи свой текст или эссе, чтобы проверить связующие конструкции (Cohesive Devices) и получить прогнозируемый балл IB.',
+              'Paste your essay to detect cohesive devices and estimate your IB Criterion D band.',
+            ),
+            style: const TextStyle(color: Colors.grey, fontSize: 13),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -182,7 +197,7 @@ class _IbCriterionAssessorScreenState extends State<IbCriterionAssessorScreen> w
           const SizedBox(height: 14),
           ElevatedButton.icon(
             icon: const Icon(Icons.analytics_outlined),
-            label: const Text('Запустить лингвистический анализ'),
+            label: Text(tr('Запустить лингвистический анализ', 'Run Linguistic Analysis')),
             onPressed: _analyzeWriting,
           ),
           if (_analysis != null) ...[
@@ -211,12 +226,15 @@ class _IbCriterionAssessorScreenState extends State<IbCriterionAssessorScreen> w
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Прогноз балла по Criterion D',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                          Text(
+                            tr('Прогноз балла по Criterion D', 'Estimated Criterion D Band'),
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                           ),
                           Text(
-                            'Слов: ${_analysis!.wordCount} • Абзацев: ${_analysis!.paragraphCount} • Категорий связок: ${_analysis!.uniqueCategoriesCount}',
+                            tr(
+                              'Слов: ${_analysis!.wordCount} • Абзацев: ${_analysis!.paragraphCount} • Категорий связок: ${_analysis!.uniqueCategoriesCount}',
+                              'Words: ${_analysis!.wordCount} • Paragraphs: ${_analysis!.paragraphCount} • Linker categories: ${_analysis!.uniqueCategoriesCount}',
+                            ),
                             style: const TextStyle(fontSize: 12, color: Colors.grey),
                           ),
                         ],
@@ -227,10 +245,19 @@ class _IbCriterionAssessorScreenState extends State<IbCriterionAssessorScreen> w
               ),
             ),
             const SizedBox(height: 16),
-            const Text('Найденные связующие конструкции:', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              tr('Найденные связующие конструкции:', 'Detected Cohesive Devices:'),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
             if (_analysis!.foundDevices.isEmpty)
-              const Text('Связки не обнаружены. Попробуй добавить however, furthermore, therefore.', style: TextStyle(color: Colors.grey))
+              Text(
+                tr(
+                  'Связки не обнаружены. Попробуй добавить however, furthermore, therefore.',
+                  'No cohesive devices detected yet. Try adding however, furthermore, therefore.',
+                ),
+                style: const TextStyle(color: Colors.grey),
+              )
             else
               Wrap(
                 spacing: 8,
@@ -245,16 +272,19 @@ class _IbCriterionAssessorScreenState extends State<IbCriterionAssessorScreen> w
               ),
             if (_analysis!.suggestions.isNotEmpty) ...[
               const SizedBox(height: 16),
-              const Text('Рекомендации для повышения до 7–8 баллов:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                tr('Рекомендации для повышения до 7–8 баллов:', 'Tips to reach Band 7–8:'),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 8),
               ..._analysis!.suggestions.map((s) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.lightbulb, size: 16, color: AppTheme.accentColor),
+                        const Icon(Icons.tips_and_updates_outlined, size: 16, color: AppTheme.accentColor),
                         const SizedBox(width: 8),
-                        Expanded(child: Text(s, style: const TextStyle(fontSize: 13, height: 1.35))),
+                        Expanded(child: Text(s, style: const TextStyle(fontSize: 13))),
                       ],
                     ),
                   )),

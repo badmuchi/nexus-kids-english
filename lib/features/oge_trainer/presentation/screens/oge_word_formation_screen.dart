@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../../sparky_progress/domain/entities/sparky_progress_entity.dart';
 import '../../../sparky_progress/presentation/sparky_activity_reporter.dart';
 import '../oge_bloc.dart';
@@ -28,39 +29,52 @@ class _OgeWordFormationScreenState extends State<OgeWordFormationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('ОГЭ • Словообразование (29–34)'),
-      ),
-      body: BlocConsumer<OgeBloc, OgeState>(
-        listener: (context, state) {
-          if (state is OgeWordFormationActive && !state.isAnswerChecked) {
-            _inputController.clear();
-          } else if (state is OgeWordFormationActive &&
-              state.isAnswerChecked &&
-              state.isCorrect) {
-            reportSparkyActivity(
-              context,
-              activityType: SparkyActivityType.taskCompleted,
-              xpEarned: 15,
-            );
-          }
-        },
-        builder: (context, state) {
-          return switch (state) {
-            OgeInitial() => const Center(child: Text('Загрузка заданий...')),
-            OgeLoading() => const Center(child: CircularProgressIndicator()),
-            OgeCompleted(title: final t, totalCount: final c) => _buildCompletedView(context, t, c),
-            OgeErrorState(message: final m) => Center(child: Text('Ошибка: $m')),
-            OgeWordFormationActive() => _buildActiveView(context, state),
-            _ => const SizedBox.shrink(),
-          };
-        },
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: Text(tr('ОГЭ • Словообразование (29–34)', 'OGE • Word Formation (29–34)')),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
+            ),
+          ],
+        ),
+        body: BlocConsumer<OgeBloc, OgeState>(
+          listener: (context, state) {
+            if (state is OgeWordFormationActive && !state.isAnswerChecked) {
+              _inputController.clear();
+            } else if (state is OgeWordFormationActive &&
+                state.isAnswerChecked &&
+                state.isCorrect) {
+              reportSparkyActivity(
+                context,
+                activityType: SparkyActivityType.taskCompleted,
+                xpEarned: 15,
+              );
+            }
+          },
+          builder: (context, state) {
+            return switch (state) {
+              OgeInitial() => Center(child: Text(tr('Загрузка заданий...', 'Loading tasks...'))),
+              OgeLoading() => const Center(child: CircularProgressIndicator()),
+              OgeCompleted(title: final t, totalCount: final c) => _buildCompletedView(context, t, c, tr),
+              OgeErrorState(message: final m) => Center(child: Text('${tr('Ошибка', 'Error')}: $m')),
+              OgeWordFormationActive() => _buildActiveView(context, state, englishOnly, tr),
+              _ => const SizedBox.shrink(),
+            };
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildCompletedView(BuildContext context, String title, int count) {
+  Widget _buildCompletedView(
+    BuildContext context,
+    String title,
+    int count,
+    String Function(String, String) tr,
+  ) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -68,22 +82,32 @@ class _OgeWordFormationScreenState extends State<OgeWordFormationScreen> {
           const Icon(Icons.auto_awesome, size: 72, color: AppTheme.accentColor),
           const SizedBox(height: 16),
           Text(
-            'Блок пройден: $title',
+            '${tr('Блок пройден', 'Module Complete')}: $title',
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          Text('Решено заданий: $count. Навык работы с суффиксами прокачан!'),
+          Text(
+            tr(
+              'Решено заданий: $count. Навык работы с суффиксами прокачан!',
+              'Tasks solved: $count. Word formation skills boosted!',
+            ),
+          ),
           const SizedBox(height: 24),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Вернуться в хаб'),
+            child: Text(tr('Вернуться в хаб', 'Back to Hub')),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildActiveView(BuildContext context, OgeWordFormationActive state) {
+  Widget _buildActiveView(
+    BuildContext context,
+    OgeWordFormationActive state,
+    bool englishOnly,
+    String Function(String, String) tr,
+  ) {
     final task = state.currentTask;
 
     return SingleChildScrollView(
@@ -95,7 +119,10 @@ class _OgeWordFormationScreenState extends State<OgeWordFormationScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Задание ${state.currentIndex + 1} из ${state.tasks.length}',
+                tr(
+                  'Задание ${state.currentIndex + 1} из ${state.tasks.length}',
+                  'Task ${state.currentIndex + 1} of ${state.tasks.length}',
+                ),
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               Container(
@@ -124,9 +151,9 @@ class _OgeWordFormationScreenState extends State<OgeWordFormationScreen> {
                 children: [
                   Row(
                     children: [
-                      const Text(
-                        'Исходная основа: ',
-                        style: TextStyle(fontSize: 14, color: Colors.grey),
+                      Text(
+                        tr('Исходная основа: ', 'Root word: '),
+                        style: const TextStyle(fontSize: 14, color: Colors.grey),
                       ),
                       Text(
                         task.baseWord,
@@ -186,7 +213,10 @@ class _OgeWordFormationScreenState extends State<OgeWordFormationScreen> {
               controller: _inputController,
               autocorrect: false,
               decoration: InputDecoration(
-                hintText: 'Образуй новое слово от "${task.baseWord}"...',
+                hintText: tr(
+                  'Образуй новое слово от "${task.baseWord}"...',
+                  'Form a new word from "${task.baseWord}"...',
+                ),
                 prefixIcon: const Icon(Icons.build_circle_outlined),
               ),
               onSubmitted: (val) {
@@ -209,7 +239,7 @@ class _OgeWordFormationScreenState extends State<OgeWordFormationScreen> {
                       ));
                 }
               },
-              child: const Text('Проверить ответ'),
+              child: Text(tr('Проверить ответ', 'Check Answer')),
             ),
           ] else ...[
             Container(
@@ -235,7 +265,11 @@ class _OgeWordFormationScreenState extends State<OgeWordFormationScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          state.feedback ?? '',
+                          englishOnly
+                              ? (state.isCorrect
+                                  ? 'Correct! Affix rule applied (+15 XP).'
+                                  : 'Not quite. Expected answer: ${task.correctAnswer}')
+                              : (state.feedback ?? ''),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: state.isCorrect
@@ -246,23 +280,29 @@ class _OgeWordFormationScreenState extends State<OgeWordFormationScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Разбор словообразования:',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    task.explanation,
-                    style: const TextStyle(fontSize: 14),
-                  ),
+                  if (!englishOnly) ...[
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Разбор словообразования:',
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      task.explanation,
+                      style: const TextStyle(fontSize: 14),
+                    ),
+                  ],
                 ],
               ),
             ),
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: () => context.read<OgeBloc>().add(const NextWordFormationTaskEvent()),
-              child: Text(state.isLastTask ? 'Завершить блок' : 'Следующее задание'),
+              child: Text(
+                state.isLastTask
+                    ? tr('Завершить блок', 'Finish Module')
+                    : tr('Следующее задание', 'Next Task'),
+              ),
             ),
           ],
         ],

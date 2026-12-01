@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 
 class OgeSpeakingScreen extends StatefulWidget {
   final HybridAudioPlaybackService audioService;
@@ -15,9 +16,8 @@ class OgeSpeakingScreen extends StatefulWidget {
 class _OgeSpeakingScreenState extends State<OgeSpeakingScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
-  // Task 1 timer
   Timer? _timer;
-  int _secondsLeft = 90; // 1.5 minutes preparation
+  int _secondsLeft = 90;
   bool _isTimerRunning = false;
   bool _isReadingPhase = false;
 
@@ -71,7 +71,7 @@ class _OgeSpeakingScreenState extends State<OgeSpeakingScreen> with SingleTicker
             _isTimerRunning = false;
             if (!_isReadingPhase) {
               _isReadingPhase = true;
-              _secondsLeft = 120; // 2 minutes reading
+              _secondsLeft = 120;
             }
           });
         }
@@ -98,33 +98,41 @@ class _OgeSpeakingScreenState extends State<OgeSpeakingScreen> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('ОГЭ • Устная часть (Говорение)'),
-        bottom: TabBar(
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: Text(tr('ОГЭ • Устная часть (Говорение)', 'OGE • Speaking Exam (Parts 1–3)')),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
+            ),
+          ],
+          bottom: TabBar(
+            controller: _tabController,
+            labelColor: AppTheme.primaryColor,
+            unselectedLabelColor: Colors.grey,
+            indicatorColor: AppTheme.primaryColor,
+            tabs: [
+              Tab(text: tr('1. Чтение вслух', '1. Read Aloud')),
+              Tab(text: tr('2. Диалог-ассистент', '2. Assistant Q&A')),
+              Tab(text: tr('3. Монолог', '3. Monologue')),
+            ],
+          ),
+        ),
+        body: TabBarView(
           controller: _tabController,
-          labelColor: AppTheme.primaryColor,
-          unselectedLabelColor: Colors.grey,
-          indicatorColor: AppTheme.primaryColor,
-          tabs: const [
-            Tab(text: '1. Чтение вслух'),
-            Tab(text: '2. Диалог-ассистент'),
-            Tab(text: '3. Монолог'),
+          children: [
+            _buildTask1ReadingAloud(tr),
+            _buildTask2DialogueAssistant(tr),
+            _buildTask3Monologue(tr),
           ],
         ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildTask1ReadingAloud(),
-          _buildTask2DialogueAssistant(),
-          _buildTask3Monologue(),
-        ],
       ),
     );
   }
 
-  Widget _buildTask1ReadingAloud() {
+  Widget _buildTask1ReadingAloud(String Function(String, String) tr) {
     final minutes = _secondsLeft ~/ 60;
     final seconds = _secondsLeft % 60;
     final timeStr = '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
@@ -135,7 +143,9 @@ class _OgeSpeakingScreenState extends State<OgeSpeakingScreen> with SingleTicker
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Card(
-            color: _isReadingPhase ? AppTheme.successColor.withValues(alpha: 0.1) : const Color(0xFFF1F5F9),
+            color: _isReadingPhase
+                ? AppTheme.successColor.withValues(alpha: 0.1)
+                : Theme.of(context).colorScheme.surfaceContainerHighest,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
@@ -145,7 +155,9 @@ class _OgeSpeakingScreenState extends State<OgeSpeakingScreen> with SingleTicker
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _isReadingPhase ? 'ФАЗА ЧТЕНИЯ (2:00)' : 'ПОДГОТОВКА (1:30)',
+                        _isReadingPhase
+                            ? tr('ФАЗА ЧТЕНИЯ (2:00)', 'READING PHASE (2:00)')
+                            : tr('ПОДГОТОВКА (1:30)', 'PREPARATION (1:30)'),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: _isReadingPhase ? AppTheme.successColor : AppTheme.primaryColor,
@@ -185,13 +197,13 @@ class _OgeSpeakingScreenState extends State<OgeSpeakingScreen> with SingleTicker
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Текст для чтения:',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      Text(
+                        tr('Текст для чтения:', 'Passage to Read Aloud:'),
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                       ),
                       IconButton(
                         icon: const Icon(Icons.volume_up, color: AppTheme.primaryColor),
-                        tooltip: 'Послушать эталонное чтение',
+                        tooltip: tr('Послушать эталонное чтение', 'Listen to model reading'),
                         onPressed: () => widget.audioService.speakText(_readingText),
                       ),
                     ],
@@ -206,20 +218,35 @@ class _OgeSpeakingScreenState extends State<OgeSpeakingScreen> with SingleTicker
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Фонетические подсказки:',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+          Text(
+            tr('Фонетические подсказки:', 'Pronunciation Tips:'),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           ),
           const SizedBox(height: 6),
-          const Text('• Звуки [θ] и [ð] в словах "although", "there", "thick".'),
-          const Text('• Не оглушать окончания звонких звуков: "ecosystems", "glaciers".'),
-          const Text('• Паузы на знаках препинания и интонация перечисления.'),
+          Text(
+            tr(
+              '• Звуки [θ] и [ð] в словах "although", "there", "thick".',
+              '• Pronounce [θ] and [ð] clearly in "although", "there", "thick".',
+            ),
+          ),
+          Text(
+            tr(
+              '• Не оглушать окончания звонких звуков: "ecosystems", "glaciers".',
+              '• Keep voiced endings clear: "ecosystems", "glaciers".',
+            ),
+          ),
+          Text(
+            tr(
+              '• Паузы на знаках препинания и интонация перечисления.',
+              '• Pause naturally at punctuation and use rising/falling list intonation.',
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildTask2DialogueAssistant() {
+  Widget _buildTask2DialogueAssistant(String Function(String, String) tr) {
     return ListView.separated(
       padding: const EdgeInsets.all(20),
       itemCount: _assistantQuestions.length,
@@ -236,7 +263,7 @@ class _OgeSpeakingScreenState extends State<OgeSpeakingScreen> with SingleTicker
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Вопрос ${index + 1} из 6 (40 сек)',
+                      tr('Вопрос ${index + 1} из 6 (40 сек)', 'Question ${index + 1} of 6 (40 sec)'),
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         color: AppTheme.secondaryColor,
@@ -254,9 +281,9 @@ class _OgeSpeakingScreenState extends State<OgeSpeakingScreen> with SingleTicker
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
                 const Divider(height: 24),
-                const Text(
-                  'Пример идеального ответа (1-2 фразы):',
-                  style: TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.bold),
+                Text(
+                  tr('Пример идеального ответа (1-2 фразы):', 'Model Answer (1–2 sentences):'),
+                  style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -271,20 +298,23 @@ class _OgeSpeakingScreenState extends State<OgeSpeakingScreen> with SingleTicker
     );
   }
 
-  Widget _buildTask3Monologue() {
+  Widget _buildTask3Monologue(String Function(String, String) tr) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Тема: "School and Future Career"',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          Text(
+            '${tr('Тема', 'Topic')}: "School and Future Career"',
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Требование: 10–12 связных фраз, 1.5 мин подготовка, до 2 мин ответ.',
-            style: TextStyle(color: Colors.grey),
+          Text(
+            tr(
+              'Требование: 10–12 связных фраз, 1.5 мин подготовка, до 2 мин ответ.',
+              'Target: 10–12 connected sentences, 1.5 min prep, up to 2 min speaking.',
+            ),
+            style: const TextStyle(color: Colors.grey),
           ),
           const SizedBox(height: 16),
           Card(
@@ -293,7 +323,10 @@ class _OgeSpeakingScreenState extends State<OgeSpeakingScreen> with SingleTicker
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('План ответа (4 пункта):', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    tr('План ответа (4 пункта):', 'Speaking Plan (4 points):'),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 12),
                   _buildPlanItem('1. Why getting a good education is important for modern teenagers;'),
                   _buildPlanItem('2. What school subjects you find most useful for your future job;'),
@@ -304,18 +337,24 @@ class _OgeSpeakingScreenState extends State<OgeSpeakingScreen> with SingleTicker
             ),
           ),
           const SizedBox(height: 16),
-          const Card(
-            color: Color(0xFFF8FAFC),
+          Card(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
             child: Padding(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Структура и фразы-клише (для высшего балла):', style: TextStyle(fontWeight: FontWeight.bold)),
-                  SizedBox(height: 8),
-                  Text('• Вступление: "I am going to give a talk about school and my future career."'),
-                  Text('• Связки: "Firstly, ...", "Besides, ...", "As for me, ...", "To tell the truth, ..."'),
-                  Text('• Заключение: "That is all I wanted to say. Thank you for listening."'),
+                  Text(
+                    tr(
+                      'Структура и фразы-клише (для высшего балла):',
+                      'Structure & Cliché Linkers (for top score):',
+                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  Text('• ${tr('Вступление', 'Intro')}: "I am going to give a talk about school and my future career."'),
+                  Text('• ${tr('Связки', 'Linkers')}: "Firstly, ...", "Besides, ...", "As for me, ...", "To tell the truth, ..."'),
+                  Text('• ${tr('Заключение', 'Outro')}: "That is all I wanted to say. Thank you for listening."'),
                 ],
               ),
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../sentence_builder_bloc.dart';
 import '../sentence_builder_event.dart';
 import '../sentence_builder_state.dart';
@@ -27,29 +28,42 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('🧩 Пазл предложений'),
-      ),
-      body: BlocConsumer<SentenceBuilderBloc, SentenceBuilderState>(
-        listener: (context, state) {
-          if (state is SentenceBuilderActive && state.isCorrect == true) {
-            widget.audioService.speakText(state.currentPuzzle.correctSentence);
-          }
-        },
-        builder: (context, state) {
-          return switch (state) {
-            SentenceBuilderInitial() || SentenceBuilderLoading() =>
-              const Center(child: CircularProgressIndicator()),
-            SentenceBuilderErrorState(message: final m) => Center(child: Text('Ошибка: $m')),
-            SentenceBuilderActive() => _buildPuzzleBody(context, state),
-          };
-        },
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) => Scaffold(
+        appBar: AppBar(
+          title: Text(tr('🧩 Пазл предложений', '🧩 Sentence Builder')),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: ImmersionModeToggleButton(),
+            ),
+          ],
+        ),
+        body: BlocConsumer<SentenceBuilderBloc, SentenceBuilderState>(
+          listener: (context, state) {
+            if (state is SentenceBuilderActive && state.isCorrect == true) {
+              widget.audioService.speakText(state.currentPuzzle.correctSentence);
+            }
+          },
+          builder: (context, state) {
+            return switch (state) {
+              SentenceBuilderInitial() || SentenceBuilderLoading() =>
+                const Center(child: CircularProgressIndicator()),
+              SentenceBuilderErrorState(message: final m) => Center(child: Text('${tr('Ошибка', 'Error')}: $m')),
+              SentenceBuilderActive() => _buildPuzzleBody(context, state, englishOnly, tr),
+            };
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildPuzzleBody(BuildContext context, SentenceBuilderActive state) {
+  Widget _buildPuzzleBody(
+    BuildContext context,
+    SentenceBuilderActive state,
+    bool englishOnly,
+    String Function(String, String) tr,
+  ) {
     final puzzle = state.currentPuzzle;
 
     return Padding(
@@ -67,7 +81,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  '${puzzle.grade} класс • ${puzzle.grammarTopic}',
+                  '${tr('Grade ${puzzle.grade}', 'Grade ${puzzle.grade}')} • ${puzzle.grammarTopic}',
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppTheme.secondaryColor),
                 ),
               ),
@@ -85,25 +99,38 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Собери английскую фразу для перевода:', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                  Text(
+                    tr(
+                      'Собери английскую фразу для перевода:',
+                      'Assemble a natural English sentence (${puzzle.grammarTopic}):',
+                    ),
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
                   const SizedBox(height: 6),
                   Text(
-                    puzzle.translation,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                    englishOnly
+                        ? 'Topic: ${puzzle.grammarTopic} (${state.availableWords.length + state.selectedWords.length} words)'
+                        : puzzle.translation,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 20),
-          // Assembled sentence area
-          const Text('Твое предложение (нажми на слово, чтобы убрать):', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+          Text(
+            tr(
+              'Твое предложение (нажми на слово, чтобы убрать):',
+              'Your sentence (tap a chip to remove):',
+            ),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
           Container(
             constraints: const BoxConstraints(minHeight: 80),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: state.isCorrect == null
@@ -113,8 +140,14 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
               ),
             ),
             child: state.selectedWords.isEmpty
-                ? const Center(
-                    child: Text('Нажимай на слова внизу, чтобы поставить их сюда', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                ? Center(
+                    child: Text(
+                      tr(
+                        'Нажимай на слова внизу, чтобы поставить их сюда',
+                        'Tap words below to place them here',
+                      ),
+                      style: const TextStyle(color: Colors.grey, fontSize: 13),
+                    ),
                   )
                 : Wrap(
                     spacing: 8,
@@ -144,7 +177,11 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      state.feedbackMessage!,
+                      englishOnly
+                          ? (state.isCorrect!
+                              ? 'Perfect word order!'
+                              : 'Check word order and try again!')
+                          : state.feedbackMessage!,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: state.isCorrect! ? Colors.green.shade900 : Colors.red.shade900,
@@ -156,8 +193,10 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
             ),
           ],
           const Spacer(),
-          // Available word bank
-          const Text('Банк слов:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+          Text(
+            tr('Банк слов:', 'Word Bank:'),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -192,7 +231,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
                       : () {
                           context.read<SentenceBuilderBloc>().add(const CheckSentenceEvent());
                         },
-                  child: const Text('Проверить порядок'),
+                  child: Text(tr('Проверить порядок', 'Check Word Order')),
                 ),
               ),
               if (state.isCorrect == true) ...[
@@ -205,11 +244,11 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
                   onPressed: () {
                     context.read<SentenceBuilderBloc>().add(const NextPuzzleEvent());
                   },
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Text('Дальше'),
-                      SizedBox(width: 4),
-                      Icon(Icons.arrow_forward),
+                      Text(tr('Дальше', 'Next')),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.arrow_forward),
                     ],
                   ),
                 ),

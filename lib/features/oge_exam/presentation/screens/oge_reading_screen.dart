@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../domain/entities/oge_exam_entity.dart';
 import '../../domain/repositories/oge_exam_repository.dart';
 
@@ -55,51 +56,64 @@ class _OgeReadingScreenState extends State<OgeReadingScreen> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('ОГЭ • Чтение (12–19)')),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
+    return ImmersionBuilder(
+      builder: (context, englishOnly, tr) {
+        if (_isLoading) {
+          return Scaffold(
+            appBar: AppBar(title: Text(tr('ОГЭ • Чтение (12–19)', 'OGE • Reading (12–19)'))),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('ОГЭ • Чтение (12–19)'),
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: AppTheme.primaryColor,
-          unselectedLabelColor: Colors.grey,
-          indicatorColor: AppTheme.primaryColor,
-          tabs: const [
-            Tab(text: '12. Заголовки (A–F)'),
-            Tab(text: '13–19. True / False'),
-          ],
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildTask12Tab(),
-          _buildTask13_19Tab(),
-        ],
-      ),
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(tr('ОГЭ • Чтение (12–19)', 'OGE • Reading (12–19)')),
+            actions: const [
+              Padding(
+                padding: EdgeInsets.only(right: 12),
+                child: ImmersionModeToggleButton(),
+              ),
+            ],
+            bottom: TabBar(
+              controller: _tabController,
+              labelColor: AppTheme.primaryColor,
+              unselectedLabelColor: Colors.grey,
+              indicatorColor: AppTheme.primaryColor,
+              tabs: [
+                Tab(text: tr('12. Заголовки (A–F)', '12. Headings (A–F)')),
+                const Tab(text: '13–19. True / False'),
+              ],
+            ),
+          ),
+          body: TabBarView(
+            controller: _tabController,
+            children: [
+              _buildTask12Tab(tr),
+              _buildTask13_19Tab(tr),
+            ],
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildTask12Tab() {
+  Widget _buildTask12Tab(String Function(String, String) tr) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Card(
-            color: const Color(0xFFF1F5F9),
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Список заголовков (один лишний!):', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    tr('Список заголовков (один лишний!):', 'Headings List (one is extra!):'),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 8),
                   ..._headings.map((h) => Padding(
                         padding: const EdgeInsets.symmetric(vertical: 2),
@@ -110,18 +124,18 @@ class _OgeReadingScreenState extends State<OgeReadingScreen> with SingleTickerPr
             ),
           ),
           const SizedBox(height: 16),
-          ..._paragraphs.map((p) => _buildParagraphCard(p)),
+          ..._paragraphs.map((p) => _buildParagraphCard(p, tr)),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: () => setState(() => _isSubmitted = true),
-            child: const Text('Проверить соответствие заголовков'),
+            child: Text(tr('Проверить соответствие заголовков', 'Check Headings')),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildParagraphCard(ReadingHeadingParagraph p) {
+  Widget _buildParagraphCard(ReadingHeadingParagraph p, String Function(String, String) tr) {
     final selected = _selectedHeadings[p.letter];
     final isCorrect = selected == p.correctHeadingId;
 
@@ -135,14 +149,17 @@ class _OgeReadingScreenState extends State<OgeReadingScreen> with SingleTickerPr
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Текст ${p.letter}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                Text(
+                  tr('Текст ${p.letter}', 'Text ${p.letter}'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
                 DropdownButton<String>(
                   value: selected,
-                  hint: const Text('Выбрать заголовок'),
+                  hint: Text(tr('Выбрать заголовок', 'Select heading')),
                   items: _headings.map((h) {
                     return DropdownMenuItem(
                       value: h['id'],
-                      child: Text(h['id']!.replaceAll('h', 'Заголовок ')),
+                      child: Text(h['id']!.replaceAll('h', tr('Заголовок ', 'Heading '))),
                     );
                   }).toList(),
                   onChanged: _isSubmitted
@@ -165,14 +182,16 @@ class _OgeReadingScreenState extends State<OgeReadingScreen> with SingleTickerPr
                     size: 18,
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    isCorrect
-                        ? 'Верно!'
-                        : 'Правильно: ${_headings.firstWhere((h) => h['id'] == p.correctHeadingId)['text']}',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                      color: isCorrect ? AppTheme.successColor : AppTheme.errorColor,
+                  Expanded(
+                    child: Text(
+                      isCorrect
+                          ? tr('Верно!', 'Correct!')
+                          : '${tr('Правильно', 'Correct')}: ${_headings.firstWhere((h) => h['id'] == p.correctHeadingId)['text']}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: isCorrect ? AppTheme.successColor : AppTheme.errorColor,
+                      ),
                     ),
                   ),
                 ],
@@ -184,20 +203,22 @@ class _OgeReadingScreenState extends State<OgeReadingScreen> with SingleTickerPr
     );
   }
 
-  Widget _buildTask13_19Tab() {
+  Widget _buildTask13_19Tab(String Function(String, String) tr) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Text block with proof highlighter
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Текст: "Bioluminescence in Nature"', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  Text(
+                    tr('Текст: "Bioluminescence in Nature"', 'Passage: "Bioluminescence in Nature"'),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
                   const Divider(height: 16),
                   const Text(
                     "Bioluminescence is the production and emission of light by a living organism. It occurs widely in marine animals, ranging from tiny bacteria and jellyfish to deep-sea anglerfish. Unlike incandescent light bulbs that release over ninety percent of their energy as wasted heat, bioluminescence is 'cold light' with almost one hundred percent efficiency. In coastal waters of Puerto Rico, tourists kayak through bioluminescent bays where glowing plankton lights up the water like glowing stars whenever disturbed by oars. Some pharmaceutical labs study the luciferin enzyme from these organisms to design fluorescent markers for medical diagnostics. Marine conservationists actively work to restrict motorboat fuel leaks in these fragile lagoons to preserve the luminous plankton populations.",
@@ -218,7 +239,7 @@ class _OgeReadingScreenState extends State<OgeReadingScreen> with SingleTickerPr
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Доказательство в тексте: "$_highlightedProof"',
+                              '${tr('Доказательство в тексте', 'Text evidence')}: "$_highlightedProof"',
                               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
                             ),
                           ),
@@ -232,6 +253,11 @@ class _OgeReadingScreenState extends State<OgeReadingScreen> with SingleTickerPr
           ),
           const SizedBox(height: 20),
           ..._trueFalseItems.map((q) => _buildTfItemCard(q)),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: () => setState(() => _isSubmitted = true),
+            child: Text(tr('Проверить True / False', 'Check True / False')),
+          ),
         ],
       ),
     );
