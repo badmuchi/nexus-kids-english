@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/error/failures.dart';
 import '../../../core/result/result.dart';
 import '../domain/entities/mascot_accessory_entity.dart';
 import '../domain/repositories/mascot_wardrobe_repository.dart';
@@ -43,7 +44,34 @@ class MascotWardrobeBloc extends Bloc<MascotWardrobeEvent, MascotWardrobeState> 
   }
 
   Future<void> _onUnlockAccessory(UnlockAccessoryEvent event, Emitter<MascotWardrobeState> emit) async {
-    await _repository.unlockAccessory(event.id);
-    add(const LoadWardrobeEvent());
+    final res = await _repository.unlockAccessory(event.id);
+    if (res is Failure) {
+      if (state is MascotWardrobeLoaded) {
+        final loaded = state as MascotWardrobeLoaded;
+        final errMsg = res.error is AppFailure
+            ? (res.error as AppFailure).message
+            : res.error.toString();
+        emit(loaded.copyWith(
+          feedbackMessage: errMsg,
+          isErrorFeedback: true,
+        ));
+      }
+      return;
+    }
+    final accRes = await _repository.getAccessories();
+    final badgeRes = await _repository.getBadges();
+    if (accRes is Success<List<MascotAccessoryEntity>> &&
+        badgeRes is Success<List<BadgeEntity>>) {
+      final accessories = accRes.value;
+      final equipped = accessories.where((a) => a.isEquipped).firstOrNull;
+      emit(MascotWardrobeLoaded(
+        accessories: accessories,
+        badges: badgeRes.value,
+        equippedItem: equipped,
+        feedbackMessage: 'Аксессуар открыт и надет на Спарки!',
+      ));
+    } else {
+      add(const LoadWardrobeEvent());
+    }
   }
 }

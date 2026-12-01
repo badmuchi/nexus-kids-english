@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../sparky_progress/domain/entities/sparky_progress_entity.dart';
+import '../../sparky_progress/presentation/sparky_activity_reporter.dart';
 import '../domain/entities/srs_card_entity.dart';
 import '../domain/services/english_answer_evaluator.dart';
 import 'srs_bloc.dart';
@@ -351,6 +353,18 @@ class _RatingButtonsRow extends StatelessWidget {
 
   const _RatingButtonsRow({required this.cardId});
 
+  void _rateCard(BuildContext context, int rating) {
+    reportSparkyActivity(
+      context,
+      activityType: SparkyActivityType.srsReview,
+      xpEarned: rating >= 3 ? 12 : 8,
+    );
+    context.read<SrsBloc>().add(RateCurrentCardEvent(
+          cardId: cardId,
+          rating: rating,
+        ));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -361,10 +375,7 @@ class _RatingButtonsRow extends StatelessWidget {
               foregroundColor: AppTheme.errorColor,
               side: const BorderSide(color: AppTheme.errorColor),
             ),
-            onPressed: () => context.read<SrsBloc>().add(RateCurrentCardEvent(
-                  cardId: cardId,
-                  rating: 1,
-                )),
+            onPressed: () => _rateCard(context, 1),
             child: const Text('Повторить\n(Again)', textAlign: TextAlign.center),
           ),
         ),
@@ -375,10 +386,7 @@ class _RatingButtonsRow extends StatelessWidget {
               foregroundColor: AppTheme.accentColor,
               side: const BorderSide(color: AppTheme.accentColor),
             ),
-            onPressed: () => context.read<SrsBloc>().add(RateCurrentCardEvent(
-                  cardId: cardId,
-                  rating: 2,
-                )),
+            onPressed: () => _rateCard(context, 2),
             child: const Text('Трудно\n(Hard)', textAlign: TextAlign.center),
           ),
         ),
@@ -388,10 +396,7 @@ class _RatingButtonsRow extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.primaryColor,
             ),
-            onPressed: () => context.read<SrsBloc>().add(RateCurrentCardEvent(
-                  cardId: cardId,
-                  rating: 3,
-                )),
+            onPressed: () => _rateCard(context, 3),
             child: const Text('Хорошо\n(Good)', textAlign: TextAlign.center),
           ),
         ),
@@ -401,10 +406,7 @@ class _RatingButtonsRow extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.successColor,
             ),
-            onPressed: () => context.read<SrsBloc>().add(RateCurrentCardEvent(
-                  cardId: cardId,
-                  rating: 4,
-                )),
+            onPressed: () => _rateCard(context, 4),
             child: const Text('Легко\n(Easy)', textAlign: TextAlign.center),
           ),
         ),

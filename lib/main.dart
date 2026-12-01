@@ -60,6 +60,10 @@ import 'features/reading_lab/presentation/reading_lab_bloc.dart';
 import 'features/sentence_builder/data/repositories/local_sentence_builder_repository.dart';
 import 'features/sentence_builder/domain/repositories/sentence_builder_repository.dart';
 import 'features/sentence_builder/presentation/sentence_builder_bloc.dart';
+import 'features/sparky_progress/data/repositories/drift_sparky_progress_repository.dart';
+import 'features/sparky_progress/domain/repositories/sparky_progress_repository.dart';
+import 'features/sparky_progress/presentation/sparky_progress_bloc.dart';
+import 'features/sparky_progress/presentation/sparky_progress_event.dart';
 import 'features/srs/data/repositories/drift_srs_repository.dart';
 import 'features/srs/domain/repositories/srs_repository.dart';
 import 'features/srs/presentation/srs_bloc.dart';
@@ -103,7 +107,8 @@ void main() async {
   final verbsRepository = LocalVerbsRepository();
   final sentenceRepository = LocalSentenceBuilderRepository();
   final listeningLabRepository = LocalListeningLabRepository();
-  final wardrobeRepository = LocalMascotWardrobeRepository();
+  final wardrobeRepository = LocalMascotWardrobeRepository(database);
+  final sparkyProgressRepository = DriftSparkyProgressRepository(database);
   final ibSpeakingRepository = LocalIbSpeakingRepository();
   final ibWritingRepository = LocalIbWritingRepository();
   final readingLabRepository = LocalReadingLabRepository();
@@ -127,6 +132,7 @@ void main() async {
       sentenceRepository: sentenceRepository,
       listeningLabRepository: listeningLabRepository,
       wardrobeRepository: wardrobeRepository,
+      sparkyProgressRepository: sparkyProgressRepository,
       ibSpeakingRepository: ibSpeakingRepository,
       ibWritingRepository: ibWritingRepository,
       readingLabRepository: readingLabRepository,
@@ -152,6 +158,7 @@ class MyApp extends StatelessWidget {
   final SentenceBuilderRepository sentenceRepository;
   final ListeningLabRepository listeningLabRepository;
   final MascotWardrobeRepository wardrobeRepository;
+  final SparkyProgressRepository sparkyProgressRepository;
   final IbSpeakingRepository ibSpeakingRepository;
   final IbWritingRepository ibWritingRepository;
   final ReadingLabRepository readingLabRepository;
@@ -175,6 +182,7 @@ class MyApp extends StatelessWidget {
     required this.sentenceRepository,
     required this.listeningLabRepository,
     required this.wardrobeRepository,
+    required this.sparkyProgressRepository,
     required this.ibSpeakingRepository,
     required this.ibWritingRepository,
     required this.readingLabRepository,
@@ -201,6 +209,7 @@ class MyApp extends StatelessWidget {
         RepositoryProvider<SentenceBuilderRepository>.value(value: sentenceRepository),
         RepositoryProvider<ListeningLabRepository>.value(value: listeningLabRepository),
         RepositoryProvider<MascotWardrobeRepository>.value(value: wardrobeRepository),
+        RepositoryProvider<SparkyProgressRepository>.value(value: sparkyProgressRepository),
         RepositoryProvider<IbSpeakingRepository>.value(value: ibSpeakingRepository),
         RepositoryProvider<IbWritingRepository>.value(value: ibWritingRepository),
         RepositoryProvider<ReadingLabRepository>.value(value: readingLabRepository),
@@ -242,6 +251,10 @@ class MyApp extends StatelessWidget {
           ),
           BlocProvider<MascotWardrobeBloc>(
             create: (_) => MascotWardrobeBloc(repository: wardrobeRepository)..add(const LoadWardrobeEvent()),
+          ),
+          BlocProvider<SparkyProgressBloc>(
+            create: (_) => SparkyProgressBloc(repository: sparkyProgressRepository)
+              ..add(const LoadSparkyProgressEvent()),
           ),
           BlocProvider<IbSpeakingBloc>(
             create: (_) => IbSpeakingBloc(repository: ibSpeakingRepository),

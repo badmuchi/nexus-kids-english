@@ -136,6 +136,88 @@ class ExamAttempts extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('MascotProfileRow')
+class MascotProfiles extends Table {
+  TextColumn get id => text()();
+  IntColumn get xp => integer().withDefault(const Constant(180))();
+  IntColumn get energy => integer().withDefault(const Constant(80))();
+  TextColumn get equippedAccessoryId =>
+      text().nullable().withDefault(const Constant('acc_headphones'))();
+  TextColumn get unlockedAccessoryIdsJson =>
+      text().withDefault(const Constant('["acc_headphones","acc_detective_hat"]'))();
+  IntColumn get duelsPlayed => integer().withDefault(const Constant(0))();
+  IntColumn get duelsWon => integer().withDefault(const Constant(0))();
+  IntColumn get voiceRecordingsCount => integer().withDefault(const Constant(0))();
+  IntColumn get questsCompletedCount => integer().withDefault(const Constant(0))();
+  DateTimeColumn get lastFedAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('DailyActivityStatRow')
+class DailyActivityStats extends Table {
+  TextColumn get dateKey => text()();
+  IntColumn get xpEarned => integer().withDefault(const Constant(0))();
+  IntColumn get tasksCompleted => integer().withDefault(const Constant(0))();
+  IntColumn get voiceRecordings => integer().withDefault(const Constant(0))();
+  IntColumn get srsReviews => integer().withDefault(const Constant(0))();
+  IntColumn get duelsPlayed => integer().withDefault(const Constant(0))();
+  IntColumn get studyMinutes => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {dateKey};
+}
+
+@DataClassName('DailyQuestRow')
+class DailyQuests extends Table {
+  TextColumn get id => text()();
+  TextColumn get dateKey => text()();
+  TextColumn get title => text()();
+  TextColumn get description => text()();
+  TextColumn get emoji => text()();
+  TextColumn get questType => text()();
+  IntColumn get targetCount => integer()();
+  IntColumn get currentCount => integer().withDefault(const Constant(0))();
+  IntColumn get xpReward => integer()();
+  BoolColumn get isClaimed => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('StudyMistakeRow')
+class StudyMistakes extends Table {
+  TextColumn get id => text()();
+  TextColumn get taskType => text()();
+  TextColumn get prompt => text()();
+  TextColumn get wrongAnswer => text()();
+  TextColumn get correctAnswer => text()();
+  TextColumn get explanation => text()();
+  IntColumn get masteryStreak => integer().withDefault(const Constant(0))();
+  BoolColumn get isResolved => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get lastAttemptAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('IbPortfolioEntryRow')
+class IbPortfolioEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get unitId => text()();
+  TextColumn get unitTitle => text()();
+  TextColumn get criterion => text()();
+  TextColumn get taskTitle => text()();
+  TextColumn get content => text()();
+  IntColumn get scoreOutOf8 => integer()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(tables: [
   OgeGrammarTasks,
   OgeWordFormationTasks,
@@ -145,6 +227,11 @@ class ExamAttempts extends Table {
   UserProgressTable,
   UserBadges,
   ExamAttempts,
+  MascotProfiles,
+  DailyActivityStats,
+  DailyQuests,
+  StudyMistakes,
+  IbPortfolioEntries,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? driftDatabase(
@@ -156,7 +243,23 @@ class AppDatabase extends _$AppDatabase {
         ));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {
+          await m.createAll();
+        },
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(mascotProfiles);
+            await m.createTable(dailyActivityStats);
+            await m.createTable(dailyQuests);
+            await m.createTable(studyMistakes);
+            await m.createTable(ibPortfolioEntries);
+          }
+        },
+      );
 
   // ---------------- OGE Grammar Tasks ----------------
   Future<List<OgeGrammarTaskRow>> getAllGrammarTasks() => select(ogeGrammarTasks).get();
@@ -270,6 +373,162 @@ class AppDatabase extends _$AppDatabase {
             ..limit(limit))
           .get();
 
+  // ---------------- Sparky Profile & Activity Stats ----------------
+  static String formatDateKey(DateTime dt) {
+    final y = dt.year.toString().padLeft(4, '0');
+    final m = dt.month.toString().padLeft(2, '0');
+    final d = dt.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  Future<MascotProfileRow> getOrCreateMascotProfile() async {
+    var row = await (select(mascotProfiles)..where((t) => t.id.equals('sparky'))).getSingleOrNull();
+    if (row == null) {
+      await into(mascotProfiles).insert(
+        MascotProfilesCompanion.insert(
+          id: 'sparky',
+          updatedAt: DateTime.now(),
+        ),
+      );
+      row = await (select(mascotProfiles)..where((t) => t.id.equals('sparky'))).getSingle();
+    }
+    return row;
+  }
+
+  Future<void> updateMascotProfile(MascotProfilesCompanion companion) =>
+      (update(mascotProfiles)..where((t) => t.id.equals('sparky'))).write(companion);
+
+  Future<DailyActivityStatRow> getOrCreateDailyActivity(String dateKey) async {
+    var row = await (select(dailyActivityStats)..where((t) => t.dateKey.equals(dateKey)))
+        .getSingleOrNull();
+    if (row == null) {
+      await into(dailyActivityStats).insert(
+        DailyActivityStatsCompanion.insert(dateKey: dateKey),
+      );
+      row = await (select(dailyActivityStats)..where((t) => t.dateKey.equals(dateKey)))
+          .getSingle();
+    }
+    return row;
+  }
+
+  Future<void> upsertDailyActivity(DailyActivityStatsCompanion companion) =>
+      into(dailyActivityStats).insertOnConflictUpdate(companion);
+
+  Future<List<DailyActivityStatRow>> getRecentDailyActivity({int days = 7}) async {
+    final now = DateTime.now();
+    final rows = <DailyActivityStatRow>[];
+    for (int i = days - 1; i >= 0; i--) {
+      final dateKey = formatDateKey(now.subtract(Duration(days: i)));
+      rows.add(await getOrCreateDailyActivity(dateKey));
+    }
+    return rows;
+  }
+
+  Future<List<DailyQuestRow>> getDailyQuestsForDate(String dateKey) async {
+    final existing =
+        await (select(dailyQuests)..where((t) => t.dateKey.equals(dateKey))).get();
+    if (existing.isNotEmpty) return existing;
+
+    final defaults = [
+      DailyQuestsCompanion.insert(
+        id: '${dateKey}_voice',
+        dateKey: dateKey,
+        title: 'Голос дня',
+        description: 'Запиши 1 ответ в микрофон и прослушай себя',
+        emoji: '🎙️',
+        questType: 'voice',
+        targetCount: 1,
+        xpReward: 40,
+      ),
+      DailyQuestsCompanion.insert(
+        id: '${dateKey}_tasks',
+        dateKey: dateKey,
+        title: 'Мастер правил',
+        description: 'Реши 3 задания ОГЭ, ВПР или грамматики',
+        emoji: '⚡',
+        questType: 'tasks',
+        targetCount: 3,
+        xpReward: 35,
+      ),
+      DailyQuestsCompanion.insert(
+        id: '${dateKey}_srs',
+        dateKey: dateKey,
+        title: 'Память лисёнка',
+        description: 'Повтори 5 карточек в интервальном словаре SRS',
+        emoji: '🧠',
+        questType: 'srs',
+        targetCount: 5,
+        xpReward: 30,
+      ),
+      DailyQuestsCompanion.insert(
+        id: '${dateKey}_duel',
+        dateKey: dateKey,
+        title: 'Блиц со Спарки',
+        description: 'Сыграй 1 дуэль со Спарки на арене',
+        emoji: '⚔️',
+        questType: 'duel',
+        targetCount: 1,
+        xpReward: 50,
+      ),
+    ];
+
+    for (final q in defaults) {
+      await into(dailyQuests).insertOnConflictUpdate(q);
+    }
+    return (select(dailyQuests)..where((t) => t.dateKey.equals(dateKey))).get();
+  }
+
+  Future<void> updateDailyQuest(String id, DailyQuestsCompanion companion) =>
+      (update(dailyQuests)..where((t) => t.id.equals(id))).write(companion);
+
+  Future<void> touchUserPracticeStreak() async {
+    final progress = await getUserProgress();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final last = progress.lastPracticeAt;
+    int newStreak = progress.streakDays;
+    if (last == null) {
+      newStreak = 1;
+    } else {
+      final lastDay = DateTime(last.year, last.month, last.day);
+      final diffDays = today.difference(lastDay).inDays;
+      if (diffDays == 1) {
+        newStreak = progress.streakDays + 1;
+      } else if (diffDays > 1) {
+        newStreak = 1;
+      }
+    }
+    await (update(userProgressTable)..where((t) => t.id.equals('current_user'))).write(
+      UserProgressTableCompanion(
+        streakDays: Value(newStreak),
+        lastPracticeAt: Value(now),
+      ),
+    );
+  }
+
+  // ---------------- Study Mistakes ----------------
+  Future<List<StudyMistakeRow>> getAllStudyMistakes() =>
+      (select(studyMistakes)..orderBy([(t) => OrderingTerm.desc(t.lastAttemptAt)])).get();
+
+  Future<List<StudyMistakeRow>> getUnresolvedStudyMistakes() =>
+      (select(studyMistakes)
+            ..where((t) => t.isResolved.equals(false))
+            ..orderBy([(t) => OrderingTerm.desc(t.lastAttemptAt)]))
+          .get();
+
+  Future<void> upsertStudyMistake(StudyMistakesCompanion mistake) =>
+      into(studyMistakes).insertOnConflictUpdate(mistake);
+
+  Future<StudyMistakeRow?> getStudyMistakeById(String id) =>
+      (select(studyMistakes)..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  // ---------------- IB Portfolio ----------------
+  Future<List<IbPortfolioEntryRow>> getAllIbPortfolioEntries() =>
+      (select(ibPortfolioEntries)..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).get();
+
+  Future<void> insertIbPortfolioEntry(IbPortfolioEntriesCompanion entry) =>
+      into(ibPortfolioEntries).insertOnConflictUpdate(entry);
+
   // ---------------- Seed Initializer ----------------
   Future<void> seedDatabaseIfEmpty() async {
     final grammarCount = await countGrammarTasks();
@@ -281,6 +540,87 @@ class AppDatabase extends _$AppDatabase {
       await _seedGoals();
       await _seedBadges();
       await getUserProgress();
+    }
+    await getOrCreateMascotProfile();
+    await getDailyQuestsForDate(formatDateKey(DateTime.now()));
+    await _seedDefaultMistakesIfEmpty();
+    await _seedDefaultIbPortfolioIfEmpty();
+  }
+
+  Future<void> _seedDefaultMistakesIfEmpty() async {
+    final existing = await select(studyMistakes).get();
+    if (existing.isNotEmpty) return;
+    final now = DateTime.now();
+    final defaults = [
+      StudyMistakesCompanion.insert(
+        id: 'mst_001',
+        taskType: 'GRAMMAR',
+        prompt: 'Last summer, our class [ TAKE ] a fascinating trip.',
+        wrongAnswer: 'taken',
+        correctAnswer: 'took',
+        explanation: 'Маркер "last summer" требует Past Simple (V2), а не Past Participle (V3).',
+        masteryStreak: const Value(1),
+        isResolved: const Value(false),
+        lastAttemptAt: now,
+      ),
+      StudyMistakesCompanion.insert(
+        id: 'mst_002',
+        taskType: 'WORD_FORMATION',
+        prompt: 'Exploring deep underwater caves is almost [ POSSIBLE ] for divers.',
+        wrongAnswer: 'unpossible',
+        correctAnswer: 'impossible',
+        explanation: 'Слова, начинающиеся на "p", образуют отрицание с приставкой im- (impossible), а не un-.',
+        masteryStreak: const Value(0),
+        isResolved: const Value(false),
+        lastAttemptAt: now,
+      ),
+      StudyMistakesCompanion.insert(
+        id: 'mst_003',
+        taskType: 'GRAMMAR',
+        prompt: 'If I [ HAVE ] more spare time, I would definitely learn how to play guitar.',
+        wrongAnswer: 'will have',
+        correctAnswer: 'had',
+        explanation: 'В Conditionals Type 2 в придаточном предложении с if используется Past Simple (had).',
+        masteryStreak: const Value(2),
+        isResolved: const Value(false),
+        lastAttemptAt: now,
+      ),
+    ];
+    for (final item in defaults) {
+      await into(studyMistakes).insertOnConflictUpdate(item);
+    }
+  }
+
+  Future<void> _seedDefaultIbPortfolioIfEmpty() async {
+    final existing = await select(ibPortfolioEntries).get();
+    if (existing.isNotEmpty) return;
+    final now = DateTime.now();
+    final defaults = [
+      IbPortfolioEntriesCompanion.insert(
+        id: 'port_001',
+        unitId: 'ib_unit_001',
+        unitTitle: 'Digital Footprint: Who Are We Online?',
+        criterion: 'Criterion D',
+        taskTitle: 'A Teen Guide to Mindful Tech Use',
+        content:
+            'To begin with, smartphones are an inseparable part of modern adolescent life. Furthermore, they allow teenagers to collaborate across global contexts. However, continuous exposure to notifications can generate digital anxiety. Consequently, students must cultivate intentional digital balance. In conclusion, maintaining offline hobbies strengthens real-world relationships.',
+        scoreOutOf8: 7,
+        createdAt: now.subtract(const Duration(days: 2)),
+      ),
+      IbPortfolioEntriesCompanion.insert(
+        id: 'port_002',
+        unitId: 'ib_unit_002',
+        unitTitle: 'AI & The Future: Creativity or Code?',
+        criterion: 'Criterion B',
+        taskTitle: 'Editorial: The Robot Novelist',
+        content:
+            'The author effectively contrasts computational neural networks with Shakespearean metaphorical ambiguity. Through vivid imagery, the text demonstrates that human emotional vulnerability remains unique.',
+        scoreOutOf8: 6,
+        createdAt: now.subtract(const Duration(days: 5)),
+      ),
+    ];
+    for (final item in defaults) {
+      await into(ibPortfolioEntries).insertOnConflictUpdate(item);
     }
   }
 

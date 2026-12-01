@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../sparky_progress/domain/entities/sparky_progress_entity.dart';
+import '../../../sparky_progress/presentation/sparky_activity_reporter.dart';
 import '../../domain/entities/oge_exam_entity.dart';
 import '../oge_exam_bloc.dart';
 import '../oge_exam_event.dart';
@@ -74,7 +76,17 @@ class _OgeExamSimulatorScreenState extends State<OgeExamSimulatorScreen> {
           ),
         ],
       ),
-      body: BlocBuilder<OgeExamBloc, OgeExamState>(
+      body: BlocConsumer<OgeExamBloc, OgeExamState>(
+        listener: (context, state) {
+          if (state is OgeExamFinished) {
+            reportSparkyActivity(
+              context,
+              activityType: SparkyActivityType.taskCompleted,
+              xpEarned: 60,
+              studyMinutes: 10,
+            );
+          }
+        },
         builder: (context, state) {
           return switch (state) {
             OgeExamInitial() || OgeExamLoading() => const Center(child: CircularProgressIndicator()),

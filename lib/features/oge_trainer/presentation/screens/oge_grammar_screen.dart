@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../sparky_progress/domain/entities/sparky_progress_entity.dart';
+import '../../../sparky_progress/presentation/sparky_activity_reporter.dart';
 import '../oge_bloc.dart';
 import '../oge_event.dart';
 import '../oge_state.dart';
@@ -34,6 +36,14 @@ class _OgeGrammarScreenState extends State<OgeGrammarScreen> {
         listener: (context, state) {
           if (state is OgeGrammarActive && !state.isAnswerChecked) {
             _inputController.clear();
+          } else if (state is OgeGrammarActive &&
+              state.isAnswerChecked &&
+              state.isCorrect) {
+            reportSparkyActivity(
+              context,
+              activityType: SparkyActivityType.taskCompleted,
+              xpEarned: 15,
+            );
           }
         },
         builder: (context, state) {

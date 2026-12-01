@@ -44,6 +44,33 @@
       "costXp": 500,
       "description": "Настоящий король английской грамматики!",
       "isUnlocked": false
+    },
+    {
+      "id": "acc_vr_visor",
+      "name": "Кибер-визор",
+      "emoji": "🥽",
+      "slot": "eyes",
+      "costXp": 250,
+      "description": "Погружение в английский на 100%!",
+      "isUnlocked": false
+    },
+    {
+      "id": "acc_guitar",
+      "name": "Рок-гитара",
+      "emoji": "🎸",
+      "slot": "prop",
+      "costXp": 400,
+      "description": "Для идеального ритма в устной речи и стихах.",
+      "isUnlocked": false
+    },
+    {
+      "id": "acc_wizard",
+      "name": "Колпак мага",
+      "emoji": "🧙",
+      "slot": "hat",
+      "costXp": 650,
+      "description": "Магия свободного владения C1 и IB MYP!",
+      "isUnlocked": false
     }
   ],
   "badges": [

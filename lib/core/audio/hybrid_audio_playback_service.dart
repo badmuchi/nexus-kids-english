@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:just_audio/just_audio.dart';
 import '../logging/app_logger.dart';
 import 'audio_playback_service.dart';
 import 'just_audio_playback_service.dart';
@@ -33,6 +34,11 @@ class HybridAudioPlaybackService implements AudioPlaybackService {
     _primaryAudioService.isPlayingStream.listen((playing) {
       if (_usingPrimaryPlayer) {
         _setPlaying(playing);
+      }
+    });
+    _primaryAudioService.processingStateStream.listen((processingState) {
+      if (_usingPrimaryPlayer && processingState == ProcessingState.completed) {
+        _setPlaying(false);
       }
     });
     unawaited(_loadAssetManifest());
@@ -135,6 +141,25 @@ class HybridAudioPlaybackService implements AudioPlaybackService {
       _logger.info('Audio', 'Asset playback fallback to speech: $fallbackText');
       await speakText(fallbackText);
     }
+  }
+
+  /// Plays a user-recorded voice file path (native) or blob URL (Web).
+  Future<bool> playRecordedAudio(String pathOrUrl, {String title = 'Твоя запись голоса'}) async {
+    await stop();
+    _usingPrimaryPlayer = true;
+    _setPlaying(true);
+    activeTitleNotifier.value = title;
+    hasActiveAudioNotifier.value = true;
+
+    await _primaryAudioService.setSpeed(_playbackSpeed);
+    final success = await _primaryAudioService.playLocalFile(pathOrUrl);
+    if (!success) {
+      _usingPrimaryPlayer = false;
+      _setPlaying(false);
+      hasActiveAudioNotifier.value = false;
+      activeTitleNotifier.value = null;
+    }
+    return success;
   }
 
   @override

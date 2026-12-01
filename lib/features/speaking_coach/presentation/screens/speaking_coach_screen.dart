@@ -3,6 +3,9 @@ import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/audio/voice_recorder_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/settings/immersion_mode_controller.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
+import '../../../sparky_progress/domain/entities/sparky_progress_entity.dart';
+import '../../../sparky_progress/presentation/sparky_activity_reporter.dart';
 import '../../data/speaking_coach_seed.dart';
 import '../../domain/models/speaking_coach_models.dart';
 
@@ -65,16 +68,37 @@ class _SpeakingCoachScreenState extends State<SpeakingCoachScreen> {
 
   Future<void> _toggleMic() async {
     if (_isRecording) {
-      await _recorder.stopRecording();
+      final path = await _recorder.stopRecording();
       if (!mounted) return;
+      final recorded = path != null;
+      if (recorded) {
+        reportSparkyActivity(
+          context,
+          activityType: SparkyActivityType.voiceRecording,
+          xpEarned: 20,
+        );
+      }
       setState(() {
         _isRecording = false;
-        _hasRecorded = true;
+        _hasRecorded = recorded;
+        if (recorded) _earnedXp += 20;
       });
     } else {
-      _recorder.reset();
-      await _recorder.startRecording();
+      await _recorder.reset();
+      final started = await _recorder.startRecording();
       if (!mounted) return;
+      if (!started) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _recorder.errorMessage ??
+                  _tr('Нет доступа к микрофону', 'Microphone permission required'),
+            ),
+            backgroundColor: AppTheme.errorColor,
+          ),
+        );
+        return;
+      }
       setState(() {
         _isRecording = true;
         _hasRecorded = false;
@@ -96,6 +120,12 @@ class _SpeakingCoachScreenState extends State<SpeakingCoachScreen> {
           _tr('Разговор по уровням', 'Speaking Coach (A2–C1)'),
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: ImmersionModeToggleButton(),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -358,10 +388,23 @@ class _SpeakingCoachScreenState extends State<SpeakingCoachScreen> {
                           ),
                           if (_hasRecorded) ...[
                             const SizedBox(width: 10),
-                            OutlinedButton.icon(
-                              icon: const Icon(Icons.play_arrow),
-                              label: Text(_tr('Моя запись', 'My Playback')),
-                              onPressed: () => _recorder.playRecording(),
+                            StreamBuilder<VoiceRecorderStatus>(
+                              stream: _recorder.statusStream,
+                              initialData: _recorder.status,
+                              builder: (context, snap) {
+                                final isPlaying = snap.data == VoiceRecorderStatus.playing;
+                                return OutlinedButton.icon(
+                                  icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
+                                  label: Text(
+                                    isPlaying
+                                        ? _tr('Пауза', 'Pause')
+                                        : _tr('Моя запись', 'My Playback'),
+                                  ),
+                                  onPressed: () => isPlaying
+                                      ? _recorder.stopPlayback()
+                                      : _recorder.playRecording(),
+                                );
+                              },
                             ),
                           ],
                         ],

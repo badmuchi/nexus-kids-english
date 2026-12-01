@@ -4096,6 +4096,2435 @@ class ExamAttemptsCompanion extends UpdateCompanion<ExamAttemptRow> {
   }
 }
 
+class $MascotProfilesTable extends MascotProfiles
+    with TableInfo<$MascotProfilesTable, MascotProfileRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MascotProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _xpMeta = const VerificationMeta('xp');
+  @override
+  late final GeneratedColumn<int> xp = GeneratedColumn<int>(
+      'xp', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(180));
+  static const VerificationMeta _energyMeta = const VerificationMeta('energy');
+  @override
+  late final GeneratedColumn<int> energy = GeneratedColumn<int>(
+      'energy', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(80));
+  static const VerificationMeta _equippedAccessoryIdMeta =
+      const VerificationMeta('equippedAccessoryId');
+  @override
+  late final GeneratedColumn<String> equippedAccessoryId =
+      GeneratedColumn<String>('equipped_accessory_id', aliasedName, true,
+          type: DriftSqlType.string,
+          requiredDuringInsert: false,
+          defaultValue: const Constant('acc_headphones'));
+  static const VerificationMeta _unlockedAccessoryIdsJsonMeta =
+      const VerificationMeta('unlockedAccessoryIdsJson');
+  @override
+  late final GeneratedColumn<String> unlockedAccessoryIdsJson =
+      GeneratedColumn<String>('unlocked_accessory_ids_json', aliasedName, false,
+          type: DriftSqlType.string,
+          requiredDuringInsert: false,
+          defaultValue:
+              const Constant('["acc_headphones","acc_detective_hat"]'));
+  static const VerificationMeta _duelsPlayedMeta =
+      const VerificationMeta('duelsPlayed');
+  @override
+  late final GeneratedColumn<int> duelsPlayed = GeneratedColumn<int>(
+      'duels_played', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _duelsWonMeta =
+      const VerificationMeta('duelsWon');
+  @override
+  late final GeneratedColumn<int> duelsWon = GeneratedColumn<int>(
+      'duels_won', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _voiceRecordingsCountMeta =
+      const VerificationMeta('voiceRecordingsCount');
+  @override
+  late final GeneratedColumn<int> voiceRecordingsCount = GeneratedColumn<int>(
+      'voice_recordings_count', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _questsCompletedCountMeta =
+      const VerificationMeta('questsCompletedCount');
+  @override
+  late final GeneratedColumn<int> questsCompletedCount = GeneratedColumn<int>(
+      'quests_completed_count', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _lastFedAtMeta =
+      const VerificationMeta('lastFedAt');
+  @override
+  late final GeneratedColumn<DateTime> lastFedAt = GeneratedColumn<DateTime>(
+      'last_fed_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        xp,
+        energy,
+        equippedAccessoryId,
+        unlockedAccessoryIdsJson,
+        duelsPlayed,
+        duelsWon,
+        voiceRecordingsCount,
+        questsCompletedCount,
+        lastFedAt,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'mascot_profiles';
+  @override
+  VerificationContext validateIntegrity(Insertable<MascotProfileRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('xp')) {
+      context.handle(_xpMeta, xp.isAcceptableOrUnknown(data['xp']!, _xpMeta));
+    }
+    if (data.containsKey('energy')) {
+      context.handle(_energyMeta,
+          energy.isAcceptableOrUnknown(data['energy']!, _energyMeta));
+    }
+    if (data.containsKey('equipped_accessory_id')) {
+      context.handle(
+          _equippedAccessoryIdMeta,
+          equippedAccessoryId.isAcceptableOrUnknown(
+              data['equipped_accessory_id']!, _equippedAccessoryIdMeta));
+    }
+    if (data.containsKey('unlocked_accessory_ids_json')) {
+      context.handle(
+          _unlockedAccessoryIdsJsonMeta,
+          unlockedAccessoryIdsJson.isAcceptableOrUnknown(
+              data['unlocked_accessory_ids_json']!,
+              _unlockedAccessoryIdsJsonMeta));
+    }
+    if (data.containsKey('duels_played')) {
+      context.handle(
+          _duelsPlayedMeta,
+          duelsPlayed.isAcceptableOrUnknown(
+              data['duels_played']!, _duelsPlayedMeta));
+    }
+    if (data.containsKey('duels_won')) {
+      context.handle(_duelsWonMeta,
+          duelsWon.isAcceptableOrUnknown(data['duels_won']!, _duelsWonMeta));
+    }
+    if (data.containsKey('voice_recordings_count')) {
+      context.handle(
+          _voiceRecordingsCountMeta,
+          voiceRecordingsCount.isAcceptableOrUnknown(
+              data['voice_recordings_count']!, _voiceRecordingsCountMeta));
+    }
+    if (data.containsKey('quests_completed_count')) {
+      context.handle(
+          _questsCompletedCountMeta,
+          questsCompletedCount.isAcceptableOrUnknown(
+              data['quests_completed_count']!, _questsCompletedCountMeta));
+    }
+    if (data.containsKey('last_fed_at')) {
+      context.handle(
+          _lastFedAtMeta,
+          lastFedAt.isAcceptableOrUnknown(
+              data['last_fed_at']!, _lastFedAtMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MascotProfileRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MascotProfileRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      xp: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}xp'])!,
+      energy: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}energy'])!,
+      equippedAccessoryId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}equipped_accessory_id']),
+      unlockedAccessoryIdsJson: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}unlocked_accessory_ids_json'])!,
+      duelsPlayed: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}duels_played'])!,
+      duelsWon: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}duels_won'])!,
+      voiceRecordingsCount: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}voice_recordings_count'])!,
+      questsCompletedCount: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}quests_completed_count'])!,
+      lastFedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}last_fed_at']),
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $MascotProfilesTable createAlias(String alias) {
+    return $MascotProfilesTable(attachedDatabase, alias);
+  }
+}
+
+class MascotProfileRow extends DataClass
+    implements Insertable<MascotProfileRow> {
+  final String id;
+  final int xp;
+  final int energy;
+  final String? equippedAccessoryId;
+  final String unlockedAccessoryIdsJson;
+  final int duelsPlayed;
+  final int duelsWon;
+  final int voiceRecordingsCount;
+  final int questsCompletedCount;
+  final DateTime? lastFedAt;
+  final DateTime updatedAt;
+  const MascotProfileRow(
+      {required this.id,
+      required this.xp,
+      required this.energy,
+      this.equippedAccessoryId,
+      required this.unlockedAccessoryIdsJson,
+      required this.duelsPlayed,
+      required this.duelsWon,
+      required this.voiceRecordingsCount,
+      required this.questsCompletedCount,
+      this.lastFedAt,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['xp'] = Variable<int>(xp);
+    map['energy'] = Variable<int>(energy);
+    if (!nullToAbsent || equippedAccessoryId != null) {
+      map['equipped_accessory_id'] = Variable<String>(equippedAccessoryId);
+    }
+    map['unlocked_accessory_ids_json'] =
+        Variable<String>(unlockedAccessoryIdsJson);
+    map['duels_played'] = Variable<int>(duelsPlayed);
+    map['duels_won'] = Variable<int>(duelsWon);
+    map['voice_recordings_count'] = Variable<int>(voiceRecordingsCount);
+    map['quests_completed_count'] = Variable<int>(questsCompletedCount);
+    if (!nullToAbsent || lastFedAt != null) {
+      map['last_fed_at'] = Variable<DateTime>(lastFedAt);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  MascotProfilesCompanion toCompanion(bool nullToAbsent) {
+    return MascotProfilesCompanion(
+      id: Value(id),
+      xp: Value(xp),
+      energy: Value(energy),
+      equippedAccessoryId: equippedAccessoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(equippedAccessoryId),
+      unlockedAccessoryIdsJson: Value(unlockedAccessoryIdsJson),
+      duelsPlayed: Value(duelsPlayed),
+      duelsWon: Value(duelsWon),
+      voiceRecordingsCount: Value(voiceRecordingsCount),
+      questsCompletedCount: Value(questsCompletedCount),
+      lastFedAt: lastFedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastFedAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory MascotProfileRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MascotProfileRow(
+      id: serializer.fromJson<String>(json['id']),
+      xp: serializer.fromJson<int>(json['xp']),
+      energy: serializer.fromJson<int>(json['energy']),
+      equippedAccessoryId:
+          serializer.fromJson<String?>(json['equippedAccessoryId']),
+      unlockedAccessoryIdsJson:
+          serializer.fromJson<String>(json['unlockedAccessoryIdsJson']),
+      duelsPlayed: serializer.fromJson<int>(json['duelsPlayed']),
+      duelsWon: serializer.fromJson<int>(json['duelsWon']),
+      voiceRecordingsCount:
+          serializer.fromJson<int>(json['voiceRecordingsCount']),
+      questsCompletedCount:
+          serializer.fromJson<int>(json['questsCompletedCount']),
+      lastFedAt: serializer.fromJson<DateTime?>(json['lastFedAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'xp': serializer.toJson<int>(xp),
+      'energy': serializer.toJson<int>(energy),
+      'equippedAccessoryId': serializer.toJson<String?>(equippedAccessoryId),
+      'unlockedAccessoryIdsJson':
+          serializer.toJson<String>(unlockedAccessoryIdsJson),
+      'duelsPlayed': serializer.toJson<int>(duelsPlayed),
+      'duelsWon': serializer.toJson<int>(duelsWon),
+      'voiceRecordingsCount': serializer.toJson<int>(voiceRecordingsCount),
+      'questsCompletedCount': serializer.toJson<int>(questsCompletedCount),
+      'lastFedAt': serializer.toJson<DateTime?>(lastFedAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  MascotProfileRow copyWith(
+          {String? id,
+          int? xp,
+          int? energy,
+          Value<String?> equippedAccessoryId = const Value.absent(),
+          String? unlockedAccessoryIdsJson,
+          int? duelsPlayed,
+          int? duelsWon,
+          int? voiceRecordingsCount,
+          int? questsCompletedCount,
+          Value<DateTime?> lastFedAt = const Value.absent(),
+          DateTime? updatedAt}) =>
+      MascotProfileRow(
+        id: id ?? this.id,
+        xp: xp ?? this.xp,
+        energy: energy ?? this.energy,
+        equippedAccessoryId: equippedAccessoryId.present
+            ? equippedAccessoryId.value
+            : this.equippedAccessoryId,
+        unlockedAccessoryIdsJson:
+            unlockedAccessoryIdsJson ?? this.unlockedAccessoryIdsJson,
+        duelsPlayed: duelsPlayed ?? this.duelsPlayed,
+        duelsWon: duelsWon ?? this.duelsWon,
+        voiceRecordingsCount: voiceRecordingsCount ?? this.voiceRecordingsCount,
+        questsCompletedCount: questsCompletedCount ?? this.questsCompletedCount,
+        lastFedAt: lastFedAt.present ? lastFedAt.value : this.lastFedAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  MascotProfileRow copyWithCompanion(MascotProfilesCompanion data) {
+    return MascotProfileRow(
+      id: data.id.present ? data.id.value : this.id,
+      xp: data.xp.present ? data.xp.value : this.xp,
+      energy: data.energy.present ? data.energy.value : this.energy,
+      equippedAccessoryId: data.equippedAccessoryId.present
+          ? data.equippedAccessoryId.value
+          : this.equippedAccessoryId,
+      unlockedAccessoryIdsJson: data.unlockedAccessoryIdsJson.present
+          ? data.unlockedAccessoryIdsJson.value
+          : this.unlockedAccessoryIdsJson,
+      duelsPlayed:
+          data.duelsPlayed.present ? data.duelsPlayed.value : this.duelsPlayed,
+      duelsWon: data.duelsWon.present ? data.duelsWon.value : this.duelsWon,
+      voiceRecordingsCount: data.voiceRecordingsCount.present
+          ? data.voiceRecordingsCount.value
+          : this.voiceRecordingsCount,
+      questsCompletedCount: data.questsCompletedCount.present
+          ? data.questsCompletedCount.value
+          : this.questsCompletedCount,
+      lastFedAt: data.lastFedAt.present ? data.lastFedAt.value : this.lastFedAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MascotProfileRow(')
+          ..write('id: $id, ')
+          ..write('xp: $xp, ')
+          ..write('energy: $energy, ')
+          ..write('equippedAccessoryId: $equippedAccessoryId, ')
+          ..write('unlockedAccessoryIdsJson: $unlockedAccessoryIdsJson, ')
+          ..write('duelsPlayed: $duelsPlayed, ')
+          ..write('duelsWon: $duelsWon, ')
+          ..write('voiceRecordingsCount: $voiceRecordingsCount, ')
+          ..write('questsCompletedCount: $questsCompletedCount, ')
+          ..write('lastFedAt: $lastFedAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      xp,
+      energy,
+      equippedAccessoryId,
+      unlockedAccessoryIdsJson,
+      duelsPlayed,
+      duelsWon,
+      voiceRecordingsCount,
+      questsCompletedCount,
+      lastFedAt,
+      updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MascotProfileRow &&
+          other.id == this.id &&
+          other.xp == this.xp &&
+          other.energy == this.energy &&
+          other.equippedAccessoryId == this.equippedAccessoryId &&
+          other.unlockedAccessoryIdsJson == this.unlockedAccessoryIdsJson &&
+          other.duelsPlayed == this.duelsPlayed &&
+          other.duelsWon == this.duelsWon &&
+          other.voiceRecordingsCount == this.voiceRecordingsCount &&
+          other.questsCompletedCount == this.questsCompletedCount &&
+          other.lastFedAt == this.lastFedAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class MascotProfilesCompanion extends UpdateCompanion<MascotProfileRow> {
+  final Value<String> id;
+  final Value<int> xp;
+  final Value<int> energy;
+  final Value<String?> equippedAccessoryId;
+  final Value<String> unlockedAccessoryIdsJson;
+  final Value<int> duelsPlayed;
+  final Value<int> duelsWon;
+  final Value<int> voiceRecordingsCount;
+  final Value<int> questsCompletedCount;
+  final Value<DateTime?> lastFedAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const MascotProfilesCompanion({
+    this.id = const Value.absent(),
+    this.xp = const Value.absent(),
+    this.energy = const Value.absent(),
+    this.equippedAccessoryId = const Value.absent(),
+    this.unlockedAccessoryIdsJson = const Value.absent(),
+    this.duelsPlayed = const Value.absent(),
+    this.duelsWon = const Value.absent(),
+    this.voiceRecordingsCount = const Value.absent(),
+    this.questsCompletedCount = const Value.absent(),
+    this.lastFedAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MascotProfilesCompanion.insert({
+    required String id,
+    this.xp = const Value.absent(),
+    this.energy = const Value.absent(),
+    this.equippedAccessoryId = const Value.absent(),
+    this.unlockedAccessoryIdsJson = const Value.absent(),
+    this.duelsPlayed = const Value.absent(),
+    this.duelsWon = const Value.absent(),
+    this.voiceRecordingsCount = const Value.absent(),
+    this.questsCompletedCount = const Value.absent(),
+    this.lastFedAt = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        updatedAt = Value(updatedAt);
+  static Insertable<MascotProfileRow> custom({
+    Expression<String>? id,
+    Expression<int>? xp,
+    Expression<int>? energy,
+    Expression<String>? equippedAccessoryId,
+    Expression<String>? unlockedAccessoryIdsJson,
+    Expression<int>? duelsPlayed,
+    Expression<int>? duelsWon,
+    Expression<int>? voiceRecordingsCount,
+    Expression<int>? questsCompletedCount,
+    Expression<DateTime>? lastFedAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (xp != null) 'xp': xp,
+      if (energy != null) 'energy': energy,
+      if (equippedAccessoryId != null)
+        'equipped_accessory_id': equippedAccessoryId,
+      if (unlockedAccessoryIdsJson != null)
+        'unlocked_accessory_ids_json': unlockedAccessoryIdsJson,
+      if (duelsPlayed != null) 'duels_played': duelsPlayed,
+      if (duelsWon != null) 'duels_won': duelsWon,
+      if (voiceRecordingsCount != null)
+        'voice_recordings_count': voiceRecordingsCount,
+      if (questsCompletedCount != null)
+        'quests_completed_count': questsCompletedCount,
+      if (lastFedAt != null) 'last_fed_at': lastFedAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MascotProfilesCompanion copyWith(
+      {Value<String>? id,
+      Value<int>? xp,
+      Value<int>? energy,
+      Value<String?>? equippedAccessoryId,
+      Value<String>? unlockedAccessoryIdsJson,
+      Value<int>? duelsPlayed,
+      Value<int>? duelsWon,
+      Value<int>? voiceRecordingsCount,
+      Value<int>? questsCompletedCount,
+      Value<DateTime?>? lastFedAt,
+      Value<DateTime>? updatedAt,
+      Value<int>? rowid}) {
+    return MascotProfilesCompanion(
+      id: id ?? this.id,
+      xp: xp ?? this.xp,
+      energy: energy ?? this.energy,
+      equippedAccessoryId: equippedAccessoryId ?? this.equippedAccessoryId,
+      unlockedAccessoryIdsJson:
+          unlockedAccessoryIdsJson ?? this.unlockedAccessoryIdsJson,
+      duelsPlayed: duelsPlayed ?? this.duelsPlayed,
+      duelsWon: duelsWon ?? this.duelsWon,
+      voiceRecordingsCount: voiceRecordingsCount ?? this.voiceRecordingsCount,
+      questsCompletedCount: questsCompletedCount ?? this.questsCompletedCount,
+      lastFedAt: lastFedAt ?? this.lastFedAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (xp.present) {
+      map['xp'] = Variable<int>(xp.value);
+    }
+    if (energy.present) {
+      map['energy'] = Variable<int>(energy.value);
+    }
+    if (equippedAccessoryId.present) {
+      map['equipped_accessory_id'] =
+          Variable<String>(equippedAccessoryId.value);
+    }
+    if (unlockedAccessoryIdsJson.present) {
+      map['unlocked_accessory_ids_json'] =
+          Variable<String>(unlockedAccessoryIdsJson.value);
+    }
+    if (duelsPlayed.present) {
+      map['duels_played'] = Variable<int>(duelsPlayed.value);
+    }
+    if (duelsWon.present) {
+      map['duels_won'] = Variable<int>(duelsWon.value);
+    }
+    if (voiceRecordingsCount.present) {
+      map['voice_recordings_count'] = Variable<int>(voiceRecordingsCount.value);
+    }
+    if (questsCompletedCount.present) {
+      map['quests_completed_count'] = Variable<int>(questsCompletedCount.value);
+    }
+    if (lastFedAt.present) {
+      map['last_fed_at'] = Variable<DateTime>(lastFedAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MascotProfilesCompanion(')
+          ..write('id: $id, ')
+          ..write('xp: $xp, ')
+          ..write('energy: $energy, ')
+          ..write('equippedAccessoryId: $equippedAccessoryId, ')
+          ..write('unlockedAccessoryIdsJson: $unlockedAccessoryIdsJson, ')
+          ..write('duelsPlayed: $duelsPlayed, ')
+          ..write('duelsWon: $duelsWon, ')
+          ..write('voiceRecordingsCount: $voiceRecordingsCount, ')
+          ..write('questsCompletedCount: $questsCompletedCount, ')
+          ..write('lastFedAt: $lastFedAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DailyActivityStatsTable extends DailyActivityStats
+    with TableInfo<$DailyActivityStatsTable, DailyActivityStatRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DailyActivityStatsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dateKeyMeta =
+      const VerificationMeta('dateKey');
+  @override
+  late final GeneratedColumn<String> dateKey = GeneratedColumn<String>(
+      'date_key', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _xpEarnedMeta =
+      const VerificationMeta('xpEarned');
+  @override
+  late final GeneratedColumn<int> xpEarned = GeneratedColumn<int>(
+      'xp_earned', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _tasksCompletedMeta =
+      const VerificationMeta('tasksCompleted');
+  @override
+  late final GeneratedColumn<int> tasksCompleted = GeneratedColumn<int>(
+      'tasks_completed', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _voiceRecordingsMeta =
+      const VerificationMeta('voiceRecordings');
+  @override
+  late final GeneratedColumn<int> voiceRecordings = GeneratedColumn<int>(
+      'voice_recordings', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _srsReviewsMeta =
+      const VerificationMeta('srsReviews');
+  @override
+  late final GeneratedColumn<int> srsReviews = GeneratedColumn<int>(
+      'srs_reviews', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _duelsPlayedMeta =
+      const VerificationMeta('duelsPlayed');
+  @override
+  late final GeneratedColumn<int> duelsPlayed = GeneratedColumn<int>(
+      'duels_played', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _studyMinutesMeta =
+      const VerificationMeta('studyMinutes');
+  @override
+  late final GeneratedColumn<int> studyMinutes = GeneratedColumn<int>(
+      'study_minutes', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  @override
+  List<GeneratedColumn> get $columns => [
+        dateKey,
+        xpEarned,
+        tasksCompleted,
+        voiceRecordings,
+        srsReviews,
+        duelsPlayed,
+        studyMinutes
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'daily_activity_stats';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<DailyActivityStatRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('date_key')) {
+      context.handle(_dateKeyMeta,
+          dateKey.isAcceptableOrUnknown(data['date_key']!, _dateKeyMeta));
+    } else if (isInserting) {
+      context.missing(_dateKeyMeta);
+    }
+    if (data.containsKey('xp_earned')) {
+      context.handle(_xpEarnedMeta,
+          xpEarned.isAcceptableOrUnknown(data['xp_earned']!, _xpEarnedMeta));
+    }
+    if (data.containsKey('tasks_completed')) {
+      context.handle(
+          _tasksCompletedMeta,
+          tasksCompleted.isAcceptableOrUnknown(
+              data['tasks_completed']!, _tasksCompletedMeta));
+    }
+    if (data.containsKey('voice_recordings')) {
+      context.handle(
+          _voiceRecordingsMeta,
+          voiceRecordings.isAcceptableOrUnknown(
+              data['voice_recordings']!, _voiceRecordingsMeta));
+    }
+    if (data.containsKey('srs_reviews')) {
+      context.handle(
+          _srsReviewsMeta,
+          srsReviews.isAcceptableOrUnknown(
+              data['srs_reviews']!, _srsReviewsMeta));
+    }
+    if (data.containsKey('duels_played')) {
+      context.handle(
+          _duelsPlayedMeta,
+          duelsPlayed.isAcceptableOrUnknown(
+              data['duels_played']!, _duelsPlayedMeta));
+    }
+    if (data.containsKey('study_minutes')) {
+      context.handle(
+          _studyMinutesMeta,
+          studyMinutes.isAcceptableOrUnknown(
+              data['study_minutes']!, _studyMinutesMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {dateKey};
+  @override
+  DailyActivityStatRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DailyActivityStatRow(
+      dateKey: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}date_key'])!,
+      xpEarned: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}xp_earned'])!,
+      tasksCompleted: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}tasks_completed'])!,
+      voiceRecordings: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}voice_recordings'])!,
+      srsReviews: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}srs_reviews'])!,
+      duelsPlayed: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}duels_played'])!,
+      studyMinutes: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}study_minutes'])!,
+    );
+  }
+
+  @override
+  $DailyActivityStatsTable createAlias(String alias) {
+    return $DailyActivityStatsTable(attachedDatabase, alias);
+  }
+}
+
+class DailyActivityStatRow extends DataClass
+    implements Insertable<DailyActivityStatRow> {
+  final String dateKey;
+  final int xpEarned;
+  final int tasksCompleted;
+  final int voiceRecordings;
+  final int srsReviews;
+  final int duelsPlayed;
+  final int studyMinutes;
+  const DailyActivityStatRow(
+      {required this.dateKey,
+      required this.xpEarned,
+      required this.tasksCompleted,
+      required this.voiceRecordings,
+      required this.srsReviews,
+      required this.duelsPlayed,
+      required this.studyMinutes});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['date_key'] = Variable<String>(dateKey);
+    map['xp_earned'] = Variable<int>(xpEarned);
+    map['tasks_completed'] = Variable<int>(tasksCompleted);
+    map['voice_recordings'] = Variable<int>(voiceRecordings);
+    map['srs_reviews'] = Variable<int>(srsReviews);
+    map['duels_played'] = Variable<int>(duelsPlayed);
+    map['study_minutes'] = Variable<int>(studyMinutes);
+    return map;
+  }
+
+  DailyActivityStatsCompanion toCompanion(bool nullToAbsent) {
+    return DailyActivityStatsCompanion(
+      dateKey: Value(dateKey),
+      xpEarned: Value(xpEarned),
+      tasksCompleted: Value(tasksCompleted),
+      voiceRecordings: Value(voiceRecordings),
+      srsReviews: Value(srsReviews),
+      duelsPlayed: Value(duelsPlayed),
+      studyMinutes: Value(studyMinutes),
+    );
+  }
+
+  factory DailyActivityStatRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DailyActivityStatRow(
+      dateKey: serializer.fromJson<String>(json['dateKey']),
+      xpEarned: serializer.fromJson<int>(json['xpEarned']),
+      tasksCompleted: serializer.fromJson<int>(json['tasksCompleted']),
+      voiceRecordings: serializer.fromJson<int>(json['voiceRecordings']),
+      srsReviews: serializer.fromJson<int>(json['srsReviews']),
+      duelsPlayed: serializer.fromJson<int>(json['duelsPlayed']),
+      studyMinutes: serializer.fromJson<int>(json['studyMinutes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'dateKey': serializer.toJson<String>(dateKey),
+      'xpEarned': serializer.toJson<int>(xpEarned),
+      'tasksCompleted': serializer.toJson<int>(tasksCompleted),
+      'voiceRecordings': serializer.toJson<int>(voiceRecordings),
+      'srsReviews': serializer.toJson<int>(srsReviews),
+      'duelsPlayed': serializer.toJson<int>(duelsPlayed),
+      'studyMinutes': serializer.toJson<int>(studyMinutes),
+    };
+  }
+
+  DailyActivityStatRow copyWith(
+          {String? dateKey,
+          int? xpEarned,
+          int? tasksCompleted,
+          int? voiceRecordings,
+          int? srsReviews,
+          int? duelsPlayed,
+          int? studyMinutes}) =>
+      DailyActivityStatRow(
+        dateKey: dateKey ?? this.dateKey,
+        xpEarned: xpEarned ?? this.xpEarned,
+        tasksCompleted: tasksCompleted ?? this.tasksCompleted,
+        voiceRecordings: voiceRecordings ?? this.voiceRecordings,
+        srsReviews: srsReviews ?? this.srsReviews,
+        duelsPlayed: duelsPlayed ?? this.duelsPlayed,
+        studyMinutes: studyMinutes ?? this.studyMinutes,
+      );
+  DailyActivityStatRow copyWithCompanion(DailyActivityStatsCompanion data) {
+    return DailyActivityStatRow(
+      dateKey: data.dateKey.present ? data.dateKey.value : this.dateKey,
+      xpEarned: data.xpEarned.present ? data.xpEarned.value : this.xpEarned,
+      tasksCompleted: data.tasksCompleted.present
+          ? data.tasksCompleted.value
+          : this.tasksCompleted,
+      voiceRecordings: data.voiceRecordings.present
+          ? data.voiceRecordings.value
+          : this.voiceRecordings,
+      srsReviews:
+          data.srsReviews.present ? data.srsReviews.value : this.srsReviews,
+      duelsPlayed:
+          data.duelsPlayed.present ? data.duelsPlayed.value : this.duelsPlayed,
+      studyMinutes: data.studyMinutes.present
+          ? data.studyMinutes.value
+          : this.studyMinutes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyActivityStatRow(')
+          ..write('dateKey: $dateKey, ')
+          ..write('xpEarned: $xpEarned, ')
+          ..write('tasksCompleted: $tasksCompleted, ')
+          ..write('voiceRecordings: $voiceRecordings, ')
+          ..write('srsReviews: $srsReviews, ')
+          ..write('duelsPlayed: $duelsPlayed, ')
+          ..write('studyMinutes: $studyMinutes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(dateKey, xpEarned, tasksCompleted,
+      voiceRecordings, srsReviews, duelsPlayed, studyMinutes);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DailyActivityStatRow &&
+          other.dateKey == this.dateKey &&
+          other.xpEarned == this.xpEarned &&
+          other.tasksCompleted == this.tasksCompleted &&
+          other.voiceRecordings == this.voiceRecordings &&
+          other.srsReviews == this.srsReviews &&
+          other.duelsPlayed == this.duelsPlayed &&
+          other.studyMinutes == this.studyMinutes);
+}
+
+class DailyActivityStatsCompanion
+    extends UpdateCompanion<DailyActivityStatRow> {
+  final Value<String> dateKey;
+  final Value<int> xpEarned;
+  final Value<int> tasksCompleted;
+  final Value<int> voiceRecordings;
+  final Value<int> srsReviews;
+  final Value<int> duelsPlayed;
+  final Value<int> studyMinutes;
+  final Value<int> rowid;
+  const DailyActivityStatsCompanion({
+    this.dateKey = const Value.absent(),
+    this.xpEarned = const Value.absent(),
+    this.tasksCompleted = const Value.absent(),
+    this.voiceRecordings = const Value.absent(),
+    this.srsReviews = const Value.absent(),
+    this.duelsPlayed = const Value.absent(),
+    this.studyMinutes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DailyActivityStatsCompanion.insert({
+    required String dateKey,
+    this.xpEarned = const Value.absent(),
+    this.tasksCompleted = const Value.absent(),
+    this.voiceRecordings = const Value.absent(),
+    this.srsReviews = const Value.absent(),
+    this.duelsPlayed = const Value.absent(),
+    this.studyMinutes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : dateKey = Value(dateKey);
+  static Insertable<DailyActivityStatRow> custom({
+    Expression<String>? dateKey,
+    Expression<int>? xpEarned,
+    Expression<int>? tasksCompleted,
+    Expression<int>? voiceRecordings,
+    Expression<int>? srsReviews,
+    Expression<int>? duelsPlayed,
+    Expression<int>? studyMinutes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (dateKey != null) 'date_key': dateKey,
+      if (xpEarned != null) 'xp_earned': xpEarned,
+      if (tasksCompleted != null) 'tasks_completed': tasksCompleted,
+      if (voiceRecordings != null) 'voice_recordings': voiceRecordings,
+      if (srsReviews != null) 'srs_reviews': srsReviews,
+      if (duelsPlayed != null) 'duels_played': duelsPlayed,
+      if (studyMinutes != null) 'study_minutes': studyMinutes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DailyActivityStatsCompanion copyWith(
+      {Value<String>? dateKey,
+      Value<int>? xpEarned,
+      Value<int>? tasksCompleted,
+      Value<int>? voiceRecordings,
+      Value<int>? srsReviews,
+      Value<int>? duelsPlayed,
+      Value<int>? studyMinutes,
+      Value<int>? rowid}) {
+    return DailyActivityStatsCompanion(
+      dateKey: dateKey ?? this.dateKey,
+      xpEarned: xpEarned ?? this.xpEarned,
+      tasksCompleted: tasksCompleted ?? this.tasksCompleted,
+      voiceRecordings: voiceRecordings ?? this.voiceRecordings,
+      srsReviews: srsReviews ?? this.srsReviews,
+      duelsPlayed: duelsPlayed ?? this.duelsPlayed,
+      studyMinutes: studyMinutes ?? this.studyMinutes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (dateKey.present) {
+      map['date_key'] = Variable<String>(dateKey.value);
+    }
+    if (xpEarned.present) {
+      map['xp_earned'] = Variable<int>(xpEarned.value);
+    }
+    if (tasksCompleted.present) {
+      map['tasks_completed'] = Variable<int>(tasksCompleted.value);
+    }
+    if (voiceRecordings.present) {
+      map['voice_recordings'] = Variable<int>(voiceRecordings.value);
+    }
+    if (srsReviews.present) {
+      map['srs_reviews'] = Variable<int>(srsReviews.value);
+    }
+    if (duelsPlayed.present) {
+      map['duels_played'] = Variable<int>(duelsPlayed.value);
+    }
+    if (studyMinutes.present) {
+      map['study_minutes'] = Variable<int>(studyMinutes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyActivityStatsCompanion(')
+          ..write('dateKey: $dateKey, ')
+          ..write('xpEarned: $xpEarned, ')
+          ..write('tasksCompleted: $tasksCompleted, ')
+          ..write('voiceRecordings: $voiceRecordings, ')
+          ..write('srsReviews: $srsReviews, ')
+          ..write('duelsPlayed: $duelsPlayed, ')
+          ..write('studyMinutes: $studyMinutes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DailyQuestsTable extends DailyQuests
+    with TableInfo<$DailyQuestsTable, DailyQuestRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DailyQuestsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _dateKeyMeta =
+      const VerificationMeta('dateKey');
+  @override
+  late final GeneratedColumn<String> dateKey = GeneratedColumn<String>(
+      'date_key', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _descriptionMeta =
+      const VerificationMeta('description');
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+      'description', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _emojiMeta = const VerificationMeta('emoji');
+  @override
+  late final GeneratedColumn<String> emoji = GeneratedColumn<String>(
+      'emoji', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _questTypeMeta =
+      const VerificationMeta('questType');
+  @override
+  late final GeneratedColumn<String> questType = GeneratedColumn<String>(
+      'quest_type', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _targetCountMeta =
+      const VerificationMeta('targetCount');
+  @override
+  late final GeneratedColumn<int> targetCount = GeneratedColumn<int>(
+      'target_count', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _currentCountMeta =
+      const VerificationMeta('currentCount');
+  @override
+  late final GeneratedColumn<int> currentCount = GeneratedColumn<int>(
+      'current_count', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _xpRewardMeta =
+      const VerificationMeta('xpReward');
+  @override
+  late final GeneratedColumn<int> xpReward = GeneratedColumn<int>(
+      'xp_reward', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _isClaimedMeta =
+      const VerificationMeta('isClaimed');
+  @override
+  late final GeneratedColumn<bool> isClaimed = GeneratedColumn<bool>(
+      'is_claimed', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_claimed" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        dateKey,
+        title,
+        description,
+        emoji,
+        questType,
+        targetCount,
+        currentCount,
+        xpReward,
+        isClaimed
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'daily_quests';
+  @override
+  VerificationContext validateIntegrity(Insertable<DailyQuestRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('date_key')) {
+      context.handle(_dateKeyMeta,
+          dateKey.isAcceptableOrUnknown(data['date_key']!, _dateKeyMeta));
+    } else if (isInserting) {
+      context.missing(_dateKeyMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+          _descriptionMeta,
+          description.isAcceptableOrUnknown(
+              data['description']!, _descriptionMeta));
+    } else if (isInserting) {
+      context.missing(_descriptionMeta);
+    }
+    if (data.containsKey('emoji')) {
+      context.handle(
+          _emojiMeta, emoji.isAcceptableOrUnknown(data['emoji']!, _emojiMeta));
+    } else if (isInserting) {
+      context.missing(_emojiMeta);
+    }
+    if (data.containsKey('quest_type')) {
+      context.handle(_questTypeMeta,
+          questType.isAcceptableOrUnknown(data['quest_type']!, _questTypeMeta));
+    } else if (isInserting) {
+      context.missing(_questTypeMeta);
+    }
+    if (data.containsKey('target_count')) {
+      context.handle(
+          _targetCountMeta,
+          targetCount.isAcceptableOrUnknown(
+              data['target_count']!, _targetCountMeta));
+    } else if (isInserting) {
+      context.missing(_targetCountMeta);
+    }
+    if (data.containsKey('current_count')) {
+      context.handle(
+          _currentCountMeta,
+          currentCount.isAcceptableOrUnknown(
+              data['current_count']!, _currentCountMeta));
+    }
+    if (data.containsKey('xp_reward')) {
+      context.handle(_xpRewardMeta,
+          xpReward.isAcceptableOrUnknown(data['xp_reward']!, _xpRewardMeta));
+    } else if (isInserting) {
+      context.missing(_xpRewardMeta);
+    }
+    if (data.containsKey('is_claimed')) {
+      context.handle(_isClaimedMeta,
+          isClaimed.isAcceptableOrUnknown(data['is_claimed']!, _isClaimedMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DailyQuestRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DailyQuestRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      dateKey: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}date_key'])!,
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      description: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}description'])!,
+      emoji: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}emoji'])!,
+      questType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}quest_type'])!,
+      targetCount: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}target_count'])!,
+      currentCount: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}current_count'])!,
+      xpReward: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}xp_reward'])!,
+      isClaimed: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_claimed'])!,
+    );
+  }
+
+  @override
+  $DailyQuestsTable createAlias(String alias) {
+    return $DailyQuestsTable(attachedDatabase, alias);
+  }
+}
+
+class DailyQuestRow extends DataClass implements Insertable<DailyQuestRow> {
+  final String id;
+  final String dateKey;
+  final String title;
+  final String description;
+  final String emoji;
+  final String questType;
+  final int targetCount;
+  final int currentCount;
+  final int xpReward;
+  final bool isClaimed;
+  const DailyQuestRow(
+      {required this.id,
+      required this.dateKey,
+      required this.title,
+      required this.description,
+      required this.emoji,
+      required this.questType,
+      required this.targetCount,
+      required this.currentCount,
+      required this.xpReward,
+      required this.isClaimed});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['date_key'] = Variable<String>(dateKey);
+    map['title'] = Variable<String>(title);
+    map['description'] = Variable<String>(description);
+    map['emoji'] = Variable<String>(emoji);
+    map['quest_type'] = Variable<String>(questType);
+    map['target_count'] = Variable<int>(targetCount);
+    map['current_count'] = Variable<int>(currentCount);
+    map['xp_reward'] = Variable<int>(xpReward);
+    map['is_claimed'] = Variable<bool>(isClaimed);
+    return map;
+  }
+
+  DailyQuestsCompanion toCompanion(bool nullToAbsent) {
+    return DailyQuestsCompanion(
+      id: Value(id),
+      dateKey: Value(dateKey),
+      title: Value(title),
+      description: Value(description),
+      emoji: Value(emoji),
+      questType: Value(questType),
+      targetCount: Value(targetCount),
+      currentCount: Value(currentCount),
+      xpReward: Value(xpReward),
+      isClaimed: Value(isClaimed),
+    );
+  }
+
+  factory DailyQuestRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DailyQuestRow(
+      id: serializer.fromJson<String>(json['id']),
+      dateKey: serializer.fromJson<String>(json['dateKey']),
+      title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String>(json['description']),
+      emoji: serializer.fromJson<String>(json['emoji']),
+      questType: serializer.fromJson<String>(json['questType']),
+      targetCount: serializer.fromJson<int>(json['targetCount']),
+      currentCount: serializer.fromJson<int>(json['currentCount']),
+      xpReward: serializer.fromJson<int>(json['xpReward']),
+      isClaimed: serializer.fromJson<bool>(json['isClaimed']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'dateKey': serializer.toJson<String>(dateKey),
+      'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String>(description),
+      'emoji': serializer.toJson<String>(emoji),
+      'questType': serializer.toJson<String>(questType),
+      'targetCount': serializer.toJson<int>(targetCount),
+      'currentCount': serializer.toJson<int>(currentCount),
+      'xpReward': serializer.toJson<int>(xpReward),
+      'isClaimed': serializer.toJson<bool>(isClaimed),
+    };
+  }
+
+  DailyQuestRow copyWith(
+          {String? id,
+          String? dateKey,
+          String? title,
+          String? description,
+          String? emoji,
+          String? questType,
+          int? targetCount,
+          int? currentCount,
+          int? xpReward,
+          bool? isClaimed}) =>
+      DailyQuestRow(
+        id: id ?? this.id,
+        dateKey: dateKey ?? this.dateKey,
+        title: title ?? this.title,
+        description: description ?? this.description,
+        emoji: emoji ?? this.emoji,
+        questType: questType ?? this.questType,
+        targetCount: targetCount ?? this.targetCount,
+        currentCount: currentCount ?? this.currentCount,
+        xpReward: xpReward ?? this.xpReward,
+        isClaimed: isClaimed ?? this.isClaimed,
+      );
+  DailyQuestRow copyWithCompanion(DailyQuestsCompanion data) {
+    return DailyQuestRow(
+      id: data.id.present ? data.id.value : this.id,
+      dateKey: data.dateKey.present ? data.dateKey.value : this.dateKey,
+      title: data.title.present ? data.title.value : this.title,
+      description:
+          data.description.present ? data.description.value : this.description,
+      emoji: data.emoji.present ? data.emoji.value : this.emoji,
+      questType: data.questType.present ? data.questType.value : this.questType,
+      targetCount:
+          data.targetCount.present ? data.targetCount.value : this.targetCount,
+      currentCount: data.currentCount.present
+          ? data.currentCount.value
+          : this.currentCount,
+      xpReward: data.xpReward.present ? data.xpReward.value : this.xpReward,
+      isClaimed: data.isClaimed.present ? data.isClaimed.value : this.isClaimed,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyQuestRow(')
+          ..write('id: $id, ')
+          ..write('dateKey: $dateKey, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('emoji: $emoji, ')
+          ..write('questType: $questType, ')
+          ..write('targetCount: $targetCount, ')
+          ..write('currentCount: $currentCount, ')
+          ..write('xpReward: $xpReward, ')
+          ..write('isClaimed: $isClaimed')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, dateKey, title, description, emoji,
+      questType, targetCount, currentCount, xpReward, isClaimed);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DailyQuestRow &&
+          other.id == this.id &&
+          other.dateKey == this.dateKey &&
+          other.title == this.title &&
+          other.description == this.description &&
+          other.emoji == this.emoji &&
+          other.questType == this.questType &&
+          other.targetCount == this.targetCount &&
+          other.currentCount == this.currentCount &&
+          other.xpReward == this.xpReward &&
+          other.isClaimed == this.isClaimed);
+}
+
+class DailyQuestsCompanion extends UpdateCompanion<DailyQuestRow> {
+  final Value<String> id;
+  final Value<String> dateKey;
+  final Value<String> title;
+  final Value<String> description;
+  final Value<String> emoji;
+  final Value<String> questType;
+  final Value<int> targetCount;
+  final Value<int> currentCount;
+  final Value<int> xpReward;
+  final Value<bool> isClaimed;
+  final Value<int> rowid;
+  const DailyQuestsCompanion({
+    this.id = const Value.absent(),
+    this.dateKey = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.emoji = const Value.absent(),
+    this.questType = const Value.absent(),
+    this.targetCount = const Value.absent(),
+    this.currentCount = const Value.absent(),
+    this.xpReward = const Value.absent(),
+    this.isClaimed = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DailyQuestsCompanion.insert({
+    required String id,
+    required String dateKey,
+    required String title,
+    required String description,
+    required String emoji,
+    required String questType,
+    required int targetCount,
+    this.currentCount = const Value.absent(),
+    required int xpReward,
+    this.isClaimed = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        dateKey = Value(dateKey),
+        title = Value(title),
+        description = Value(description),
+        emoji = Value(emoji),
+        questType = Value(questType),
+        targetCount = Value(targetCount),
+        xpReward = Value(xpReward);
+  static Insertable<DailyQuestRow> custom({
+    Expression<String>? id,
+    Expression<String>? dateKey,
+    Expression<String>? title,
+    Expression<String>? description,
+    Expression<String>? emoji,
+    Expression<String>? questType,
+    Expression<int>? targetCount,
+    Expression<int>? currentCount,
+    Expression<int>? xpReward,
+    Expression<bool>? isClaimed,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (dateKey != null) 'date_key': dateKey,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (emoji != null) 'emoji': emoji,
+      if (questType != null) 'quest_type': questType,
+      if (targetCount != null) 'target_count': targetCount,
+      if (currentCount != null) 'current_count': currentCount,
+      if (xpReward != null) 'xp_reward': xpReward,
+      if (isClaimed != null) 'is_claimed': isClaimed,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DailyQuestsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? dateKey,
+      Value<String>? title,
+      Value<String>? description,
+      Value<String>? emoji,
+      Value<String>? questType,
+      Value<int>? targetCount,
+      Value<int>? currentCount,
+      Value<int>? xpReward,
+      Value<bool>? isClaimed,
+      Value<int>? rowid}) {
+    return DailyQuestsCompanion(
+      id: id ?? this.id,
+      dateKey: dateKey ?? this.dateKey,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      emoji: emoji ?? this.emoji,
+      questType: questType ?? this.questType,
+      targetCount: targetCount ?? this.targetCount,
+      currentCount: currentCount ?? this.currentCount,
+      xpReward: xpReward ?? this.xpReward,
+      isClaimed: isClaimed ?? this.isClaimed,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (dateKey.present) {
+      map['date_key'] = Variable<String>(dateKey.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (emoji.present) {
+      map['emoji'] = Variable<String>(emoji.value);
+    }
+    if (questType.present) {
+      map['quest_type'] = Variable<String>(questType.value);
+    }
+    if (targetCount.present) {
+      map['target_count'] = Variable<int>(targetCount.value);
+    }
+    if (currentCount.present) {
+      map['current_count'] = Variable<int>(currentCount.value);
+    }
+    if (xpReward.present) {
+      map['xp_reward'] = Variable<int>(xpReward.value);
+    }
+    if (isClaimed.present) {
+      map['is_claimed'] = Variable<bool>(isClaimed.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyQuestsCompanion(')
+          ..write('id: $id, ')
+          ..write('dateKey: $dateKey, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('emoji: $emoji, ')
+          ..write('questType: $questType, ')
+          ..write('targetCount: $targetCount, ')
+          ..write('currentCount: $currentCount, ')
+          ..write('xpReward: $xpReward, ')
+          ..write('isClaimed: $isClaimed, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StudyMistakesTable extends StudyMistakes
+    with TableInfo<$StudyMistakesTable, StudyMistakeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StudyMistakesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _taskTypeMeta =
+      const VerificationMeta('taskType');
+  @override
+  late final GeneratedColumn<String> taskType = GeneratedColumn<String>(
+      'task_type', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _promptMeta = const VerificationMeta('prompt');
+  @override
+  late final GeneratedColumn<String> prompt = GeneratedColumn<String>(
+      'prompt', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _wrongAnswerMeta =
+      const VerificationMeta('wrongAnswer');
+  @override
+  late final GeneratedColumn<String> wrongAnswer = GeneratedColumn<String>(
+      'wrong_answer', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _correctAnswerMeta =
+      const VerificationMeta('correctAnswer');
+  @override
+  late final GeneratedColumn<String> correctAnswer = GeneratedColumn<String>(
+      'correct_answer', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _explanationMeta =
+      const VerificationMeta('explanation');
+  @override
+  late final GeneratedColumn<String> explanation = GeneratedColumn<String>(
+      'explanation', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _masteryStreakMeta =
+      const VerificationMeta('masteryStreak');
+  @override
+  late final GeneratedColumn<int> masteryStreak = GeneratedColumn<int>(
+      'mastery_streak', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _isResolvedMeta =
+      const VerificationMeta('isResolved');
+  @override
+  late final GeneratedColumn<bool> isResolved = GeneratedColumn<bool>(
+      'is_resolved', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_resolved" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _lastAttemptAtMeta =
+      const VerificationMeta('lastAttemptAt');
+  @override
+  late final GeneratedColumn<DateTime> lastAttemptAt =
+      GeneratedColumn<DateTime>('last_attempt_at', aliasedName, false,
+          type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        taskType,
+        prompt,
+        wrongAnswer,
+        correctAnswer,
+        explanation,
+        masteryStreak,
+        isResolved,
+        lastAttemptAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'study_mistakes';
+  @override
+  VerificationContext validateIntegrity(Insertable<StudyMistakeRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('task_type')) {
+      context.handle(_taskTypeMeta,
+          taskType.isAcceptableOrUnknown(data['task_type']!, _taskTypeMeta));
+    } else if (isInserting) {
+      context.missing(_taskTypeMeta);
+    }
+    if (data.containsKey('prompt')) {
+      context.handle(_promptMeta,
+          prompt.isAcceptableOrUnknown(data['prompt']!, _promptMeta));
+    } else if (isInserting) {
+      context.missing(_promptMeta);
+    }
+    if (data.containsKey('wrong_answer')) {
+      context.handle(
+          _wrongAnswerMeta,
+          wrongAnswer.isAcceptableOrUnknown(
+              data['wrong_answer']!, _wrongAnswerMeta));
+    } else if (isInserting) {
+      context.missing(_wrongAnswerMeta);
+    }
+    if (data.containsKey('correct_answer')) {
+      context.handle(
+          _correctAnswerMeta,
+          correctAnswer.isAcceptableOrUnknown(
+              data['correct_answer']!, _correctAnswerMeta));
+    } else if (isInserting) {
+      context.missing(_correctAnswerMeta);
+    }
+    if (data.containsKey('explanation')) {
+      context.handle(
+          _explanationMeta,
+          explanation.isAcceptableOrUnknown(
+              data['explanation']!, _explanationMeta));
+    } else if (isInserting) {
+      context.missing(_explanationMeta);
+    }
+    if (data.containsKey('mastery_streak')) {
+      context.handle(
+          _masteryStreakMeta,
+          masteryStreak.isAcceptableOrUnknown(
+              data['mastery_streak']!, _masteryStreakMeta));
+    }
+    if (data.containsKey('is_resolved')) {
+      context.handle(
+          _isResolvedMeta,
+          isResolved.isAcceptableOrUnknown(
+              data['is_resolved']!, _isResolvedMeta));
+    }
+    if (data.containsKey('last_attempt_at')) {
+      context.handle(
+          _lastAttemptAtMeta,
+          lastAttemptAt.isAcceptableOrUnknown(
+              data['last_attempt_at']!, _lastAttemptAtMeta));
+    } else if (isInserting) {
+      context.missing(_lastAttemptAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StudyMistakeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StudyMistakeRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      taskType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}task_type'])!,
+      prompt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}prompt'])!,
+      wrongAnswer: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}wrong_answer'])!,
+      correctAnswer: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}correct_answer'])!,
+      explanation: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}explanation'])!,
+      masteryStreak: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}mastery_streak'])!,
+      isResolved: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_resolved'])!,
+      lastAttemptAt: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}last_attempt_at'])!,
+    );
+  }
+
+  @override
+  $StudyMistakesTable createAlias(String alias) {
+    return $StudyMistakesTable(attachedDatabase, alias);
+  }
+}
+
+class StudyMistakeRow extends DataClass implements Insertable<StudyMistakeRow> {
+  final String id;
+  final String taskType;
+  final String prompt;
+  final String wrongAnswer;
+  final String correctAnswer;
+  final String explanation;
+  final int masteryStreak;
+  final bool isResolved;
+  final DateTime lastAttemptAt;
+  const StudyMistakeRow(
+      {required this.id,
+      required this.taskType,
+      required this.prompt,
+      required this.wrongAnswer,
+      required this.correctAnswer,
+      required this.explanation,
+      required this.masteryStreak,
+      required this.isResolved,
+      required this.lastAttemptAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['task_type'] = Variable<String>(taskType);
+    map['prompt'] = Variable<String>(prompt);
+    map['wrong_answer'] = Variable<String>(wrongAnswer);
+    map['correct_answer'] = Variable<String>(correctAnswer);
+    map['explanation'] = Variable<String>(explanation);
+    map['mastery_streak'] = Variable<int>(masteryStreak);
+    map['is_resolved'] = Variable<bool>(isResolved);
+    map['last_attempt_at'] = Variable<DateTime>(lastAttemptAt);
+    return map;
+  }
+
+  StudyMistakesCompanion toCompanion(bool nullToAbsent) {
+    return StudyMistakesCompanion(
+      id: Value(id),
+      taskType: Value(taskType),
+      prompt: Value(prompt),
+      wrongAnswer: Value(wrongAnswer),
+      correctAnswer: Value(correctAnswer),
+      explanation: Value(explanation),
+      masteryStreak: Value(masteryStreak),
+      isResolved: Value(isResolved),
+      lastAttemptAt: Value(lastAttemptAt),
+    );
+  }
+
+  factory StudyMistakeRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StudyMistakeRow(
+      id: serializer.fromJson<String>(json['id']),
+      taskType: serializer.fromJson<String>(json['taskType']),
+      prompt: serializer.fromJson<String>(json['prompt']),
+      wrongAnswer: serializer.fromJson<String>(json['wrongAnswer']),
+      correctAnswer: serializer.fromJson<String>(json['correctAnswer']),
+      explanation: serializer.fromJson<String>(json['explanation']),
+      masteryStreak: serializer.fromJson<int>(json['masteryStreak']),
+      isResolved: serializer.fromJson<bool>(json['isResolved']),
+      lastAttemptAt: serializer.fromJson<DateTime>(json['lastAttemptAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'taskType': serializer.toJson<String>(taskType),
+      'prompt': serializer.toJson<String>(prompt),
+      'wrongAnswer': serializer.toJson<String>(wrongAnswer),
+      'correctAnswer': serializer.toJson<String>(correctAnswer),
+      'explanation': serializer.toJson<String>(explanation),
+      'masteryStreak': serializer.toJson<int>(masteryStreak),
+      'isResolved': serializer.toJson<bool>(isResolved),
+      'lastAttemptAt': serializer.toJson<DateTime>(lastAttemptAt),
+    };
+  }
+
+  StudyMistakeRow copyWith(
+          {String? id,
+          String? taskType,
+          String? prompt,
+          String? wrongAnswer,
+          String? correctAnswer,
+          String? explanation,
+          int? masteryStreak,
+          bool? isResolved,
+          DateTime? lastAttemptAt}) =>
+      StudyMistakeRow(
+        id: id ?? this.id,
+        taskType: taskType ?? this.taskType,
+        prompt: prompt ?? this.prompt,
+        wrongAnswer: wrongAnswer ?? this.wrongAnswer,
+        correctAnswer: correctAnswer ?? this.correctAnswer,
+        explanation: explanation ?? this.explanation,
+        masteryStreak: masteryStreak ?? this.masteryStreak,
+        isResolved: isResolved ?? this.isResolved,
+        lastAttemptAt: lastAttemptAt ?? this.lastAttemptAt,
+      );
+  StudyMistakeRow copyWithCompanion(StudyMistakesCompanion data) {
+    return StudyMistakeRow(
+      id: data.id.present ? data.id.value : this.id,
+      taskType: data.taskType.present ? data.taskType.value : this.taskType,
+      prompt: data.prompt.present ? data.prompt.value : this.prompt,
+      wrongAnswer:
+          data.wrongAnswer.present ? data.wrongAnswer.value : this.wrongAnswer,
+      correctAnswer: data.correctAnswer.present
+          ? data.correctAnswer.value
+          : this.correctAnswer,
+      explanation:
+          data.explanation.present ? data.explanation.value : this.explanation,
+      masteryStreak: data.masteryStreak.present
+          ? data.masteryStreak.value
+          : this.masteryStreak,
+      isResolved:
+          data.isResolved.present ? data.isResolved.value : this.isResolved,
+      lastAttemptAt: data.lastAttemptAt.present
+          ? data.lastAttemptAt.value
+          : this.lastAttemptAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StudyMistakeRow(')
+          ..write('id: $id, ')
+          ..write('taskType: $taskType, ')
+          ..write('prompt: $prompt, ')
+          ..write('wrongAnswer: $wrongAnswer, ')
+          ..write('correctAnswer: $correctAnswer, ')
+          ..write('explanation: $explanation, ')
+          ..write('masteryStreak: $masteryStreak, ')
+          ..write('isResolved: $isResolved, ')
+          ..write('lastAttemptAt: $lastAttemptAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, taskType, prompt, wrongAnswer,
+      correctAnswer, explanation, masteryStreak, isResolved, lastAttemptAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StudyMistakeRow &&
+          other.id == this.id &&
+          other.taskType == this.taskType &&
+          other.prompt == this.prompt &&
+          other.wrongAnswer == this.wrongAnswer &&
+          other.correctAnswer == this.correctAnswer &&
+          other.explanation == this.explanation &&
+          other.masteryStreak == this.masteryStreak &&
+          other.isResolved == this.isResolved &&
+          other.lastAttemptAt == this.lastAttemptAt);
+}
+
+class StudyMistakesCompanion extends UpdateCompanion<StudyMistakeRow> {
+  final Value<String> id;
+  final Value<String> taskType;
+  final Value<String> prompt;
+  final Value<String> wrongAnswer;
+  final Value<String> correctAnswer;
+  final Value<String> explanation;
+  final Value<int> masteryStreak;
+  final Value<bool> isResolved;
+  final Value<DateTime> lastAttemptAt;
+  final Value<int> rowid;
+  const StudyMistakesCompanion({
+    this.id = const Value.absent(),
+    this.taskType = const Value.absent(),
+    this.prompt = const Value.absent(),
+    this.wrongAnswer = const Value.absent(),
+    this.correctAnswer = const Value.absent(),
+    this.explanation = const Value.absent(),
+    this.masteryStreak = const Value.absent(),
+    this.isResolved = const Value.absent(),
+    this.lastAttemptAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StudyMistakesCompanion.insert({
+    required String id,
+    required String taskType,
+    required String prompt,
+    required String wrongAnswer,
+    required String correctAnswer,
+    required String explanation,
+    this.masteryStreak = const Value.absent(),
+    this.isResolved = const Value.absent(),
+    required DateTime lastAttemptAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        taskType = Value(taskType),
+        prompt = Value(prompt),
+        wrongAnswer = Value(wrongAnswer),
+        correctAnswer = Value(correctAnswer),
+        explanation = Value(explanation),
+        lastAttemptAt = Value(lastAttemptAt);
+  static Insertable<StudyMistakeRow> custom({
+    Expression<String>? id,
+    Expression<String>? taskType,
+    Expression<String>? prompt,
+    Expression<String>? wrongAnswer,
+    Expression<String>? correctAnswer,
+    Expression<String>? explanation,
+    Expression<int>? masteryStreak,
+    Expression<bool>? isResolved,
+    Expression<DateTime>? lastAttemptAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (taskType != null) 'task_type': taskType,
+      if (prompt != null) 'prompt': prompt,
+      if (wrongAnswer != null) 'wrong_answer': wrongAnswer,
+      if (correctAnswer != null) 'correct_answer': correctAnswer,
+      if (explanation != null) 'explanation': explanation,
+      if (masteryStreak != null) 'mastery_streak': masteryStreak,
+      if (isResolved != null) 'is_resolved': isResolved,
+      if (lastAttemptAt != null) 'last_attempt_at': lastAttemptAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StudyMistakesCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? taskType,
+      Value<String>? prompt,
+      Value<String>? wrongAnswer,
+      Value<String>? correctAnswer,
+      Value<String>? explanation,
+      Value<int>? masteryStreak,
+      Value<bool>? isResolved,
+      Value<DateTime>? lastAttemptAt,
+      Value<int>? rowid}) {
+    return StudyMistakesCompanion(
+      id: id ?? this.id,
+      taskType: taskType ?? this.taskType,
+      prompt: prompt ?? this.prompt,
+      wrongAnswer: wrongAnswer ?? this.wrongAnswer,
+      correctAnswer: correctAnswer ?? this.correctAnswer,
+      explanation: explanation ?? this.explanation,
+      masteryStreak: masteryStreak ?? this.masteryStreak,
+      isResolved: isResolved ?? this.isResolved,
+      lastAttemptAt: lastAttemptAt ?? this.lastAttemptAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (taskType.present) {
+      map['task_type'] = Variable<String>(taskType.value);
+    }
+    if (prompt.present) {
+      map['prompt'] = Variable<String>(prompt.value);
+    }
+    if (wrongAnswer.present) {
+      map['wrong_answer'] = Variable<String>(wrongAnswer.value);
+    }
+    if (correctAnswer.present) {
+      map['correct_answer'] = Variable<String>(correctAnswer.value);
+    }
+    if (explanation.present) {
+      map['explanation'] = Variable<String>(explanation.value);
+    }
+    if (masteryStreak.present) {
+      map['mastery_streak'] = Variable<int>(masteryStreak.value);
+    }
+    if (isResolved.present) {
+      map['is_resolved'] = Variable<bool>(isResolved.value);
+    }
+    if (lastAttemptAt.present) {
+      map['last_attempt_at'] = Variable<DateTime>(lastAttemptAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StudyMistakesCompanion(')
+          ..write('id: $id, ')
+          ..write('taskType: $taskType, ')
+          ..write('prompt: $prompt, ')
+          ..write('wrongAnswer: $wrongAnswer, ')
+          ..write('correctAnswer: $correctAnswer, ')
+          ..write('explanation: $explanation, ')
+          ..write('masteryStreak: $masteryStreak, ')
+          ..write('isResolved: $isResolved, ')
+          ..write('lastAttemptAt: $lastAttemptAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $IbPortfolioEntriesTable extends IbPortfolioEntries
+    with TableInfo<$IbPortfolioEntriesTable, IbPortfolioEntryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $IbPortfolioEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _unitIdMeta = const VerificationMeta('unitId');
+  @override
+  late final GeneratedColumn<String> unitId = GeneratedColumn<String>(
+      'unit_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _unitTitleMeta =
+      const VerificationMeta('unitTitle');
+  @override
+  late final GeneratedColumn<String> unitTitle = GeneratedColumn<String>(
+      'unit_title', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _criterionMeta =
+      const VerificationMeta('criterion');
+  @override
+  late final GeneratedColumn<String> criterion = GeneratedColumn<String>(
+      'criterion', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _taskTitleMeta =
+      const VerificationMeta('taskTitle');
+  @override
+  late final GeneratedColumn<String> taskTitle = GeneratedColumn<String>(
+      'task_title', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _contentMeta =
+      const VerificationMeta('content');
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+      'content', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _scoreOutOf8Meta =
+      const VerificationMeta('scoreOutOf8');
+  @override
+  late final GeneratedColumn<int> scoreOutOf8 = GeneratedColumn<int>(
+      'score_out_of8', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        unitId,
+        unitTitle,
+        criterion,
+        taskTitle,
+        content,
+        scoreOutOf8,
+        createdAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ib_portfolio_entries';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<IbPortfolioEntryRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('unit_id')) {
+      context.handle(_unitIdMeta,
+          unitId.isAcceptableOrUnknown(data['unit_id']!, _unitIdMeta));
+    } else if (isInserting) {
+      context.missing(_unitIdMeta);
+    }
+    if (data.containsKey('unit_title')) {
+      context.handle(_unitTitleMeta,
+          unitTitle.isAcceptableOrUnknown(data['unit_title']!, _unitTitleMeta));
+    } else if (isInserting) {
+      context.missing(_unitTitleMeta);
+    }
+    if (data.containsKey('criterion')) {
+      context.handle(_criterionMeta,
+          criterion.isAcceptableOrUnknown(data['criterion']!, _criterionMeta));
+    } else if (isInserting) {
+      context.missing(_criterionMeta);
+    }
+    if (data.containsKey('task_title')) {
+      context.handle(_taskTitleMeta,
+          taskTitle.isAcceptableOrUnknown(data['task_title']!, _taskTitleMeta));
+    } else if (isInserting) {
+      context.missing(_taskTitleMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(_contentMeta,
+          content.isAcceptableOrUnknown(data['content']!, _contentMeta));
+    } else if (isInserting) {
+      context.missing(_contentMeta);
+    }
+    if (data.containsKey('score_out_of8')) {
+      context.handle(
+          _scoreOutOf8Meta,
+          scoreOutOf8.isAcceptableOrUnknown(
+              data['score_out_of8']!, _scoreOutOf8Meta));
+    } else if (isInserting) {
+      context.missing(_scoreOutOf8Meta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  IbPortfolioEntryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return IbPortfolioEntryRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      unitId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}unit_id'])!,
+      unitTitle: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}unit_title'])!,
+      criterion: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}criterion'])!,
+      taskTitle: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}task_title'])!,
+      content: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}content'])!,
+      scoreOutOf8: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}score_out_of8'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $IbPortfolioEntriesTable createAlias(String alias) {
+    return $IbPortfolioEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class IbPortfolioEntryRow extends DataClass
+    implements Insertable<IbPortfolioEntryRow> {
+  final String id;
+  final String unitId;
+  final String unitTitle;
+  final String criterion;
+  final String taskTitle;
+  final String content;
+  final int scoreOutOf8;
+  final DateTime createdAt;
+  const IbPortfolioEntryRow(
+      {required this.id,
+      required this.unitId,
+      required this.unitTitle,
+      required this.criterion,
+      required this.taskTitle,
+      required this.content,
+      required this.scoreOutOf8,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['unit_id'] = Variable<String>(unitId);
+    map['unit_title'] = Variable<String>(unitTitle);
+    map['criterion'] = Variable<String>(criterion);
+    map['task_title'] = Variable<String>(taskTitle);
+    map['content'] = Variable<String>(content);
+    map['score_out_of8'] = Variable<int>(scoreOutOf8);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  IbPortfolioEntriesCompanion toCompanion(bool nullToAbsent) {
+    return IbPortfolioEntriesCompanion(
+      id: Value(id),
+      unitId: Value(unitId),
+      unitTitle: Value(unitTitle),
+      criterion: Value(criterion),
+      taskTitle: Value(taskTitle),
+      content: Value(content),
+      scoreOutOf8: Value(scoreOutOf8),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory IbPortfolioEntryRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return IbPortfolioEntryRow(
+      id: serializer.fromJson<String>(json['id']),
+      unitId: serializer.fromJson<String>(json['unitId']),
+      unitTitle: serializer.fromJson<String>(json['unitTitle']),
+      criterion: serializer.fromJson<String>(json['criterion']),
+      taskTitle: serializer.fromJson<String>(json['taskTitle']),
+      content: serializer.fromJson<String>(json['content']),
+      scoreOutOf8: serializer.fromJson<int>(json['scoreOutOf8']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'unitId': serializer.toJson<String>(unitId),
+      'unitTitle': serializer.toJson<String>(unitTitle),
+      'criterion': serializer.toJson<String>(criterion),
+      'taskTitle': serializer.toJson<String>(taskTitle),
+      'content': serializer.toJson<String>(content),
+      'scoreOutOf8': serializer.toJson<int>(scoreOutOf8),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  IbPortfolioEntryRow copyWith(
+          {String? id,
+          String? unitId,
+          String? unitTitle,
+          String? criterion,
+          String? taskTitle,
+          String? content,
+          int? scoreOutOf8,
+          DateTime? createdAt}) =>
+      IbPortfolioEntryRow(
+        id: id ?? this.id,
+        unitId: unitId ?? this.unitId,
+        unitTitle: unitTitle ?? this.unitTitle,
+        criterion: criterion ?? this.criterion,
+        taskTitle: taskTitle ?? this.taskTitle,
+        content: content ?? this.content,
+        scoreOutOf8: scoreOutOf8 ?? this.scoreOutOf8,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  IbPortfolioEntryRow copyWithCompanion(IbPortfolioEntriesCompanion data) {
+    return IbPortfolioEntryRow(
+      id: data.id.present ? data.id.value : this.id,
+      unitId: data.unitId.present ? data.unitId.value : this.unitId,
+      unitTitle: data.unitTitle.present ? data.unitTitle.value : this.unitTitle,
+      criterion: data.criterion.present ? data.criterion.value : this.criterion,
+      taskTitle: data.taskTitle.present ? data.taskTitle.value : this.taskTitle,
+      content: data.content.present ? data.content.value : this.content,
+      scoreOutOf8:
+          data.scoreOutOf8.present ? data.scoreOutOf8.value : this.scoreOutOf8,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IbPortfolioEntryRow(')
+          ..write('id: $id, ')
+          ..write('unitId: $unitId, ')
+          ..write('unitTitle: $unitTitle, ')
+          ..write('criterion: $criterion, ')
+          ..write('taskTitle: $taskTitle, ')
+          ..write('content: $content, ')
+          ..write('scoreOutOf8: $scoreOutOf8, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, unitId, unitTitle, criterion, taskTitle,
+      content, scoreOutOf8, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is IbPortfolioEntryRow &&
+          other.id == this.id &&
+          other.unitId == this.unitId &&
+          other.unitTitle == this.unitTitle &&
+          other.criterion == this.criterion &&
+          other.taskTitle == this.taskTitle &&
+          other.content == this.content &&
+          other.scoreOutOf8 == this.scoreOutOf8 &&
+          other.createdAt == this.createdAt);
+}
+
+class IbPortfolioEntriesCompanion extends UpdateCompanion<IbPortfolioEntryRow> {
+  final Value<String> id;
+  final Value<String> unitId;
+  final Value<String> unitTitle;
+  final Value<String> criterion;
+  final Value<String> taskTitle;
+  final Value<String> content;
+  final Value<int> scoreOutOf8;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const IbPortfolioEntriesCompanion({
+    this.id = const Value.absent(),
+    this.unitId = const Value.absent(),
+    this.unitTitle = const Value.absent(),
+    this.criterion = const Value.absent(),
+    this.taskTitle = const Value.absent(),
+    this.content = const Value.absent(),
+    this.scoreOutOf8 = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  IbPortfolioEntriesCompanion.insert({
+    required String id,
+    required String unitId,
+    required String unitTitle,
+    required String criterion,
+    required String taskTitle,
+    required String content,
+    required int scoreOutOf8,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        unitId = Value(unitId),
+        unitTitle = Value(unitTitle),
+        criterion = Value(criterion),
+        taskTitle = Value(taskTitle),
+        content = Value(content),
+        scoreOutOf8 = Value(scoreOutOf8),
+        createdAt = Value(createdAt);
+  static Insertable<IbPortfolioEntryRow> custom({
+    Expression<String>? id,
+    Expression<String>? unitId,
+    Expression<String>? unitTitle,
+    Expression<String>? criterion,
+    Expression<String>? taskTitle,
+    Expression<String>? content,
+    Expression<int>? scoreOutOf8,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (unitId != null) 'unit_id': unitId,
+      if (unitTitle != null) 'unit_title': unitTitle,
+      if (criterion != null) 'criterion': criterion,
+      if (taskTitle != null) 'task_title': taskTitle,
+      if (content != null) 'content': content,
+      if (scoreOutOf8 != null) 'score_out_of8': scoreOutOf8,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  IbPortfolioEntriesCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? unitId,
+      Value<String>? unitTitle,
+      Value<String>? criterion,
+      Value<String>? taskTitle,
+      Value<String>? content,
+      Value<int>? scoreOutOf8,
+      Value<DateTime>? createdAt,
+      Value<int>? rowid}) {
+    return IbPortfolioEntriesCompanion(
+      id: id ?? this.id,
+      unitId: unitId ?? this.unitId,
+      unitTitle: unitTitle ?? this.unitTitle,
+      criterion: criterion ?? this.criterion,
+      taskTitle: taskTitle ?? this.taskTitle,
+      content: content ?? this.content,
+      scoreOutOf8: scoreOutOf8 ?? this.scoreOutOf8,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (unitId.present) {
+      map['unit_id'] = Variable<String>(unitId.value);
+    }
+    if (unitTitle.present) {
+      map['unit_title'] = Variable<String>(unitTitle.value);
+    }
+    if (criterion.present) {
+      map['criterion'] = Variable<String>(criterion.value);
+    }
+    if (taskTitle.present) {
+      map['task_title'] = Variable<String>(taskTitle.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (scoreOutOf8.present) {
+      map['score_out_of8'] = Variable<int>(scoreOutOf8.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IbPortfolioEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('unitId: $unitId, ')
+          ..write('unitTitle: $unitTitle, ')
+          ..write('criterion: $criterion, ')
+          ..write('taskTitle: $taskTitle, ')
+          ..write('content: $content, ')
+          ..write('scoreOutOf8: $scoreOutOf8, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4110,6 +6539,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $UserProgressTableTable(this);
   late final $UserBadgesTable userBadges = $UserBadgesTable(this);
   late final $ExamAttemptsTable examAttempts = $ExamAttemptsTable(this);
+  late final $MascotProfilesTable mascotProfiles = $MascotProfilesTable(this);
+  late final $DailyActivityStatsTable dailyActivityStats =
+      $DailyActivityStatsTable(this);
+  late final $DailyQuestsTable dailyQuests = $DailyQuestsTable(this);
+  late final $StudyMistakesTable studyMistakes = $StudyMistakesTable(this);
+  late final $IbPortfolioEntriesTable ibPortfolioEntries =
+      $IbPortfolioEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4122,7 +6558,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         studyGoals,
         userProgressTable,
         userBadges,
-        examAttempts
+        examAttempts,
+        mascotProfiles,
+        dailyActivityStats,
+        dailyQuests,
+        studyMistakes,
+        ibPortfolioEntries
       ];
 }
 
@@ -6120,6 +8561,1219 @@ typedef $$ExamAttemptsTableProcessedTableManager = ProcessedTableManager<
     ),
     ExamAttemptRow,
     PrefetchHooks Function()>;
+typedef $$MascotProfilesTableCreateCompanionBuilder = MascotProfilesCompanion
+    Function({
+  required String id,
+  Value<int> xp,
+  Value<int> energy,
+  Value<String?> equippedAccessoryId,
+  Value<String> unlockedAccessoryIdsJson,
+  Value<int> duelsPlayed,
+  Value<int> duelsWon,
+  Value<int> voiceRecordingsCount,
+  Value<int> questsCompletedCount,
+  Value<DateTime?> lastFedAt,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$MascotProfilesTableUpdateCompanionBuilder = MascotProfilesCompanion
+    Function({
+  Value<String> id,
+  Value<int> xp,
+  Value<int> energy,
+  Value<String?> equippedAccessoryId,
+  Value<String> unlockedAccessoryIdsJson,
+  Value<int> duelsPlayed,
+  Value<int> duelsWon,
+  Value<int> voiceRecordingsCount,
+  Value<int> questsCompletedCount,
+  Value<DateTime?> lastFedAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$MascotProfilesTableFilterComposer
+    extends Composer<_$AppDatabase, $MascotProfilesTable> {
+  $$MascotProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get xp => $composableBuilder(
+      column: $table.xp, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get energy => $composableBuilder(
+      column: $table.energy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get equippedAccessoryId => $composableBuilder(
+      column: $table.equippedAccessoryId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get unlockedAccessoryIdsJson => $composableBuilder(
+      column: $table.unlockedAccessoryIdsJson,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get duelsPlayed => $composableBuilder(
+      column: $table.duelsPlayed, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get duelsWon => $composableBuilder(
+      column: $table.duelsWon, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get voiceRecordingsCount => $composableBuilder(
+      column: $table.voiceRecordingsCount,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get questsCompletedCount => $composableBuilder(
+      column: $table.questsCompletedCount,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastFedAt => $composableBuilder(
+      column: $table.lastFedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$MascotProfilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $MascotProfilesTable> {
+  $$MascotProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get xp => $composableBuilder(
+      column: $table.xp, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get energy => $composableBuilder(
+      column: $table.energy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get equippedAccessoryId => $composableBuilder(
+      column: $table.equippedAccessoryId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get unlockedAccessoryIdsJson => $composableBuilder(
+      column: $table.unlockedAccessoryIdsJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get duelsPlayed => $composableBuilder(
+      column: $table.duelsPlayed, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get duelsWon => $composableBuilder(
+      column: $table.duelsWon, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get voiceRecordingsCount => $composableBuilder(
+      column: $table.voiceRecordingsCount,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get questsCompletedCount => $composableBuilder(
+      column: $table.questsCompletedCount,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get lastFedAt => $composableBuilder(
+      column: $table.lastFedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$MascotProfilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MascotProfilesTable> {
+  $$MascotProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get xp =>
+      $composableBuilder(column: $table.xp, builder: (column) => column);
+
+  GeneratedColumn<int> get energy =>
+      $composableBuilder(column: $table.energy, builder: (column) => column);
+
+  GeneratedColumn<String> get equippedAccessoryId => $composableBuilder(
+      column: $table.equippedAccessoryId, builder: (column) => column);
+
+  GeneratedColumn<String> get unlockedAccessoryIdsJson => $composableBuilder(
+      column: $table.unlockedAccessoryIdsJson, builder: (column) => column);
+
+  GeneratedColumn<int> get duelsPlayed => $composableBuilder(
+      column: $table.duelsPlayed, builder: (column) => column);
+
+  GeneratedColumn<int> get duelsWon =>
+      $composableBuilder(column: $table.duelsWon, builder: (column) => column);
+
+  GeneratedColumn<int> get voiceRecordingsCount => $composableBuilder(
+      column: $table.voiceRecordingsCount, builder: (column) => column);
+
+  GeneratedColumn<int> get questsCompletedCount => $composableBuilder(
+      column: $table.questsCompletedCount, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastFedAt =>
+      $composableBuilder(column: $table.lastFedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$MascotProfilesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $MascotProfilesTable,
+    MascotProfileRow,
+    $$MascotProfilesTableFilterComposer,
+    $$MascotProfilesTableOrderingComposer,
+    $$MascotProfilesTableAnnotationComposer,
+    $$MascotProfilesTableCreateCompanionBuilder,
+    $$MascotProfilesTableUpdateCompanionBuilder,
+    (
+      MascotProfileRow,
+      BaseReferences<_$AppDatabase, $MascotProfilesTable, MascotProfileRow>
+    ),
+    MascotProfileRow,
+    PrefetchHooks Function()> {
+  $$MascotProfilesTableTableManager(
+      _$AppDatabase db, $MascotProfilesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MascotProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MascotProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MascotProfilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<int> xp = const Value.absent(),
+            Value<int> energy = const Value.absent(),
+            Value<String?> equippedAccessoryId = const Value.absent(),
+            Value<String> unlockedAccessoryIdsJson = const Value.absent(),
+            Value<int> duelsPlayed = const Value.absent(),
+            Value<int> duelsWon = const Value.absent(),
+            Value<int> voiceRecordingsCount = const Value.absent(),
+            Value<int> questsCompletedCount = const Value.absent(),
+            Value<DateTime?> lastFedAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              MascotProfilesCompanion(
+            id: id,
+            xp: xp,
+            energy: energy,
+            equippedAccessoryId: equippedAccessoryId,
+            unlockedAccessoryIdsJson: unlockedAccessoryIdsJson,
+            duelsPlayed: duelsPlayed,
+            duelsWon: duelsWon,
+            voiceRecordingsCount: voiceRecordingsCount,
+            questsCompletedCount: questsCompletedCount,
+            lastFedAt: lastFedAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            Value<int> xp = const Value.absent(),
+            Value<int> energy = const Value.absent(),
+            Value<String?> equippedAccessoryId = const Value.absent(),
+            Value<String> unlockedAccessoryIdsJson = const Value.absent(),
+            Value<int> duelsPlayed = const Value.absent(),
+            Value<int> duelsWon = const Value.absent(),
+            Value<int> voiceRecordingsCount = const Value.absent(),
+            Value<int> questsCompletedCount = const Value.absent(),
+            Value<DateTime?> lastFedAt = const Value.absent(),
+            required DateTime updatedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              MascotProfilesCompanion.insert(
+            id: id,
+            xp: xp,
+            energy: energy,
+            equippedAccessoryId: equippedAccessoryId,
+            unlockedAccessoryIdsJson: unlockedAccessoryIdsJson,
+            duelsPlayed: duelsPlayed,
+            duelsWon: duelsWon,
+            voiceRecordingsCount: voiceRecordingsCount,
+            questsCompletedCount: questsCompletedCount,
+            lastFedAt: lastFedAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$MascotProfilesTable, MascotProfileRow>(table),
+                    BaseReferences<_$AppDatabase, $MascotProfilesTable,
+                        MascotProfileRow>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$MascotProfilesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $MascotProfilesTable,
+    MascotProfileRow,
+    $$MascotProfilesTableFilterComposer,
+    $$MascotProfilesTableOrderingComposer,
+    $$MascotProfilesTableAnnotationComposer,
+    $$MascotProfilesTableCreateCompanionBuilder,
+    $$MascotProfilesTableUpdateCompanionBuilder,
+    (
+      MascotProfileRow,
+      BaseReferences<_$AppDatabase, $MascotProfilesTable, MascotProfileRow>
+    ),
+    MascotProfileRow,
+    PrefetchHooks Function()>;
+typedef $$DailyActivityStatsTableCreateCompanionBuilder
+    = DailyActivityStatsCompanion Function({
+  required String dateKey,
+  Value<int> xpEarned,
+  Value<int> tasksCompleted,
+  Value<int> voiceRecordings,
+  Value<int> srsReviews,
+  Value<int> duelsPlayed,
+  Value<int> studyMinutes,
+  Value<int> rowid,
+});
+typedef $$DailyActivityStatsTableUpdateCompanionBuilder
+    = DailyActivityStatsCompanion Function({
+  Value<String> dateKey,
+  Value<int> xpEarned,
+  Value<int> tasksCompleted,
+  Value<int> voiceRecordings,
+  Value<int> srsReviews,
+  Value<int> duelsPlayed,
+  Value<int> studyMinutes,
+  Value<int> rowid,
+});
+
+class $$DailyActivityStatsTableFilterComposer
+    extends Composer<_$AppDatabase, $DailyActivityStatsTable> {
+  $$DailyActivityStatsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get dateKey => $composableBuilder(
+      column: $table.dateKey, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get xpEarned => $composableBuilder(
+      column: $table.xpEarned, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get tasksCompleted => $composableBuilder(
+      column: $table.tasksCompleted,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get voiceRecordings => $composableBuilder(
+      column: $table.voiceRecordings,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get srsReviews => $composableBuilder(
+      column: $table.srsReviews, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get duelsPlayed => $composableBuilder(
+      column: $table.duelsPlayed, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get studyMinutes => $composableBuilder(
+      column: $table.studyMinutes, builder: (column) => ColumnFilters(column));
+}
+
+class $$DailyActivityStatsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DailyActivityStatsTable> {
+  $$DailyActivityStatsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get dateKey => $composableBuilder(
+      column: $table.dateKey, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get xpEarned => $composableBuilder(
+      column: $table.xpEarned, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get tasksCompleted => $composableBuilder(
+      column: $table.tasksCompleted,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get voiceRecordings => $composableBuilder(
+      column: $table.voiceRecordings,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get srsReviews => $composableBuilder(
+      column: $table.srsReviews, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get duelsPlayed => $composableBuilder(
+      column: $table.duelsPlayed, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get studyMinutes => $composableBuilder(
+      column: $table.studyMinutes,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$DailyActivityStatsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DailyActivityStatsTable> {
+  $$DailyActivityStatsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get dateKey =>
+      $composableBuilder(column: $table.dateKey, builder: (column) => column);
+
+  GeneratedColumn<int> get xpEarned =>
+      $composableBuilder(column: $table.xpEarned, builder: (column) => column);
+
+  GeneratedColumn<int> get tasksCompleted => $composableBuilder(
+      column: $table.tasksCompleted, builder: (column) => column);
+
+  GeneratedColumn<int> get voiceRecordings => $composableBuilder(
+      column: $table.voiceRecordings, builder: (column) => column);
+
+  GeneratedColumn<int> get srsReviews => $composableBuilder(
+      column: $table.srsReviews, builder: (column) => column);
+
+  GeneratedColumn<int> get duelsPlayed => $composableBuilder(
+      column: $table.duelsPlayed, builder: (column) => column);
+
+  GeneratedColumn<int> get studyMinutes => $composableBuilder(
+      column: $table.studyMinutes, builder: (column) => column);
+}
+
+class $$DailyActivityStatsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $DailyActivityStatsTable,
+    DailyActivityStatRow,
+    $$DailyActivityStatsTableFilterComposer,
+    $$DailyActivityStatsTableOrderingComposer,
+    $$DailyActivityStatsTableAnnotationComposer,
+    $$DailyActivityStatsTableCreateCompanionBuilder,
+    $$DailyActivityStatsTableUpdateCompanionBuilder,
+    (
+      DailyActivityStatRow,
+      BaseReferences<_$AppDatabase, $DailyActivityStatsTable,
+          DailyActivityStatRow>
+    ),
+    DailyActivityStatRow,
+    PrefetchHooks Function()> {
+  $$DailyActivityStatsTableTableManager(
+      _$AppDatabase db, $DailyActivityStatsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DailyActivityStatsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DailyActivityStatsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DailyActivityStatsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> dateKey = const Value.absent(),
+            Value<int> xpEarned = const Value.absent(),
+            Value<int> tasksCompleted = const Value.absent(),
+            Value<int> voiceRecordings = const Value.absent(),
+            Value<int> srsReviews = const Value.absent(),
+            Value<int> duelsPlayed = const Value.absent(),
+            Value<int> studyMinutes = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              DailyActivityStatsCompanion(
+            dateKey: dateKey,
+            xpEarned: xpEarned,
+            tasksCompleted: tasksCompleted,
+            voiceRecordings: voiceRecordings,
+            srsReviews: srsReviews,
+            duelsPlayed: duelsPlayed,
+            studyMinutes: studyMinutes,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String dateKey,
+            Value<int> xpEarned = const Value.absent(),
+            Value<int> tasksCompleted = const Value.absent(),
+            Value<int> voiceRecordings = const Value.absent(),
+            Value<int> srsReviews = const Value.absent(),
+            Value<int> duelsPlayed = const Value.absent(),
+            Value<int> studyMinutes = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              DailyActivityStatsCompanion.insert(
+            dateKey: dateKey,
+            xpEarned: xpEarned,
+            tasksCompleted: tasksCompleted,
+            voiceRecordings: voiceRecordings,
+            srsReviews: srsReviews,
+            duelsPlayed: duelsPlayed,
+            studyMinutes: studyMinutes,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$DailyActivityStatsTable, DailyActivityStatRow>(
+                        table),
+                    BaseReferences<_$AppDatabase, $DailyActivityStatsTable,
+                        DailyActivityStatRow>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$DailyActivityStatsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $DailyActivityStatsTable,
+    DailyActivityStatRow,
+    $$DailyActivityStatsTableFilterComposer,
+    $$DailyActivityStatsTableOrderingComposer,
+    $$DailyActivityStatsTableAnnotationComposer,
+    $$DailyActivityStatsTableCreateCompanionBuilder,
+    $$DailyActivityStatsTableUpdateCompanionBuilder,
+    (
+      DailyActivityStatRow,
+      BaseReferences<_$AppDatabase, $DailyActivityStatsTable,
+          DailyActivityStatRow>
+    ),
+    DailyActivityStatRow,
+    PrefetchHooks Function()>;
+typedef $$DailyQuestsTableCreateCompanionBuilder = DailyQuestsCompanion
+    Function({
+  required String id,
+  required String dateKey,
+  required String title,
+  required String description,
+  required String emoji,
+  required String questType,
+  required int targetCount,
+  Value<int> currentCount,
+  required int xpReward,
+  Value<bool> isClaimed,
+  Value<int> rowid,
+});
+typedef $$DailyQuestsTableUpdateCompanionBuilder = DailyQuestsCompanion
+    Function({
+  Value<String> id,
+  Value<String> dateKey,
+  Value<String> title,
+  Value<String> description,
+  Value<String> emoji,
+  Value<String> questType,
+  Value<int> targetCount,
+  Value<int> currentCount,
+  Value<int> xpReward,
+  Value<bool> isClaimed,
+  Value<int> rowid,
+});
+
+class $$DailyQuestsTableFilterComposer
+    extends Composer<_$AppDatabase, $DailyQuestsTable> {
+  $$DailyQuestsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get dateKey => $composableBuilder(
+      column: $table.dateKey, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get emoji => $composableBuilder(
+      column: $table.emoji, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get questType => $composableBuilder(
+      column: $table.questType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get targetCount => $composableBuilder(
+      column: $table.targetCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get currentCount => $composableBuilder(
+      column: $table.currentCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get xpReward => $composableBuilder(
+      column: $table.xpReward, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isClaimed => $composableBuilder(
+      column: $table.isClaimed, builder: (column) => ColumnFilters(column));
+}
+
+class $$DailyQuestsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DailyQuestsTable> {
+  $$DailyQuestsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get dateKey => $composableBuilder(
+      column: $table.dateKey, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get emoji => $composableBuilder(
+      column: $table.emoji, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get questType => $composableBuilder(
+      column: $table.questType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get targetCount => $composableBuilder(
+      column: $table.targetCount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get currentCount => $composableBuilder(
+      column: $table.currentCount,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get xpReward => $composableBuilder(
+      column: $table.xpReward, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isClaimed => $composableBuilder(
+      column: $table.isClaimed, builder: (column) => ColumnOrderings(column));
+}
+
+class $$DailyQuestsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DailyQuestsTable> {
+  $$DailyQuestsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get dateKey =>
+      $composableBuilder(column: $table.dateKey, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => column);
+
+  GeneratedColumn<String> get emoji =>
+      $composableBuilder(column: $table.emoji, builder: (column) => column);
+
+  GeneratedColumn<String> get questType =>
+      $composableBuilder(column: $table.questType, builder: (column) => column);
+
+  GeneratedColumn<int> get targetCount => $composableBuilder(
+      column: $table.targetCount, builder: (column) => column);
+
+  GeneratedColumn<int> get currentCount => $composableBuilder(
+      column: $table.currentCount, builder: (column) => column);
+
+  GeneratedColumn<int> get xpReward =>
+      $composableBuilder(column: $table.xpReward, builder: (column) => column);
+
+  GeneratedColumn<bool> get isClaimed =>
+      $composableBuilder(column: $table.isClaimed, builder: (column) => column);
+}
+
+class $$DailyQuestsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $DailyQuestsTable,
+    DailyQuestRow,
+    $$DailyQuestsTableFilterComposer,
+    $$DailyQuestsTableOrderingComposer,
+    $$DailyQuestsTableAnnotationComposer,
+    $$DailyQuestsTableCreateCompanionBuilder,
+    $$DailyQuestsTableUpdateCompanionBuilder,
+    (
+      DailyQuestRow,
+      BaseReferences<_$AppDatabase, $DailyQuestsTable, DailyQuestRow>
+    ),
+    DailyQuestRow,
+    PrefetchHooks Function()> {
+  $$DailyQuestsTableTableManager(_$AppDatabase db, $DailyQuestsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DailyQuestsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DailyQuestsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DailyQuestsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> dateKey = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<String> description = const Value.absent(),
+            Value<String> emoji = const Value.absent(),
+            Value<String> questType = const Value.absent(),
+            Value<int> targetCount = const Value.absent(),
+            Value<int> currentCount = const Value.absent(),
+            Value<int> xpReward = const Value.absent(),
+            Value<bool> isClaimed = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              DailyQuestsCompanion(
+            id: id,
+            dateKey: dateKey,
+            title: title,
+            description: description,
+            emoji: emoji,
+            questType: questType,
+            targetCount: targetCount,
+            currentCount: currentCount,
+            xpReward: xpReward,
+            isClaimed: isClaimed,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String dateKey,
+            required String title,
+            required String description,
+            required String emoji,
+            required String questType,
+            required int targetCount,
+            Value<int> currentCount = const Value.absent(),
+            required int xpReward,
+            Value<bool> isClaimed = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              DailyQuestsCompanion.insert(
+            id: id,
+            dateKey: dateKey,
+            title: title,
+            description: description,
+            emoji: emoji,
+            questType: questType,
+            targetCount: targetCount,
+            currentCount: currentCount,
+            xpReward: xpReward,
+            isClaimed: isClaimed,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$DailyQuestsTable, DailyQuestRow>(table),
+                    BaseReferences<_$AppDatabase, $DailyQuestsTable,
+                        DailyQuestRow>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$DailyQuestsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $DailyQuestsTable,
+    DailyQuestRow,
+    $$DailyQuestsTableFilterComposer,
+    $$DailyQuestsTableOrderingComposer,
+    $$DailyQuestsTableAnnotationComposer,
+    $$DailyQuestsTableCreateCompanionBuilder,
+    $$DailyQuestsTableUpdateCompanionBuilder,
+    (
+      DailyQuestRow,
+      BaseReferences<_$AppDatabase, $DailyQuestsTable, DailyQuestRow>
+    ),
+    DailyQuestRow,
+    PrefetchHooks Function()>;
+typedef $$StudyMistakesTableCreateCompanionBuilder = StudyMistakesCompanion
+    Function({
+  required String id,
+  required String taskType,
+  required String prompt,
+  required String wrongAnswer,
+  required String correctAnswer,
+  required String explanation,
+  Value<int> masteryStreak,
+  Value<bool> isResolved,
+  required DateTime lastAttemptAt,
+  Value<int> rowid,
+});
+typedef $$StudyMistakesTableUpdateCompanionBuilder = StudyMistakesCompanion
+    Function({
+  Value<String> id,
+  Value<String> taskType,
+  Value<String> prompt,
+  Value<String> wrongAnswer,
+  Value<String> correctAnswer,
+  Value<String> explanation,
+  Value<int> masteryStreak,
+  Value<bool> isResolved,
+  Value<DateTime> lastAttemptAt,
+  Value<int> rowid,
+});
+
+class $$StudyMistakesTableFilterComposer
+    extends Composer<_$AppDatabase, $StudyMistakesTable> {
+  $$StudyMistakesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get taskType => $composableBuilder(
+      column: $table.taskType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get prompt => $composableBuilder(
+      column: $table.prompt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get wrongAnswer => $composableBuilder(
+      column: $table.wrongAnswer, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get correctAnswer => $composableBuilder(
+      column: $table.correctAnswer, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get explanation => $composableBuilder(
+      column: $table.explanation, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get masteryStreak => $composableBuilder(
+      column: $table.masteryStreak, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isResolved => $composableBuilder(
+      column: $table.isResolved, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastAttemptAt => $composableBuilder(
+      column: $table.lastAttemptAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$StudyMistakesTableOrderingComposer
+    extends Composer<_$AppDatabase, $StudyMistakesTable> {
+  $$StudyMistakesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get taskType => $composableBuilder(
+      column: $table.taskType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get prompt => $composableBuilder(
+      column: $table.prompt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get wrongAnswer => $composableBuilder(
+      column: $table.wrongAnswer, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get correctAnswer => $composableBuilder(
+      column: $table.correctAnswer,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get explanation => $composableBuilder(
+      column: $table.explanation, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get masteryStreak => $composableBuilder(
+      column: $table.masteryStreak,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isResolved => $composableBuilder(
+      column: $table.isResolved, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get lastAttemptAt => $composableBuilder(
+      column: $table.lastAttemptAt,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$StudyMistakesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StudyMistakesTable> {
+  $$StudyMistakesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get taskType =>
+      $composableBuilder(column: $table.taskType, builder: (column) => column);
+
+  GeneratedColumn<String> get prompt =>
+      $composableBuilder(column: $table.prompt, builder: (column) => column);
+
+  GeneratedColumn<String> get wrongAnswer => $composableBuilder(
+      column: $table.wrongAnswer, builder: (column) => column);
+
+  GeneratedColumn<String> get correctAnswer => $composableBuilder(
+      column: $table.correctAnswer, builder: (column) => column);
+
+  GeneratedColumn<String> get explanation => $composableBuilder(
+      column: $table.explanation, builder: (column) => column);
+
+  GeneratedColumn<int> get masteryStreak => $composableBuilder(
+      column: $table.masteryStreak, builder: (column) => column);
+
+  GeneratedColumn<bool> get isResolved => $composableBuilder(
+      column: $table.isResolved, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastAttemptAt => $composableBuilder(
+      column: $table.lastAttemptAt, builder: (column) => column);
+}
+
+class $$StudyMistakesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $StudyMistakesTable,
+    StudyMistakeRow,
+    $$StudyMistakesTableFilterComposer,
+    $$StudyMistakesTableOrderingComposer,
+    $$StudyMistakesTableAnnotationComposer,
+    $$StudyMistakesTableCreateCompanionBuilder,
+    $$StudyMistakesTableUpdateCompanionBuilder,
+    (
+      StudyMistakeRow,
+      BaseReferences<_$AppDatabase, $StudyMistakesTable, StudyMistakeRow>
+    ),
+    StudyMistakeRow,
+    PrefetchHooks Function()> {
+  $$StudyMistakesTableTableManager(_$AppDatabase db, $StudyMistakesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StudyMistakesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StudyMistakesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StudyMistakesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> taskType = const Value.absent(),
+            Value<String> prompt = const Value.absent(),
+            Value<String> wrongAnswer = const Value.absent(),
+            Value<String> correctAnswer = const Value.absent(),
+            Value<String> explanation = const Value.absent(),
+            Value<int> masteryStreak = const Value.absent(),
+            Value<bool> isResolved = const Value.absent(),
+            Value<DateTime> lastAttemptAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StudyMistakesCompanion(
+            id: id,
+            taskType: taskType,
+            prompt: prompt,
+            wrongAnswer: wrongAnswer,
+            correctAnswer: correctAnswer,
+            explanation: explanation,
+            masteryStreak: masteryStreak,
+            isResolved: isResolved,
+            lastAttemptAt: lastAttemptAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String taskType,
+            required String prompt,
+            required String wrongAnswer,
+            required String correctAnswer,
+            required String explanation,
+            Value<int> masteryStreak = const Value.absent(),
+            Value<bool> isResolved = const Value.absent(),
+            required DateTime lastAttemptAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StudyMistakesCompanion.insert(
+            id: id,
+            taskType: taskType,
+            prompt: prompt,
+            wrongAnswer: wrongAnswer,
+            correctAnswer: correctAnswer,
+            explanation: explanation,
+            masteryStreak: masteryStreak,
+            isResolved: isResolved,
+            lastAttemptAt: lastAttemptAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$StudyMistakesTable, StudyMistakeRow>(table),
+                    BaseReferences<_$AppDatabase, $StudyMistakesTable,
+                        StudyMistakeRow>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$StudyMistakesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $StudyMistakesTable,
+    StudyMistakeRow,
+    $$StudyMistakesTableFilterComposer,
+    $$StudyMistakesTableOrderingComposer,
+    $$StudyMistakesTableAnnotationComposer,
+    $$StudyMistakesTableCreateCompanionBuilder,
+    $$StudyMistakesTableUpdateCompanionBuilder,
+    (
+      StudyMistakeRow,
+      BaseReferences<_$AppDatabase, $StudyMistakesTable, StudyMistakeRow>
+    ),
+    StudyMistakeRow,
+    PrefetchHooks Function()>;
+typedef $$IbPortfolioEntriesTableCreateCompanionBuilder
+    = IbPortfolioEntriesCompanion Function({
+  required String id,
+  required String unitId,
+  required String unitTitle,
+  required String criterion,
+  required String taskTitle,
+  required String content,
+  required int scoreOutOf8,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$IbPortfolioEntriesTableUpdateCompanionBuilder
+    = IbPortfolioEntriesCompanion Function({
+  Value<String> id,
+  Value<String> unitId,
+  Value<String> unitTitle,
+  Value<String> criterion,
+  Value<String> taskTitle,
+  Value<String> content,
+  Value<int> scoreOutOf8,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+class $$IbPortfolioEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $IbPortfolioEntriesTable> {
+  $$IbPortfolioEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get unitId => $composableBuilder(
+      column: $table.unitId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get unitTitle => $composableBuilder(
+      column: $table.unitTitle, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get criterion => $composableBuilder(
+      column: $table.criterion, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get taskTitle => $composableBuilder(
+      column: $table.taskTitle, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get content => $composableBuilder(
+      column: $table.content, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get scoreOutOf8 => $composableBuilder(
+      column: $table.scoreOutOf8, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$IbPortfolioEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $IbPortfolioEntriesTable> {
+  $$IbPortfolioEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get unitId => $composableBuilder(
+      column: $table.unitId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get unitTitle => $composableBuilder(
+      column: $table.unitTitle, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get criterion => $composableBuilder(
+      column: $table.criterion, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get taskTitle => $composableBuilder(
+      column: $table.taskTitle, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get content => $composableBuilder(
+      column: $table.content, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get scoreOutOf8 => $composableBuilder(
+      column: $table.scoreOutOf8, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$IbPortfolioEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $IbPortfolioEntriesTable> {
+  $$IbPortfolioEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get unitId =>
+      $composableBuilder(column: $table.unitId, builder: (column) => column);
+
+  GeneratedColumn<String> get unitTitle =>
+      $composableBuilder(column: $table.unitTitle, builder: (column) => column);
+
+  GeneratedColumn<String> get criterion =>
+      $composableBuilder(column: $table.criterion, builder: (column) => column);
+
+  GeneratedColumn<String> get taskTitle =>
+      $composableBuilder(column: $table.taskTitle, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<int> get scoreOutOf8 => $composableBuilder(
+      column: $table.scoreOutOf8, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$IbPortfolioEntriesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $IbPortfolioEntriesTable,
+    IbPortfolioEntryRow,
+    $$IbPortfolioEntriesTableFilterComposer,
+    $$IbPortfolioEntriesTableOrderingComposer,
+    $$IbPortfolioEntriesTableAnnotationComposer,
+    $$IbPortfolioEntriesTableCreateCompanionBuilder,
+    $$IbPortfolioEntriesTableUpdateCompanionBuilder,
+    (
+      IbPortfolioEntryRow,
+      BaseReferences<_$AppDatabase, $IbPortfolioEntriesTable,
+          IbPortfolioEntryRow>
+    ),
+    IbPortfolioEntryRow,
+    PrefetchHooks Function()> {
+  $$IbPortfolioEntriesTableTableManager(
+      _$AppDatabase db, $IbPortfolioEntriesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$IbPortfolioEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$IbPortfolioEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$IbPortfolioEntriesTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> unitId = const Value.absent(),
+            Value<String> unitTitle = const Value.absent(),
+            Value<String> criterion = const Value.absent(),
+            Value<String> taskTitle = const Value.absent(),
+            Value<String> content = const Value.absent(),
+            Value<int> scoreOutOf8 = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              IbPortfolioEntriesCompanion(
+            id: id,
+            unitId: unitId,
+            unitTitle: unitTitle,
+            criterion: criterion,
+            taskTitle: taskTitle,
+            content: content,
+            scoreOutOf8: scoreOutOf8,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String unitId,
+            required String unitTitle,
+            required String criterion,
+            required String taskTitle,
+            required String content,
+            required int scoreOutOf8,
+            required DateTime createdAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              IbPortfolioEntriesCompanion.insert(
+            id: id,
+            unitId: unitId,
+            unitTitle: unitTitle,
+            criterion: criterion,
+            taskTitle: taskTitle,
+            content: content,
+            scoreOutOf8: scoreOutOf8,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$IbPortfolioEntriesTable, IbPortfolioEntryRow>(
+                        table),
+                    BaseReferences<_$AppDatabase, $IbPortfolioEntriesTable,
+                        IbPortfolioEntryRow>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$IbPortfolioEntriesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $IbPortfolioEntriesTable,
+    IbPortfolioEntryRow,
+    $$IbPortfolioEntriesTableFilterComposer,
+    $$IbPortfolioEntriesTableOrderingComposer,
+    $$IbPortfolioEntriesTableAnnotationComposer,
+    $$IbPortfolioEntriesTableCreateCompanionBuilder,
+    $$IbPortfolioEntriesTableUpdateCompanionBuilder,
+    (
+      IbPortfolioEntryRow,
+      BaseReferences<_$AppDatabase, $IbPortfolioEntriesTable,
+          IbPortfolioEntryRow>
+    ),
+    IbPortfolioEntryRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6140,4 +9794,14 @@ class $AppDatabaseManager {
       $$UserBadgesTableTableManager(_db, _db.userBadges);
   $$ExamAttemptsTableTableManager get examAttempts =>
       $$ExamAttemptsTableTableManager(_db, _db.examAttempts);
+  $$MascotProfilesTableTableManager get mascotProfiles =>
+      $$MascotProfilesTableTableManager(_db, _db.mascotProfiles);
+  $$DailyActivityStatsTableTableManager get dailyActivityStats =>
+      $$DailyActivityStatsTableTableManager(_db, _db.dailyActivityStats);
+  $$DailyQuestsTableTableManager get dailyQuests =>
+      $$DailyQuestsTableTableManager(_db, _db.dailyQuests);
+  $$StudyMistakesTableTableManager get studyMistakes =>
+      $$StudyMistakesTableTableManager(_db, _db.studyMistakes);
+  $$IbPortfolioEntriesTableTableManager get ibPortfolioEntries =>
+      $$IbPortfolioEntriesTableTableManager(_db, _db.ibPortfolioEntries);
 }

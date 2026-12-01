@@ -16,6 +16,7 @@ class JustAudioPlaybackService {
         _logger = logger;
 
   Stream<bool> get isPlayingStream => _player.playingStream;
+  Stream<ProcessingState> get processingStateStream => _player.processingStateStream;
   Stream<Duration> get positionStream => _player.positionStream;
   Stream<Duration?> get durationStream => _player.durationStream;
   Duration get currentPosition => _player.position;
@@ -28,6 +29,26 @@ class JustAudioPlaybackService {
       return true;
     } on Object catch (e, st) {
       _logger.error('Audio', 'Error playing URL: $url', e, st);
+      return false;
+    }
+  }
+
+  /// Plays a locally recorded audio file on native platforms or blob/http URL on Web.
+  Future<bool> playLocalFile(String filePath) async {
+    final clean = filePath.trim();
+    if (clean.isEmpty) return false;
+    if (kIsWeb ||
+        clean.startsWith('blob:') ||
+        clean.startsWith('http://') ||
+        clean.startsWith('https://')) {
+      return playUrl(clean);
+    }
+    try {
+      await _player.setFilePath(clean);
+      await _player.play();
+      return true;
+    } on Object catch (e, st) {
+      _logger.error('Audio', 'Error playing recorded file: $clean', e, st);
       return false;
     }
   }

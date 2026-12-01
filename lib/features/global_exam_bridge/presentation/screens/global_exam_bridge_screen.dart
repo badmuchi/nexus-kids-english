@@ -5,10 +5,13 @@ import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/audio/voice_recorder_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/settings/immersion_mode_controller.dart';
+import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../../srs/domain/entities/srs_card_entity.dart';
 import '../../../srs/domain/repositories/srs_repository.dart';
 import '../../../srs/presentation/srs_bloc.dart';
 import '../../../srs/presentation/srs_event.dart';
+import '../../../sparky_progress/domain/entities/sparky_progress_entity.dart';
+import '../../../sparky_progress/presentation/sparky_activity_reporter.dart';
 import '../../data/exam_bridge_seed.dart';
 import '../../domain/models/exam_bridge_models.dart';
 
@@ -148,20 +151,40 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
         });
       } else {
         timer.cancel();
-        _recorder.stopRecording();
-        setState(() {
-          _timerPhase = 'DONE';
-          _secondsLeft = 0;
-        });
+        _finishBridgeSpeakingRecording();
       }
     });
   }
 
-  void _stopSpeakingEarly() {
+  Future<void> _finishBridgeSpeakingRecording() async {
+    final path = await _recorder.stopRecording();
+    if (!mounted) return;
+    if (path != null) {
+      reportSparkyActivity(
+        context,
+        activityType: SparkyActivityType.voiceRecording,
+        xpEarned: 20,
+      );
+    }
+    setState(() {
+      _timerPhase = 'DONE';
+      _secondsLeft = 0;
+    });
+  }
+
+  Future<void> _stopSpeakingEarly() async {
     _speakingTimer?.cancel();
     if (_recorder.status == VoiceRecorderStatus.recording) {
-      _recorder.stopRecording();
+      final path = await _recorder.stopRecording();
+      if (path != null && mounted) {
+        reportSparkyActivity(
+          context,
+          activityType: SparkyActivityType.voiceRecording,
+          xpEarned: 20,
+        );
+      }
     }
+    if (!mounted) return;
     setState(() {
       _timerPhase = 'DONE';
       _secondsLeft = 0;
@@ -271,6 +294,12 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
           'TOEFL & IELTS Bridge',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: ImmersionModeToggleButton(),
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
@@ -780,11 +809,24 @@ class _GlobalExamBridgeScreenState extends State<GlobalExamBridgeScreen>
                           label: Text(_tr('Стоп', 'Stop')),
                           onPressed: _stopSpeakingEarly,
                         ),
-                      if (_timerPhase == 'DONE')
-                        OutlinedButton.icon(
-                          icon: const Icon(Icons.volume_up),
-                          label: Text(_tr('Прослушать', 'Play Recording')),
-                          onPressed: () => _recorder.playRecording(),
+                      if (_timerPhase == 'DONE' && _recorder.lastRecordedPath != null)
+                        StreamBuilder<VoiceRecorderStatus>(
+                          stream: _recorder.statusStream,
+                          initialData: _recorder.status,
+                          builder: (context, snap) {
+                            final isPlaying = snap.data == VoiceRecorderStatus.playing;
+                            return OutlinedButton.icon(
+                              icon: Icon(isPlaying ? Icons.pause : Icons.volume_up),
+                              label: Text(
+                                isPlaying
+                                    ? _tr('Пауза', 'Pause')
+                                    : _tr('Прослушать', 'Play Recording'),
+                              ),
+                              onPressed: () => isPlaying
+                                  ? _recorder.stopPlayback()
+                                  : _recorder.playRecording(),
+                            );
+                          },
                         ),
                     ],
                   ),

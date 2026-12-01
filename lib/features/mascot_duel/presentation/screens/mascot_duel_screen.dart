@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/confetti_overlay.dart';
+import '../../../sparky_progress/domain/entities/sparky_progress_entity.dart';
+import '../../../sparky_progress/presentation/sparky_activity_reporter.dart';
 import '../mascot_duel_bloc.dart';
 import '../mascot_duel_event.dart';
 import '../mascot_duel_state.dart';
@@ -71,6 +73,14 @@ class _MascotDuelScreenState extends State<MascotDuelScreen> {
         listener: (context, state) {
           if (state is MascotDuelFinished) {
             _gameTimer?.cancel();
+            reportSparkyActivity(
+              context,
+              activityType: state.isUserWinner
+                  ? SparkyActivityType.duelWon
+                  : SparkyActivityType.duelPlayed,
+              xpEarned: state.xpEarned,
+              studyMinutes: 2,
+            );
             if (state.isUserWinner) {
               widget.audioService.playVictorySound();
             }

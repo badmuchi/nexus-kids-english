@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../core/settings/app_settings_storage.dart';
+import '../../../core/settings/immersion_mode_controller.dart';
 import '../../../core/settings/theme_mode_controller.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../badges/presentation/badges_bloc.dart';
 import '../../badges/presentation/badges_event.dart';
 import '../../badges/presentation/screens/badges_screen.dart';
@@ -48,6 +50,9 @@ import '../../ib_speaking/presentation/screens/ib_speaking_studio_screen.dart';
 import '../../ib_writing/presentation/screens/ib_writing_studio_screen.dart';
 import '../../reading_lab/presentation/screens/reading_lab_screen.dart';
 import '../../mascot_duel/presentation/screens/mascot_duel_screen.dart';
+import '../../sparky_progress/presentation/screens/sparky_quests_stats_screen.dart';
+import '../../sparky_progress/presentation/sparky_progress_bloc.dart';
+import '../../sparky_progress/presentation/sparky_progress_state.dart';
 import '../../mistakes/presentation/mistakes_bloc.dart';
 import '../../mistakes/presentation/mistakes_event.dart';
 import '../../mistakes/presentation/screens/mistakes_screen.dart';
@@ -100,6 +105,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
+          const ImmersionModeToggleButton(),
+          const SizedBox(width: 4),
           ValueListenableBuilder<ThemeMode>(
             valueListenable: ThemeModeController.instance,
             builder: (context, _, __) {
@@ -201,98 +208,196 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildMascotCard(BuildContext context) {
-    return BlocBuilder<MascotWardrobeBloc, MascotWardrobeState>(
-      builder: (context, state) {
-        final equippedEmoji = state is MascotWardrobeLoaded && state.equippedItem != null
-            ? state.equippedItem!.emoji
-            : '🎧';
+    return ValueListenableBuilder<bool>(
+      valueListenable: ImmersionModeController.instance,
+      builder: (context, englishOnly, _) {
+        String tr(String ru, String en) => englishOnly ? en : ru;
+        return BlocBuilder<MascotWardrobeBloc, MascotWardrobeState>(
+          builder: (context, wardrobeState) {
+            final equippedEmoji =
+                wardrobeState is MascotWardrobeLoaded && wardrobeState.equippedItem != null
+                    ? wardrobeState.equippedItem!.emoji
+                    : '🎧';
 
-        return Card(
-          elevation: 2,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.15)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    InkWell(
-                      onTap: () {
-                        widget.audioService.speakText('Hello! Keep exploring, listening and speaking every day!');
-                      },
-                      borderRadius: BorderRadius.circular(30),
-                      child: Container(
-                        width: 58,
-                        height: 58,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFFF8A00), Color(0xFFE52E71)],
-                          ),
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFFFF8A00).withValues(alpha: 0.3),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
+            return BlocBuilder<SparkyProgressBloc, SparkyProgressState>(
+              builder: (context, sparkyState) {
+                final bundle = sparkyState is SparkyProgressLoaded ? sparkyState.bundle : null;
+                final stats = bundle?.stats;
+                final claimable = bundle?.claimableQuestsCount ?? 0;
+
+                return Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.15)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    widget.audioService.speakText(
+                                      'Hello! Keep exploring, listening and speaking every day!',
+                                    );
+                                  },
+                                  borderRadius: BorderRadius.circular(30),
+                                  child: Container(
+                                    width: 58,
+                                    height: 58,
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        colors: [Color(0xFFFF8A00), Color(0xFFE52E71)],
+                                      ),
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: const Color(0xFFFF8A00).withValues(alpha: 0.3),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ],
+                                    ),
+                                    child: const Center(
+                                      child: Text('🦊', style: TextStyle(fontSize: 32)),
+                                    ),
+                                  ),
+                                ),
+                                Positioned(
+                                  top: 0,
+                                  right: 0,
+                                  child: Text(equippedEmoji, style: const TextStyle(fontSize: 16)),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Text(
+                                        tr('Лисёнок Спарки', 'Sparky the Fox'),
+                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      if (stats != null)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: AppTheme.primaryColor.withValues(alpha: 0.12),
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: Text(
+                                            'Lv.${stats.level} • ${stats.xp} XP',
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w800,
+                                              color: AppTheme.primaryColor,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    stats != null
+                                        ? (englishOnly
+                                            ? '${stats.rankTitleEn} • 🔥 ${stats.streakDays}d • ${stats.moodLabelEn}'
+                                            : '${stats.rankTitle} • 🔥 ${stats.streakDays} дн. • ${stats.moodLabel}')
+                                        : tr(
+                                            'Привет! Готов к тренировке глаголов или новому пазлу предложений?',
+                                            'Hey! Ready to practice speaking, grammar, or daily quests?',
+                                          ),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                  if (!englishOnly) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Подсказка: выполняй задания или записывай голос — опыт сохраняется в Спарки!',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.85),
+                                      ),
+                                    ),
+                                  ],
+                                  if (stats != null) ...[
+                                    const SizedBox(height: 6),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(6),
+                                      child: LinearProgressIndicator(
+                                        value: stats.levelProgress,
+                                        minHeight: 6,
+                                        backgroundColor: Colors.black12,
+                                        valueColor: const AlwaysStoppedAnimation<Color>(
+                                          AppTheme.primaryColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
                             ),
                           ],
                         ),
-                        child: const Center(child: Text('🦊', style: TextStyle(fontSize: 32))),
-                      ),
-                    ),
-                    Positioned(
-                      top: 0,
-                      right: 0,
-                      child: Text(equippedEmoji, style: const TextStyle(fontSize: 16)),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Text(
-                            'Лисёнок Спарки',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                          ),
-                          const Spacer(),
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: FilledButton.tonalIcon(
+                                icon: Icon(
+                                  claimable > 0 ? Icons.card_giftcard : Icons.auto_awesome,
+                                  size: 16,
+                                ),
+                                label: Text(
+                                  claimable > 0
+                                      ? tr('Квесты ($claimable награды!)', 'Quests ($claimable ready!)')
+                                      : tr('Квесты и статы', 'Quests & Stats'),
+                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                                ),
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => SparkyQuestsStatsScreen(
+                                        audioService: widget.audioService,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(builder: (_) => const MascotWardrobeScreen()),
-                              );
-                            },
-                            child: const Text('Гардероб ➔', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Привет! Готов к тренировке глаголов или новому пазлу предложений?',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          height: 1.3,
+                            const SizedBox(width: 8),
+                            OutlinedButton.icon(
+                              icon: const Icon(Icons.checkroom_rounded, size: 16),
+                              label: Text(
+                                tr('Гардероб', 'Wardrobe'),
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                              ),
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => const MascotWardrobeScreen()),
+                                );
+                              },
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
+                );
+              },
+            );
+          },
         );
       },
     );

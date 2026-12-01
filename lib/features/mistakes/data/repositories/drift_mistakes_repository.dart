@@ -1,55 +1,45 @@
+import 'package:drift/drift.dart';
+import '../../../../core/database/app_database.dart';
+import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
 import '../../domain/entities/mistake_entity.dart';
 import '../../domain/repositories/mistakes_repository.dart';
 
 class DriftMistakesRepository implements MistakesRepository {
-  final List<MistakeEntity> _mistakes = [
-    MistakeEntity(
-      id: 'mst_001',
-      taskType: 'GRAMMAR',
-      prompt: 'Last summer, our class [ TAKE ] a fascinating trip.',
-      wrongAnswer: 'taken',
-      correctAnswer: 'took',
-      explanation: 'Маркер "last summer" требует Past Simple (V2), а не Past Participle (V3).',
-      masteryStreak: 1,
-      isResolved: false,
-      lastAttemptAt: DateTime.now(),
-    ),
-    MistakeEntity(
-      id: 'mst_002',
-      taskType: 'WORD_FORMATION',
-      prompt: 'Exploring deep underwater caves is almost [ POSSIBLE ] for divers.',
-      wrongAnswer: 'unpossible',
-      correctAnswer: 'impossible',
-      explanation: 'Слова, начинающиеся на "p", образуют отрицание с приставкой im- (impossible), а не un-.',
-      masteryStreak: 0,
-      isResolved: false,
-      lastAttemptAt: DateTime.now(),
-    ),
-    MistakeEntity(
-      id: 'mst_003',
-      taskType: 'GRAMMAR',
-      prompt: 'If I [ HAVE ] more spare time, I would definitely learn how to play guitar.',
-      wrongAnswer: 'will have',
-      correctAnswer: 'had',
-      explanation: 'В Conditionals Type 2 в придаточном предложении с if используется Past Simple (had).',
-      masteryStreak: 2,
-      isResolved: false,
-      lastAttemptAt: DateTime.now(),
-    ),
-  ];
+  final AppDatabase _db;
 
-  DriftMistakesRepository([dynamic _]);
+  DriftMistakesRepository(this._db);
+
+  MistakeEntity _mapRow(StudyMistakeRow row) => MistakeEntity(
+        id: row.id,
+        taskType: row.taskType,
+        prompt: row.prompt,
+        wrongAnswer: row.wrongAnswer,
+        correctAnswer: row.correctAnswer,
+        explanation: row.explanation,
+        masteryStreak: row.masteryStreak,
+        isResolved: row.isResolved,
+        lastAttemptAt: row.lastAttemptAt,
+      );
 
   @override
   Future<Result<List<MistakeEntity>>> getAllMistakes() async {
-    return Result.success(List.unmodifiable(_mistakes));
+    try {
+      final rows = await _db.getAllStudyMistakes();
+      return Result.success(rows.map(_mapRow).toList());
+    } catch (e, st) {
+      return Result.failure(DatabaseFailure('Не удалось загрузить ошибки: $e', st));
+    }
   }
 
   @override
   Future<Result<List<MistakeEntity>>> getUnresolvedMistakes() async {
-    final unresolved = _mistakes.where((m) => !m.isResolved).toList();
-    return Result.success(unresolved);
+    try {
+      final rows = await _db.getUnresolvedStudyMistakes();
+      return Result.success(rows.map(_mapRow).toList());
+    } catch (e, st) {
+      return Result.failure(DatabaseFailure('Не удалось загрузить активные ошибки: $e', st));
+    }
   }
 
   @override
@@ -61,25 +51,24 @@ class DriftMistakesRepository implements MistakesRepository {
     required String correctAnswer,
     required String explanation,
   }) async {
-    final idx = _mistakes.indexWhere((m) => m.id == id);
-    final entity = MistakeEntity(
-      id: id,
-      taskType: taskType,
-      prompt: prompt,
-      wrongAnswer: wrongAnswer,
-      correctAnswer: correctAnswer,
-      explanation: explanation,
-      masteryStreak: 0,
-      isResolved: false,
-      lastAttemptAt: DateTime.now(),
-    );
-
-    if (idx >= 0) {
-      _mistakes[idx] = entity;
-    } else {
-      _mistakes.add(entity);
+    try {
+      await _db.upsertStudyMistake(
+        StudyMistakesCompanion.insert(
+          id: id,
+          taskType: taskType,
+          prompt: prompt,
+          wrongAnswer: wrongAnswer,
+          correctAnswer: correctAnswer,
+          explanation: explanation,
+          masteryStreak: const Value(0),
+          isResolved: const Value(false),
+          lastAttemptAt: DateTime.now(),
+        ),
+      );
+      return const Result.success(null);
+    } catch (e, st) {
+      return Result.failure(DatabaseFailure('Не удалось сохранить ошибку: $e', st));
     }
-    return const Result.success(null);
   }
 
   @override
@@ -87,16 +76,27 @@ class DriftMistakesRepository implements MistakesRepository {
     required String id,
     required bool isCorrect,
   }) async {
-    final idx = _mistakes.indexWhere((m) => m.id == id);
-    if (idx >= 0) {
-      final current = _mistakes[idx];
-      final newStreak = isCorrect ? current.masteryStreak + 1 : 0;
-      _mistakes[idx] = current.copyWith(
-        masteryStreak: newStreak,
-        isResolved: newStreak >= 3,
-        lastAttemptAt: DateTime.now(),
-      );
+    try {
+      final current = await _db.getStudyMistakeById(id);
+      if (current != null) {
+        final newStreak = isCorrect ? current.masteryStreak + 1 : 0;
+        await _db.upsertStudyMistake(
+          StudyMistakesCompanion(
+            id: Value(current.id),
+            taskType: Value(current.taskType),
+            prompt: Value(current.prompt),
+            wrongAnswer: Value(current.wrongAnswer),
+            correctAnswer: Value(current.correctAnswer),
+            explanation: Value(current.explanation),
+            masteryStreak: Value(newStreak),
+            isResolved: Value(newStreak >= 3),
+            lastAttemptAt: Value(DateTime.now()),
+          ),
+        );
+      }
+      return const Result.success(null);
+    } catch (e, st) {
+      return Result.failure(DatabaseFailure('Не удалось обновить ошибку: $e', st));
     }
-    return const Result.success(null);
   }
 }

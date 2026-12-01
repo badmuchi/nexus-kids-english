@@ -7,6 +7,9 @@ import '../../../ib_portfolio/presentation/ib_portfolio_bloc.dart';
 import '../../../ib_portfolio/presentation/ib_portfolio_state.dart';
 import '../../../mistakes/presentation/mistakes_bloc.dart';
 import '../../../mistakes/presentation/mistakes_state.dart';
+import '../../../sparky_progress/domain/entities/sparky_progress_entity.dart';
+import '../../../sparky_progress/presentation/sparky_progress_bloc.dart';
+import '../../../sparky_progress/presentation/sparky_progress_state.dart';
 import '../../domain/services/pdf_report_generator.dart';
 
 class ParentTutorReportScreen extends StatelessWidget {
@@ -122,6 +125,11 @@ class ParentTutorReportScreen extends StatelessWidget {
                 ibGrade = ibState.summary.ibFinalGrade;
               }
 
+              final sparkyState = context.watch<SparkyProgressBloc>().state;
+              final sparkyStats = sparkyState is SparkyProgressLoaded
+                  ? sparkyState.bundle.stats
+                  : null;
+
               return SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -134,6 +142,10 @@ class ParentTutorReportScreen extends StatelessWidget {
                       resolvedMistakes: resolvedMistakes,
                       ibTotal: ibTotal,
                     ),
+                    if (sparkyStats != null) ...[
+                      const SizedBox(height: 16),
+                      _buildDriftActivityCard(sparkyStats),
+                    ],
                     const SizedBox(height: 16),
                     _buildStrengthsCard(),
                     const SizedBox(height: 16),
@@ -188,6 +200,35 @@ class ParentTutorReportScreen extends StatelessWidget {
             },
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildDriftActivityCard(SparkyStatsEntity stats) {
+    return Card(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '🦊 Активность в приложении (сохранено в Drift)',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                Chip(label: Text('Уровень: Lv.${stats.level} (${stats.xp} XP)')),
+                Chip(label: Text('Стрик: ${stats.streakDays} дн.')),
+                Chip(label: Text('Записи голоса: ${stats.voiceRecordingsCount}')),
+                Chip(label: Text('Дуэли со Спарки: ${stats.duelsWon}/${stats.duelsPlayed}')),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

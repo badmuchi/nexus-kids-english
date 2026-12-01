@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../sparky_progress/presentation/sparky_progress_bloc.dart';
+import '../../../sparky_progress/presentation/sparky_progress_event.dart';
+import '../../../sparky_progress/presentation/sparky_progress_state.dart';
 import '../../domain/entities/mascot_accessory_entity.dart';
 import '../mascot_wardrobe_bloc.dart';
 import '../mascot_wardrobe_event.dart';
@@ -18,6 +21,9 @@ class _MascotWardrobeScreenState extends State<MascotWardrobeScreen> {
   void initState() {
     super.initState();
     context.read<MascotWardrobeBloc>().add(const LoadWardrobeEvent());
+    try {
+      context.read<SparkyProgressBloc>().add(const LoadSparkyProgressEvent());
+    } catch (_) {}
   }
 
   @override
@@ -25,8 +31,46 @@ class _MascotWardrobeScreenState extends State<MascotWardrobeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('🦊 Гардероб Спарки'),
+        actions: [
+          BlocBuilder<SparkyProgressBloc, SparkyProgressState>(
+            builder: (context, sparkyState) {
+              final xp = sparkyState is SparkyProgressLoaded
+                  ? sparkyState.bundle.stats.xp
+                  : 0;
+              return Padding(
+                padding: const EdgeInsets.only(right: 14),
+                child: Chip(
+                  avatar: const Icon(Icons.bolt, color: Colors.amber, size: 18),
+                  label: Text(
+                    '$xp XP',
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
       ),
-      body: BlocBuilder<MascotWardrobeBloc, MascotWardrobeState>(
+      body: BlocConsumer<MascotWardrobeBloc, MascotWardrobeState>(
+        listener: (context, state) {
+          if (state is MascotWardrobeLoaded && state.feedbackMessage != null) {
+            if (!state.isErrorFeedback) {
+              try {
+                context.read<SparkyProgressBloc>().add(const LoadSparkyProgressEvent());
+              } catch (_) {}
+            }
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(state.feedbackMessage!),
+                  backgroundColor: state.isErrorFeedback
+                      ? AppTheme.errorColor
+                      : AppTheme.successColor,
+                ),
+              );
+          }
+        },
         builder: (context, state) {
           return switch (state) {
             MascotWardrobeInitial() || MascotWardrobeLoading() =>
@@ -41,13 +85,15 @@ class _MascotWardrobeScreenState extends State<MascotWardrobeScreen> {
 
   Widget _buildWardrobeBody(BuildContext context, MascotWardrobeLoaded state) {
     final equipped = state.equippedItem;
+    final sparkyState = context.watch<SparkyProgressBloc>().state;
+    final currentXp =
+        sparkyState is SparkyProgressLoaded ? sparkyState.bundle.stats.xp : 180;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Mascot Avatar preview card
           Card(
             elevation: 4,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -111,13 +157,22 @@ class _MascotWardrobeScreenState extends State<MascotWardrobeScreen> {
                     equipped != null ? 'Надето: ${equipped.name} ${equipped.emoji}' : 'Без аксессуаров',
                     style: const TextStyle(fontSize: 13, color: AppTheme.primaryColor, fontWeight: FontWeight.w600),
                   ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Доступный баланс: $currentXp XP',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF475569),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 24),
           const Text(
-            'Аксессуары за XP:',
+            'Аксессуары за XP (сохраняются в Drift):',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
@@ -127,7 +182,7 @@ class _MascotWardrobeScreenState extends State<MascotWardrobeScreen> {
             itemCount: state.accessories.length,
             itemBuilder: (context, index) {
               final acc = state.accessories[index];
-              return _buildAccessoryTile(context, acc);
+              return _buildAccessoryTile(context, acc, currentXp);
             },
           ),
         ],
@@ -135,7 +190,13 @@ class _MascotWardrobeScreenState extends State<MascotWardrobeScreen> {
     );
   }
 
-  Widget _buildAccessoryTile(BuildContext context, MascotAccessoryEntity item) {
+  Widget _buildAccessoryTile(
+    BuildContext context,
+    MascotAccessoryEntity item,
+    int currentXp,
+  ) {
+    final canAfford = currentXp >= item.costXp;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
@@ -173,16 +234,14 @@ class _MascotWardrobeScreenState extends State<MascotWardrobeScreen> {
                 child: Text(item.isEquipped ? 'Снять' : 'Надеть'),
               )
             : OutlinedButton.icon(
-                icon: const Icon(Icons.lock_open, size: 16),
+                icon: Icon(
+                  canAfford ? Icons.lock_open : Icons.lock_outline,
+                  size: 16,
+                  color: canAfford ? AppTheme.primaryColor : Colors.grey,
+                ),
                 label: Text('${item.costXp} XP'),
                 onPressed: () {
                   context.read<MascotWardrobeBloc>().add(UnlockAccessoryEvent(item.id));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('🎉 Открыт аксессуар: ${item.name}!'),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
                 },
               ),
       ),
