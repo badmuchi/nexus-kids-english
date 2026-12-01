@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/services.dart';
+import '../../../../core/content/seed_asset_loader.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
 import '../../domain/entities/vpr_task_entity.dart';
@@ -7,13 +7,16 @@ import '../../domain/repositories/vpr_repository.dart';
 
 class LocalVprRepository implements VprRepository {
   List<VprTaskEntity>? _cachedTasks;
+  int _loadedRevision = -1;
   final Set<String> _completedIds = {};
 
   @override
   Future<Result<List<VprTaskEntity>>> getTasksByGrade(int grade) async {
     try {
-      if (_cachedTasks == null) {
-        final raw = await rootBundle.loadString('assets/seed/vpr_seed.json');
+      final rev = SeedAssetLoader.instance.contentRevision;
+      if (_cachedTasks == null || _loadedRevision != rev) {
+        final raw = await SeedAssetLoader.instance.loadString('assets/seed/vpr_seed.json');
+        _loadedRevision = rev;
         final list = jsonDecode(raw) as List;
         _cachedTasks = list.map((item) {
           List<String> options = [];

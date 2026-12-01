@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "assetPath": "assets/seed/badges_seed.json",
+      "fileName": "badges_seed.json",
+      "kind": "table",
+      "hash": "37aeeb12ab69dae8",
+      "itemCount": 6
+    },
+    {
+      "assetPath": "assets/seed/goals_seed.json",
+      "fileName": "goals_seed.json",
+      "kind": "table",
+      "hash": "3d45d20710284581",
+      "itemCount": 3
+    },
+    {
+      "assetPath": "assets/seed/ib_inquiry_seed.json",
+      "fileName": "ib_inquiry_seed.json",
+      "kind": "table",
+      "hash": "f0503e63cd378605",
+      "itemCount": 2
+    },
+    {
+      "assetPath": "assets/seed/ib_myp_seed.json",
+      "fileName": "ib_myp_seed.json",
+      "kind": "json",
+      "hash": "68e61e44248e8c4b",
+      "itemCount": 4
+    },
+    {
+      "assetPath": "assets/seed/ib_rubrics_seed.json",
+      "fileName": "ib_rubrics_seed.json",
+      "kind": "json",
+      "hash": "dbb8cc5c465aa29f",
+      "itemCount": 4
+    },
+    {
+      "assetPath": "assets/seed/ib_speaking_seed.json",
+      "fileName": "ib_speaking_seed.json",
+      "kind": "json",
+      "hash": "03467b4a8fcdf89a",
+      "itemCount": 3
+    },
+    {
+      "assetPath": "assets/seed/ib_writing_seed.json",
+      "fileName": "ib_writing_seed.json",
+      "kind": "json",
+      "hash": "a664d0f6f051ed44",
+      "itemCount": 3
+    },
+    {
+      "assetPath": "assets/seed/irregular_verbs_seed.json",
+      "fileName": "irregular_verbs_seed.json",
+      "kind": "json",
+      "hash": "012f219232525a30",
+      "itemCount": 21
+    },
+    {
+      "assetPath": "assets/seed/mascot_duel_seed.json",
+      "fileName": "mascot_duel_seed.json",
+      "kind": "json",
+      "hash": "3fba00db17ebb715",
+      "itemCount": 20
+    },
+    {
+      "assetPath": "assets/seed/mascot_rewards_seed.json",
+      "fileName": "mascot_rewards_seed.json",
+      "kind": "json",
+      "hash": "3b63dd9992ffd897",
+      "itemCount": 1
+    },
+    {
+      "assetPath": "assets/seed/minimal_pairs_seed.json",
+      "fileName": "minimal_pairs_seed.json",
+      "kind": "json",
+      "hash": "8dada136b291b2e9",
+      "itemCount": 6
+    },
+    {
+      "assetPath": "assets/seed/oge_exam_sim_seed.json",
+      "fileName": "oge_exam_sim_seed.json",
+      "kind": "json",
+      "hash": "6f22acca8af99937",
+      "itemCount": 1
+    },
+    {
+      "assetPath": "assets/seed/oge_grammar_seed.json",
+      "fileName": "oge_grammar_seed.json",
+      "kind": "table",
+      "hash": "542dc2c10fd44cfe",
+      "itemCount": 10
+    },
+    {
+      "assetPath": "assets/seed/oge_listening_seed.json",
+      "fileName": "oge_listening_seed.json",
+      "kind": "json",
+      "hash": "704ac91a0520fcdf",
+      "itemCount": 3
+    },
+    {
+      "assetPath": "assets/seed/oge_reading_seed.json",
+      "fileName": "oge_reading_seed.json",
+      "kind": "json",
+      "hash": "ed5172ad0b84243e",
+      "itemCount": 1
+    },
+    {
+      "assetPath": "assets/seed/oge_word_formation_seed.json",
+      "fileName": "oge_word_formation_seed.json",
+      "kind": "table",
+      "hash": "0d105e6e5129958f",
+      "itemCount": 8
+    },
+    {
+      "assetPath": "assets/seed/reading_lab_seed.json",
+      "fileName": "reading_lab_seed.json",
+      "kind": "json",
+      "hash": "490a69a6c7234868",
+      "itemCount": 3
+    },
+    {
+      "assetPath": "assets/seed/sentence_puzzles_seed.json",
+      "fileName": "sentence_puzzles_seed.json",
+      "kind": "json",
+      "hash": "e292a1d0419ae2da",
+      "itemCount": 6
+    },
+    {
+      "assetPath": "assets/seed/srs_seed.json",
+      "fileName": "srs_seed.json",
+      "kind": "table",
+      "hash": "72e8d8d23d1c1e93",
+      "itemCount": 8
+    },
+    {
+      "assetPath": "assets/seed/vpr_seed.json",
+      "fileName": "vpr_seed.json",
+      "kind": "json",
+      "hash": "9c4620c429a5cc60",
+      "itemCount": 4
+    }
+  ]
+}

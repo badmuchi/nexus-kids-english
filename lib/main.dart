@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/audio/hybrid_audio_playback_service.dart';
 import 'core/audio/just_audio_playback_service.dart';
 import 'core/audio/tts_speech_service.dart';
+import 'core/content/ota_content_sync_service.dart';
+import 'core/content/seed_asset_loader.dart';
 import 'core/database/app_database.dart';
 import 'core/logging/app_logger.dart';
 import 'core/settings/app_settings_storage.dart';
@@ -34,6 +36,9 @@ import 'features/ib_speaking/presentation/ib_speaking_bloc.dart';
 import 'features/ib_writing/data/repositories/local_ib_writing_repository.dart';
 import 'features/ib_writing/domain/repositories/ib_writing_repository.dart';
 import 'features/ib_writing/presentation/ib_writing_bloc.dart';
+import 'features/knowledge_map/data/repositories/local_knowledge_map_repository.dart';
+import 'features/knowledge_map/domain/repositories/knowledge_map_repository.dart';
+import 'features/knowledge_map/presentation/knowledge_map_bloc.dart';
 import 'features/listening_lab/data/repositories/local_listening_lab_repository.dart';
 import 'features/listening_lab/domain/repositories/listening_lab_repository.dart';
 import 'features/listening_lab/presentation/listening_lab_bloc.dart';
@@ -82,9 +87,17 @@ void main() async {
   await ImmersionModeController.instance.init(settingsStorage);
   await ThemeModeController.instance.init(settingsStorage);
   final database = AppDatabase();
+  SeedAssetLoader.instance.attachCacheReader((path) async {
+    final row = await database.getCachedContentPack(path);
+    return row?.jsonPayload;
+  });
 
-  // Populate initial seeds if empty
+  // Populate initial or incremental seeds safely without resetting progress
   await database.seedDatabaseIfEmpty();
+
+  final otaSyncService = OtaContentSyncService(database: database);
+  // Trigger background OTA seed sync cleanly without blocking startup
+  Future.microtask(otaSyncService.syncNow);
 
   final justAudio = JustAudioPlaybackService(logger: logger);
   final tts = FlutterTtsSpeechService(logger: logger);
@@ -115,10 +128,12 @@ void main() async {
   final mascotDuelRepository = LocalMascotDuelRepository();
   final mistakesRepository = DriftMistakesRepository(database);
   final ibPortfolioRepository = DriftIbPortfolioRepository(database);
+  final knowledgeMapRepository = LocalKnowledgeMapRepository();
 
   runApp(
     MyApp(
       database: database,
+      otaSyncService: otaSyncService,
       settingsStorage: settingsStorage,
       audioService: audioService,
       ogeRepository: ogeRepository,
@@ -139,12 +154,14 @@ void main() async {
       mascotDuelRepository: mascotDuelRepository,
       mistakesRepository: mistakesRepository,
       ibPortfolioRepository: ibPortfolioRepository,
+      knowledgeMapRepository: knowledgeMapRepository,
     ),
   );
 }
 
 class MyApp extends StatelessWidget {
   final AppDatabase database;
+  final OtaContentSyncService otaSyncService;
   final AppSettingsStorage settingsStorage;
   final HybridAudioPlaybackService audioService;
   final OgeRepository ogeRepository;
@@ -165,10 +182,12 @@ class MyApp extends StatelessWidget {
   final MascotDuelRepository mascotDuelRepository;
   final MistakesRepository mistakesRepository;
   final IbPortfolioRepository ibPortfolioRepository;
+  final KnowledgeMapRepository knowledgeMapRepository;
 
   const MyApp({
     super.key,
     required this.database,
+    required this.otaSyncService,
     required this.settingsStorage,
     required this.audioService,
     required this.ogeRepository,
@@ -189,6 +208,7 @@ class MyApp extends StatelessWidget {
     required this.mascotDuelRepository,
     required this.mistakesRepository,
     required this.ibPortfolioRepository,
+    required this.knowledgeMapRepository,
   });
 
   @override
@@ -196,6 +216,7 @@ class MyApp extends StatelessWidget {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider<AppDatabase>.value(value: database),
+        RepositoryProvider<OtaContentSyncService>.value(value: otaSyncService),
         RepositoryProvider<AppSettingsStorage>.value(value: settingsStorage),
         RepositoryProvider<HybridAudioPlaybackService>.value(value: audioService),
         RepositoryProvider<OgeRepository>.value(value: ogeRepository),
@@ -216,6 +237,7 @@ class MyApp extends StatelessWidget {
         RepositoryProvider<MascotDuelRepository>.value(value: mascotDuelRepository),
         RepositoryProvider<MistakesRepository>.value(value: mistakesRepository),
         RepositoryProvider<IbPortfolioRepository>.value(value: ibPortfolioRepository),
+        RepositoryProvider<KnowledgeMapRepository>.value(value: knowledgeMapRepository),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -273,6 +295,9 @@ class MyApp extends StatelessWidget {
           ),
           BlocProvider<IbPortfolioBloc>(
             create: (_) => IbPortfolioBloc(repository: ibPortfolioRepository)..add(const LoadIbPortfolio()),
+          ),
+          BlocProvider<KnowledgeMapBloc>(
+            create: (_) => KnowledgeMapBloc(repository: knowledgeMapRepository),
           ),
         ],
         child: ValueListenableBuilder<ThemeMode>(

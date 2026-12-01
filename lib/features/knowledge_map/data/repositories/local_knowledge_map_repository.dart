@@ -207,39 +207,55 @@ class LocalKnowledgeMapRepository implements KnowledgeMapRepository {
     final unresolved = mistakes.where((m) => !m.isResolved).toList();
 
     final updated = _nodes.map((node) {
-      if (node.id == 'node_past_simple') {
-        final hasPastMistake = unresolved.any((m) =>
-            m.prompt.contains('TAKE') || m.wrongAnswer.contains('taken') || m.correctAnswer == 'took');
-        if (hasPastMistake) {
-          return node.copyWith(
-            masteryLevel: NodeMasteryLevel.needsReview,
-            masteryPercent: 50,
-          );
+      var hits = 0;
+      for (final m in unresolved) {
+        final haystack = '${m.taskType} ${m.prompt} ${m.explanation} ${m.correctAnswer}'.toLowerCase();
+        switch (node.id) {
+          case 'node_past_simple':
+            if (haystack.contains('past') ||
+                haystack.contains('take') ||
+                haystack.contains('took') ||
+                m.taskType == 'VERBS') {
+              hits++;
+            }
+          case 'node_present_perfect':
+            if (haystack.contains('perfect') || haystack.contains('since') || haystack.contains('already')) {
+              hits++;
+            }
+          case 'node_present_simple':
+            if (haystack.contains('present simple') || haystack.contains('continuous') || m.taskType == 'SYNTAX') {
+              hits++;
+            }
+          case 'node_passive_voice':
+            if (haystack.contains('passive') || haystack.contains('was built') || haystack.contains('пассив')) {
+              hits++;
+            }
+          case 'node_conditionals_1':
+          case 'node_conditionals_2':
+            if (haystack.contains('conditional') || haystack.contains('if ') || haystack.contains('would')) {
+              hits++;
+            }
+          case 'node_prefix_neg':
+          case 'node_suffix_nouns':
+          case 'node_suffix_adj':
+          case 'node_suffix_adv':
+            if (m.taskType == 'WORD_FORMATION') {
+              hits++;
+            }
+          case 'node_lexis_global':
+            if (m.taskType == 'VPR' || m.taskType == 'SRS') {
+              hits++;
+            }
         }
       }
 
-      if (node.id == 'node_conditionals_2') {
-        final hasCondMistake = unresolved.any((m) =>
-            m.prompt.contains('HAVE') || m.correctAnswer == 'had');
-        if (hasCondMistake) {
-          return node.copyWith(
-            masteryLevel: NodeMasteryLevel.needsReview,
-            masteryPercent: 45,
-          );
-        }
+      if (hits > 0) {
+        final droppedPercent = (node.masteryPercent - hits * 15).clamp(25, 65);
+        return node.copyWith(
+          masteryLevel: NodeMasteryLevel.needsReview,
+          masteryPercent: droppedPercent,
+        );
       }
-
-      if (node.id == 'node_prefix_neg') {
-        final hasPrefixMistake = unresolved.any((m) =>
-            m.taskType == 'WORD_FORMATION' || m.wrongAnswer.contains('unpossible'));
-        if (hasPrefixMistake) {
-          return node.copyWith(
-            masteryLevel: NodeMasteryLevel.needsReview,
-            masteryPercent: 40,
-          );
-        }
-      }
-
       return node;
     }).toList();
 

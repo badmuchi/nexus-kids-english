@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/services.dart';
+import '../../../../core/content/seed_asset_loader.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
@@ -14,7 +14,7 @@ class DriftOgeExamRepository implements OgeExamRepository {
   @override
   Future<Result<List<ListeningQuestionItem>>> getListeningTasks1_4() async {
     try {
-      final raw = await rootBundle.loadString('assets/seed/oge_listening_seed.json');
+      final raw = await SeedAssetLoader.instance.loadString('assets/seed/oge_listening_seed.json');
       final list = jsonDecode(raw) as List;
       final part1 = list.firstWhere((e) => e['part'] == 'tasks_1_4');
       final items = (part1['items'] as List).map((i) {
@@ -35,7 +35,7 @@ class DriftOgeExamRepository implements OgeExamRepository {
   @override
   Future<Result<List<ListeningTableField>>> getListeningTableTasks6_11() async {
     try {
-      final raw = await rootBundle.loadString('assets/seed/oge_listening_seed.json');
+      final raw = await SeedAssetLoader.instance.loadString('assets/seed/oge_listening_seed.json');
       final list = jsonDecode(raw) as List;
       final part6 = list.firstWhere((e) => e['part'] == 'tasks_6_11');
       final items = (part6['tableFields'] as List).map((i) {
@@ -55,7 +55,7 @@ class DriftOgeExamRepository implements OgeExamRepository {
   @override
   Future<Result<List<ReadingHeadingParagraph>>> getReadingHeadingsParagraphs() async {
     try {
-      final raw = await rootBundle.loadString('assets/seed/oge_reading_seed.json');
+      final raw = await SeedAssetLoader.instance.loadString('assets/seed/oge_reading_seed.json');
       final json = jsonDecode(raw) as Map<String, dynamic>;
       final task12 = json['task12Headings'] as Map<String, dynamic>;
       final paragraphs = (task12['paragraphs'] as List).map((p) {
@@ -74,7 +74,7 @@ class DriftOgeExamRepository implements OgeExamRepository {
   @override
   Future<Result<List<Map<String, String>>>> getReadingHeadingsOptions() async {
     try {
-      final raw = await rootBundle.loadString('assets/seed/oge_reading_seed.json');
+      final raw = await SeedAssetLoader.instance.loadString('assets/seed/oge_reading_seed.json');
       final json = jsonDecode(raw) as Map<String, dynamic>;
       final task12 = json['task12Headings'] as Map<String, dynamic>;
       final headings = (task12['headings'] as List).map((h) {
@@ -92,7 +92,7 @@ class DriftOgeExamRepository implements OgeExamRepository {
   @override
   Future<Result<List<ReadingTrueFalseItem>>> getReadingTrueFalseItems() async {
     try {
-      final raw = await rootBundle.loadString('assets/seed/oge_reading_seed.json');
+      final raw = await SeedAssetLoader.instance.loadString('assets/seed/oge_reading_seed.json');
       final json = jsonDecode(raw) as Map<String, dynamic>;
       final tfSection = json['tasks13_19TrueFalse'] as Map<String, dynamic>;
       final questions = (tfSection['questions'] as List).map((q) {

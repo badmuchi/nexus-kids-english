@@ -194,4 +194,104 @@ class CohesiveDevicesAnalyzer {
       suggestions: suggestions,
     );
   }
+
+  static const Set<String> _stopWords = {
+    'that',
+    'this',
+    'with',
+    'from',
+    'have',
+    'they',
+    'their',
+    'there',
+    'about',
+    'which',
+    'when',
+    'where',
+    'what',
+    'will',
+    'would',
+    'could',
+    'should',
+    'been',
+    'were',
+    'more',
+    'very',
+    'also',
+    'some',
+    'many',
+    'because',
+    'into',
+    'than',
+    'then',
+    'them',
+    'your',
+  };
+
+  /// Returns non-stop words of length >= [minLength] occurring at least [minCount] times.
+  Map<String, int> findRepeatedWords(
+    String text, {
+    int minLength = 4,
+    int minCount = 3,
+  }) {
+    final tokens = RegExp(r'[a-zA-Z]+')
+        .allMatches(text.toLowerCase())
+        .map((m) => m.group(0)!)
+        .where((w) => w.length >= minLength && !_stopWords.contains(w));
+    final counts = <String, int>{};
+    for (final t in tokens) {
+      counts[t] = (counts[t] ?? 0) + 1;
+    }
+    final repeated = <String, int>{};
+    for (final entry in counts.entries) {
+      if (entry.value >= minCount) {
+        repeated[entry.key] = entry.value;
+      }
+    }
+    return repeated;
+  }
+
+  /// Evaluates OGE Task 35 informal email structure cues.
+  EmailStructureCheck evaluateOgeEmailStructure(String text) {
+    final lower = text.toLowerCase();
+    final hasGreeting = RegExp(r'\b(dear|hello|hi)\s+[a-z]+').hasMatch(lower);
+    final hasThanks = lower.contains('thank') || lower.contains('great to hear');
+    final hasFutureContact = lower.contains('write back') ||
+        lower.contains('keep in touch') ||
+        lower.contains('drop me a line') ||
+        lower.contains('hear from you soon');
+    final hasSignOff = lower.contains('best wishes') ||
+        lower.contains('all the best') ||
+        lower.contains('yours') ||
+        lower.contains('love');
+    return EmailStructureCheck(
+      hasGreeting: hasGreeting,
+      hasThanks: hasThanks,
+      hasFutureContact: hasFutureContact,
+      hasSignOff: hasSignOff,
+    );
+  }
+}
+
+class EmailStructureCheck extends Equatable {
+  final bool hasGreeting;
+  final bool hasThanks;
+  final bool hasFutureContact;
+  final bool hasSignOff;
+
+  const EmailStructureCheck({
+    required this.hasGreeting,
+    required this.hasThanks,
+    required this.hasFutureContact,
+    required this.hasSignOff,
+  });
+
+  int get completedChecks =>
+      (hasGreeting ? 1 : 0) +
+      (hasThanks ? 1 : 0) +
+      (hasFutureContact ? 1 : 0) +
+      (hasSignOff ? 1 : 0);
+
+  @override
+  List<Object?> get props => [hasGreeting, hasThanks, hasFutureContact, hasSignOff];
 }

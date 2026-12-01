@@ -6525,6 +6525,634 @@ class IbPortfolioEntriesCompanion extends UpdateCompanion<IbPortfolioEntryRow> {
   }
 }
 
+class $CachedContentPacksTable extends CachedContentPacks
+    with TableInfo<$CachedContentPacksTable, CachedContentPackRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedContentPacksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _assetPathMeta =
+      const VerificationMeta('assetPath');
+  @override
+  late final GeneratedColumn<String> assetPath = GeneratedColumn<String>(
+      'asset_path', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _contentHashMeta =
+      const VerificationMeta('contentHash');
+  @override
+  late final GeneratedColumn<String> contentHash = GeneratedColumn<String>(
+      'content_hash', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _jsonPayloadMeta =
+      const VerificationMeta('jsonPayload');
+  @override
+  late final GeneratedColumn<String> jsonPayload = GeneratedColumn<String>(
+      'json_payload', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [assetPath, contentHash, jsonPayload, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_content_packs';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<CachedContentPackRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('asset_path')) {
+      context.handle(_assetPathMeta,
+          assetPath.isAcceptableOrUnknown(data['asset_path']!, _assetPathMeta));
+    } else if (isInserting) {
+      context.missing(_assetPathMeta);
+    }
+    if (data.containsKey('content_hash')) {
+      context.handle(
+          _contentHashMeta,
+          contentHash.isAcceptableOrUnknown(
+              data['content_hash']!, _contentHashMeta));
+    } else if (isInserting) {
+      context.missing(_contentHashMeta);
+    }
+    if (data.containsKey('json_payload')) {
+      context.handle(
+          _jsonPayloadMeta,
+          jsonPayload.isAcceptableOrUnknown(
+              data['json_payload']!, _jsonPayloadMeta));
+    } else if (isInserting) {
+      context.missing(_jsonPayloadMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {assetPath};
+  @override
+  CachedContentPackRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedContentPackRow(
+      assetPath: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}asset_path'])!,
+      contentHash: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}content_hash'])!,
+      jsonPayload: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}json_payload'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $CachedContentPacksTable createAlias(String alias) {
+    return $CachedContentPacksTable(attachedDatabase, alias);
+  }
+}
+
+class CachedContentPackRow extends DataClass
+    implements Insertable<CachedContentPackRow> {
+  final String assetPath;
+  final String contentHash;
+  final String jsonPayload;
+  final DateTime updatedAt;
+  const CachedContentPackRow(
+      {required this.assetPath,
+      required this.contentHash,
+      required this.jsonPayload,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['asset_path'] = Variable<String>(assetPath);
+    map['content_hash'] = Variable<String>(contentHash);
+    map['json_payload'] = Variable<String>(jsonPayload);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  CachedContentPacksCompanion toCompanion(bool nullToAbsent) {
+    return CachedContentPacksCompanion(
+      assetPath: Value(assetPath),
+      contentHash: Value(contentHash),
+      jsonPayload: Value(jsonPayload),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory CachedContentPackRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedContentPackRow(
+      assetPath: serializer.fromJson<String>(json['assetPath']),
+      contentHash: serializer.fromJson<String>(json['contentHash']),
+      jsonPayload: serializer.fromJson<String>(json['jsonPayload']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'assetPath': serializer.toJson<String>(assetPath),
+      'contentHash': serializer.toJson<String>(contentHash),
+      'jsonPayload': serializer.toJson<String>(jsonPayload),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  CachedContentPackRow copyWith(
+          {String? assetPath,
+          String? contentHash,
+          String? jsonPayload,
+          DateTime? updatedAt}) =>
+      CachedContentPackRow(
+        assetPath: assetPath ?? this.assetPath,
+        contentHash: contentHash ?? this.contentHash,
+        jsonPayload: jsonPayload ?? this.jsonPayload,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  CachedContentPackRow copyWithCompanion(CachedContentPacksCompanion data) {
+    return CachedContentPackRow(
+      assetPath: data.assetPath.present ? data.assetPath.value : this.assetPath,
+      contentHash:
+          data.contentHash.present ? data.contentHash.value : this.contentHash,
+      jsonPayload:
+          data.jsonPayload.present ? data.jsonPayload.value : this.jsonPayload,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedContentPackRow(')
+          ..write('assetPath: $assetPath, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('jsonPayload: $jsonPayload, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(assetPath, contentHash, jsonPayload, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedContentPackRow &&
+          other.assetPath == this.assetPath &&
+          other.contentHash == this.contentHash &&
+          other.jsonPayload == this.jsonPayload &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CachedContentPacksCompanion
+    extends UpdateCompanion<CachedContentPackRow> {
+  final Value<String> assetPath;
+  final Value<String> contentHash;
+  final Value<String> jsonPayload;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const CachedContentPacksCompanion({
+    this.assetPath = const Value.absent(),
+    this.contentHash = const Value.absent(),
+    this.jsonPayload = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedContentPacksCompanion.insert({
+    required String assetPath,
+    required String contentHash,
+    required String jsonPayload,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  })  : assetPath = Value(assetPath),
+        contentHash = Value(contentHash),
+        jsonPayload = Value(jsonPayload),
+        updatedAt = Value(updatedAt);
+  static Insertable<CachedContentPackRow> custom({
+    Expression<String>? assetPath,
+    Expression<String>? contentHash,
+    Expression<String>? jsonPayload,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (assetPath != null) 'asset_path': assetPath,
+      if (contentHash != null) 'content_hash': contentHash,
+      if (jsonPayload != null) 'json_payload': jsonPayload,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedContentPacksCompanion copyWith(
+      {Value<String>? assetPath,
+      Value<String>? contentHash,
+      Value<String>? jsonPayload,
+      Value<DateTime>? updatedAt,
+      Value<int>? rowid}) {
+    return CachedContentPacksCompanion(
+      assetPath: assetPath ?? this.assetPath,
+      contentHash: contentHash ?? this.contentHash,
+      jsonPayload: jsonPayload ?? this.jsonPayload,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (assetPath.present) {
+      map['asset_path'] = Variable<String>(assetPath.value);
+    }
+    if (contentHash.present) {
+      map['content_hash'] = Variable<String>(contentHash.value);
+    }
+    if (jsonPayload.present) {
+      map['json_payload'] = Variable<String>(jsonPayload.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedContentPacksCompanion(')
+          ..write('assetPath: $assetPath, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('jsonPayload: $jsonPayload, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WritingDraftsTable extends WritingDrafts
+    with TableInfo<$WritingDraftsTable, WritingDraftRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WritingDraftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _modeMeta = const VerificationMeta('mode');
+  @override
+  late final GeneratedColumn<String> mode = GeneratedColumn<String>(
+      'mode', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _contentMeta =
+      const VerificationMeta('content');
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+      'content', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _wordCountMeta =
+      const VerificationMeta('wordCount');
+  @override
+  late final GeneratedColumn<int> wordCount = GeneratedColumn<int>(
+      'word_count', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, mode, title, content, wordCount, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'writing_drafts';
+  @override
+  VerificationContext validateIntegrity(Insertable<WritingDraftRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('mode')) {
+      context.handle(
+          _modeMeta, mode.isAcceptableOrUnknown(data['mode']!, _modeMeta));
+    } else if (isInserting) {
+      context.missing(_modeMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(_contentMeta,
+          content.isAcceptableOrUnknown(data['content']!, _contentMeta));
+    } else if (isInserting) {
+      context.missing(_contentMeta);
+    }
+    if (data.containsKey('word_count')) {
+      context.handle(_wordCountMeta,
+          wordCount.isAcceptableOrUnknown(data['word_count']!, _wordCountMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WritingDraftRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WritingDraftRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      mode: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}mode'])!,
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      content: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}content'])!,
+      wordCount: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}word_count'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $WritingDraftsTable createAlias(String alias) {
+    return $WritingDraftsTable(attachedDatabase, alias);
+  }
+}
+
+class WritingDraftRow extends DataClass implements Insertable<WritingDraftRow> {
+  final String id;
+  final String mode;
+  final String title;
+  final String content;
+  final int wordCount;
+  final DateTime updatedAt;
+  const WritingDraftRow(
+      {required this.id,
+      required this.mode,
+      required this.title,
+      required this.content,
+      required this.wordCount,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['mode'] = Variable<String>(mode);
+    map['title'] = Variable<String>(title);
+    map['content'] = Variable<String>(content);
+    map['word_count'] = Variable<int>(wordCount);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  WritingDraftsCompanion toCompanion(bool nullToAbsent) {
+    return WritingDraftsCompanion(
+      id: Value(id),
+      mode: Value(mode),
+      title: Value(title),
+      content: Value(content),
+      wordCount: Value(wordCount),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory WritingDraftRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WritingDraftRow(
+      id: serializer.fromJson<String>(json['id']),
+      mode: serializer.fromJson<String>(json['mode']),
+      title: serializer.fromJson<String>(json['title']),
+      content: serializer.fromJson<String>(json['content']),
+      wordCount: serializer.fromJson<int>(json['wordCount']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'mode': serializer.toJson<String>(mode),
+      'title': serializer.toJson<String>(title),
+      'content': serializer.toJson<String>(content),
+      'wordCount': serializer.toJson<int>(wordCount),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  WritingDraftRow copyWith(
+          {String? id,
+          String? mode,
+          String? title,
+          String? content,
+          int? wordCount,
+          DateTime? updatedAt}) =>
+      WritingDraftRow(
+        id: id ?? this.id,
+        mode: mode ?? this.mode,
+        title: title ?? this.title,
+        content: content ?? this.content,
+        wordCount: wordCount ?? this.wordCount,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  WritingDraftRow copyWithCompanion(WritingDraftsCompanion data) {
+    return WritingDraftRow(
+      id: data.id.present ? data.id.value : this.id,
+      mode: data.mode.present ? data.mode.value : this.mode,
+      title: data.title.present ? data.title.value : this.title,
+      content: data.content.present ? data.content.value : this.content,
+      wordCount: data.wordCount.present ? data.wordCount.value : this.wordCount,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WritingDraftRow(')
+          ..write('id: $id, ')
+          ..write('mode: $mode, ')
+          ..write('title: $title, ')
+          ..write('content: $content, ')
+          ..write('wordCount: $wordCount, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, mode, title, content, wordCount, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WritingDraftRow &&
+          other.id == this.id &&
+          other.mode == this.mode &&
+          other.title == this.title &&
+          other.content == this.content &&
+          other.wordCount == this.wordCount &&
+          other.updatedAt == this.updatedAt);
+}
+
+class WritingDraftsCompanion extends UpdateCompanion<WritingDraftRow> {
+  final Value<String> id;
+  final Value<String> mode;
+  final Value<String> title;
+  final Value<String> content;
+  final Value<int> wordCount;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const WritingDraftsCompanion({
+    this.id = const Value.absent(),
+    this.mode = const Value.absent(),
+    this.title = const Value.absent(),
+    this.content = const Value.absent(),
+    this.wordCount = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WritingDraftsCompanion.insert({
+    required String id,
+    required String mode,
+    required String title,
+    required String content,
+    this.wordCount = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        mode = Value(mode),
+        title = Value(title),
+        content = Value(content),
+        updatedAt = Value(updatedAt);
+  static Insertable<WritingDraftRow> custom({
+    Expression<String>? id,
+    Expression<String>? mode,
+    Expression<String>? title,
+    Expression<String>? content,
+    Expression<int>? wordCount,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (mode != null) 'mode': mode,
+      if (title != null) 'title': title,
+      if (content != null) 'content': content,
+      if (wordCount != null) 'word_count': wordCount,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WritingDraftsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? mode,
+      Value<String>? title,
+      Value<String>? content,
+      Value<int>? wordCount,
+      Value<DateTime>? updatedAt,
+      Value<int>? rowid}) {
+    return WritingDraftsCompanion(
+      id: id ?? this.id,
+      mode: mode ?? this.mode,
+      title: title ?? this.title,
+      content: content ?? this.content,
+      wordCount: wordCount ?? this.wordCount,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (mode.present) {
+      map['mode'] = Variable<String>(mode.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (wordCount.present) {
+      map['word_count'] = Variable<int>(wordCount.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WritingDraftsCompanion(')
+          ..write('id: $id, ')
+          ..write('mode: $mode, ')
+          ..write('title: $title, ')
+          ..write('content: $content, ')
+          ..write('wordCount: $wordCount, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6546,6 +7174,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $StudyMistakesTable studyMistakes = $StudyMistakesTable(this);
   late final $IbPortfolioEntriesTable ibPortfolioEntries =
       $IbPortfolioEntriesTable(this);
+  late final $CachedContentPacksTable cachedContentPacks =
+      $CachedContentPacksTable(this);
+  late final $WritingDraftsTable writingDrafts = $WritingDraftsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6563,7 +7194,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         dailyActivityStats,
         dailyQuests,
         studyMistakes,
-        ibPortfolioEntries
+        ibPortfolioEntries,
+        cachedContentPacks,
+        writingDrafts
       ];
 }
 
@@ -9774,6 +10407,365 @@ typedef $$IbPortfolioEntriesTableProcessedTableManager = ProcessedTableManager<
     ),
     IbPortfolioEntryRow,
     PrefetchHooks Function()>;
+typedef $$CachedContentPacksTableCreateCompanionBuilder
+    = CachedContentPacksCompanion Function({
+  required String assetPath,
+  required String contentHash,
+  required String jsonPayload,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$CachedContentPacksTableUpdateCompanionBuilder
+    = CachedContentPacksCompanion Function({
+  Value<String> assetPath,
+  Value<String> contentHash,
+  Value<String> jsonPayload,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$CachedContentPacksTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedContentPacksTable> {
+  $$CachedContentPacksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get assetPath => $composableBuilder(
+      column: $table.assetPath, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get contentHash => $composableBuilder(
+      column: $table.contentHash, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get jsonPayload => $composableBuilder(
+      column: $table.jsonPayload, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$CachedContentPacksTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedContentPacksTable> {
+  $$CachedContentPacksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get assetPath => $composableBuilder(
+      column: $table.assetPath, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get contentHash => $composableBuilder(
+      column: $table.contentHash, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get jsonPayload => $composableBuilder(
+      column: $table.jsonPayload, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$CachedContentPacksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedContentPacksTable> {
+  $$CachedContentPacksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get assetPath =>
+      $composableBuilder(column: $table.assetPath, builder: (column) => column);
+
+  GeneratedColumn<String> get contentHash => $composableBuilder(
+      column: $table.contentHash, builder: (column) => column);
+
+  GeneratedColumn<String> get jsonPayload => $composableBuilder(
+      column: $table.jsonPayload, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$CachedContentPacksTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $CachedContentPacksTable,
+    CachedContentPackRow,
+    $$CachedContentPacksTableFilterComposer,
+    $$CachedContentPacksTableOrderingComposer,
+    $$CachedContentPacksTableAnnotationComposer,
+    $$CachedContentPacksTableCreateCompanionBuilder,
+    $$CachedContentPacksTableUpdateCompanionBuilder,
+    (
+      CachedContentPackRow,
+      BaseReferences<_$AppDatabase, $CachedContentPacksTable,
+          CachedContentPackRow>
+    ),
+    CachedContentPackRow,
+    PrefetchHooks Function()> {
+  $$CachedContentPacksTableTableManager(
+      _$AppDatabase db, $CachedContentPacksTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedContentPacksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedContentPacksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedContentPacksTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> assetPath = const Value.absent(),
+            Value<String> contentHash = const Value.absent(),
+            Value<String> jsonPayload = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              CachedContentPacksCompanion(
+            assetPath: assetPath,
+            contentHash: contentHash,
+            jsonPayload: jsonPayload,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String assetPath,
+            required String contentHash,
+            required String jsonPayload,
+            required DateTime updatedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              CachedContentPacksCompanion.insert(
+            assetPath: assetPath,
+            contentHash: contentHash,
+            jsonPayload: jsonPayload,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$CachedContentPacksTable, CachedContentPackRow>(
+                        table),
+                    BaseReferences<_$AppDatabase, $CachedContentPacksTable,
+                        CachedContentPackRow>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$CachedContentPacksTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $CachedContentPacksTable,
+    CachedContentPackRow,
+    $$CachedContentPacksTableFilterComposer,
+    $$CachedContentPacksTableOrderingComposer,
+    $$CachedContentPacksTableAnnotationComposer,
+    $$CachedContentPacksTableCreateCompanionBuilder,
+    $$CachedContentPacksTableUpdateCompanionBuilder,
+    (
+      CachedContentPackRow,
+      BaseReferences<_$AppDatabase, $CachedContentPacksTable,
+          CachedContentPackRow>
+    ),
+    CachedContentPackRow,
+    PrefetchHooks Function()>;
+typedef $$WritingDraftsTableCreateCompanionBuilder = WritingDraftsCompanion
+    Function({
+  required String id,
+  required String mode,
+  required String title,
+  required String content,
+  Value<int> wordCount,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$WritingDraftsTableUpdateCompanionBuilder = WritingDraftsCompanion
+    Function({
+  Value<String> id,
+  Value<String> mode,
+  Value<String> title,
+  Value<String> content,
+  Value<int> wordCount,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$WritingDraftsTableFilterComposer
+    extends Composer<_$AppDatabase, $WritingDraftsTable> {
+  $$WritingDraftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get mode => $composableBuilder(
+      column: $table.mode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get content => $composableBuilder(
+      column: $table.content, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get wordCount => $composableBuilder(
+      column: $table.wordCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$WritingDraftsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WritingDraftsTable> {
+  $$WritingDraftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get mode => $composableBuilder(
+      column: $table.mode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get content => $composableBuilder(
+      column: $table.content, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get wordCount => $composableBuilder(
+      column: $table.wordCount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$WritingDraftsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WritingDraftsTable> {
+  $$WritingDraftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get mode =>
+      $composableBuilder(column: $table.mode, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<int> get wordCount =>
+      $composableBuilder(column: $table.wordCount, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$WritingDraftsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $WritingDraftsTable,
+    WritingDraftRow,
+    $$WritingDraftsTableFilterComposer,
+    $$WritingDraftsTableOrderingComposer,
+    $$WritingDraftsTableAnnotationComposer,
+    $$WritingDraftsTableCreateCompanionBuilder,
+    $$WritingDraftsTableUpdateCompanionBuilder,
+    (
+      WritingDraftRow,
+      BaseReferences<_$AppDatabase, $WritingDraftsTable, WritingDraftRow>
+    ),
+    WritingDraftRow,
+    PrefetchHooks Function()> {
+  $$WritingDraftsTableTableManager(_$AppDatabase db, $WritingDraftsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WritingDraftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WritingDraftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WritingDraftsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> mode = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<String> content = const Value.absent(),
+            Value<int> wordCount = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              WritingDraftsCompanion(
+            id: id,
+            mode: mode,
+            title: title,
+            content: content,
+            wordCount: wordCount,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String mode,
+            required String title,
+            required String content,
+            Value<int> wordCount = const Value.absent(),
+            required DateTime updatedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              WritingDraftsCompanion.insert(
+            id: id,
+            mode: mode,
+            title: title,
+            content: content,
+            wordCount: wordCount,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$WritingDraftsTable, WritingDraftRow>(table),
+                    BaseReferences<_$AppDatabase, $WritingDraftsTable,
+                        WritingDraftRow>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$WritingDraftsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $WritingDraftsTable,
+    WritingDraftRow,
+    $$WritingDraftsTableFilterComposer,
+    $$WritingDraftsTableOrderingComposer,
+    $$WritingDraftsTableAnnotationComposer,
+    $$WritingDraftsTableCreateCompanionBuilder,
+    $$WritingDraftsTableUpdateCompanionBuilder,
+    (
+      WritingDraftRow,
+      BaseReferences<_$AppDatabase, $WritingDraftsTable, WritingDraftRow>
+    ),
+    WritingDraftRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9804,4 +10796,8 @@ class $AppDatabaseManager {
       $$StudyMistakesTableTableManager(_db, _db.studyMistakes);
   $$IbPortfolioEntriesTableTableManager get ibPortfolioEntries =>
       $$IbPortfolioEntriesTableTableManager(_db, _db.ibPortfolioEntries);
+  $$CachedContentPacksTableTableManager get cachedContentPacks =>
+      $$CachedContentPacksTableTableManager(_db, _db.cachedContentPacks);
+  $$WritingDraftsTableTableManager get writingDrafts =>
+      $$WritingDraftsTableTableManager(_db, _db.writingDrafts);
 }

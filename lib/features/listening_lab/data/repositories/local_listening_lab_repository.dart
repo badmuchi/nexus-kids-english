@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/services.dart';
+import '../../../../core/content/seed_asset_loader.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
 import '../../domain/entities/minimal_pair_entity.dart';
@@ -7,12 +7,15 @@ import '../../domain/repositories/listening_lab_repository.dart';
 
 class LocalListeningLabRepository implements ListeningLabRepository {
   List<MinimalPairEntity>? _cached;
+  int _loadedRevision = -1;
 
   @override
   Future<Result<List<MinimalPairEntity>>> getAllPairs() async {
     try {
-      if (_cached == null) {
-        final raw = await rootBundle.loadString('assets/seed/minimal_pairs_seed.json');
+      final rev = SeedAssetLoader.instance.contentRevision;
+      if (_cached == null || _loadedRevision != rev) {
+        final raw = await SeedAssetLoader.instance.loadString('assets/seed/minimal_pairs_seed.json');
+        _loadedRevision = rev;
         final list = jsonDecode(raw) as List;
         _cached = list.map((item) {
           return MinimalPairEntity(

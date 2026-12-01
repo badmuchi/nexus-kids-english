@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/services.dart';
+import '../../../../core/content/seed_asset_loader.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
 import '../../domain/entities/ib_speaking_entity.dart';
@@ -7,13 +7,16 @@ import '../../domain/repositories/ib_speaking_repository.dart';
 
 class LocalIbSpeakingRepository implements IbSpeakingRepository {
   List<IbSpeakingTaskEntity>? _cached;
+  int _loadedRevision = -1;
   final Map<String, int> _scores = {};
 
   @override
   Future<Result<List<IbSpeakingTaskEntity>>> getAllTasks() async {
     try {
-      if (_cached == null) {
-        final raw = await rootBundle.loadString('assets/seed/ib_speaking_seed.json');
+      final rev = SeedAssetLoader.instance.contentRevision;
+      if (_cached == null || _loadedRevision != rev) {
+        final raw = await SeedAssetLoader.instance.loadString('assets/seed/ib_speaking_seed.json');
+        _loadedRevision = rev;
         final list = jsonDecode(raw) as List;
         _cached = list.map((item) {
           final questions = (item['guidingQuestions'] as List).map((q) => q.toString()).toList();

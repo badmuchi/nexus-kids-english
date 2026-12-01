@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
+import '../../../../core/learning/adaptive_mistake_helper.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../../sparky_progress/domain/entities/sparky_progress_entity.dart';
@@ -44,14 +45,29 @@ class _OgeGrammarScreenState extends State<OgeGrammarScreen> {
           listener: (context, state) {
             if (state is OgeGrammarActive && !state.isAnswerChecked) {
               _inputController.clear();
-            } else if (state is OgeGrammarActive &&
-                state.isAnswerChecked &&
-                state.isCorrect) {
-              reportSparkyActivity(
-                context,
-                activityType: SparkyActivityType.taskCompleted,
-                xpEarned: 15,
-              );
+            } else if (state is OgeGrammarActive && state.isAnswerChecked) {
+              if (state.isCorrect) {
+                reportSparkyActivity(
+                  context,
+                  activityType: SparkyActivityType.taskCompleted,
+                  xpEarned: 15,
+                );
+              } else {
+                final task = state.currentTask;
+                recordLearningMistake(
+                  context,
+                  id: 'gram_${task.id}',
+                  taskType: 'GRAMMAR',
+                  prompt: '${task.sentenceBefore} [ ${task.baseWord} ] ${task.sentenceAfter}',
+                  wrongAnswer: _inputController.text,
+                  correctAnswer: task.correctAnswer,
+                  explanation: task.ruleExplanation,
+                  srsFront: '${task.baseWord} → ${task.correctAnswer}',
+                  srsBack: '${task.ruleCategory}: ${task.ruleExplanation}',
+                  srsExample: '${task.sentenceBefore} ${task.correctAnswer} ${task.sentenceAfter}',
+                  cefrLevel: task.cefrLevel,
+                );
+              }
             }
           },
           builder: (context, state) {

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/immersion_mode_toggle_button.dart';
+import '../../../sparky_progress/domain/entities/sparky_progress_entity.dart';
+import '../../../sparky_progress/presentation/sparky_activity_reporter.dart';
 import '../../../srs/domain/services/english_answer_evaluator.dart';
 import '../../domain/entities/mistake_entity.dart';
 import '../mistakes_bloc.dart';
@@ -57,6 +59,14 @@ class _MistakesBlitzScreenState extends State<MistakesBlitzScreen> {
             isCorrect: isCorrect,
           ),
         );
+    if (isCorrect) {
+      reportSparkyActivity(
+        context,
+        activityType: SparkyActivityType.taskCompleted,
+        xpEarned: 20,
+        studyMinutes: 2,
+      );
+    }
   }
 
   void _nextCard() {

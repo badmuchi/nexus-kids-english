@@ -10,12 +10,16 @@ class InteractiveVoiceRecorder extends StatefulWidget {
   final HybridAudioPlaybackService audioService;
   final String label;
   final ValueChanged<String?>? onRecordCompleted;
+  final String? referenceModelText;
+  final VoidCallback? onSaveToPortfolio;
 
   const InteractiveVoiceRecorder({
     super.key,
     required this.audioService,
     this.label = 'Запиши свой ответ на микрофон:',
     this.onRecordCompleted,
+    this.referenceModelText,
+    this.onSaveToPortfolio,
   });
 
   @override
@@ -24,11 +28,32 @@ class InteractiveVoiceRecorder extends StatefulWidget {
 
 class _InteractiveVoiceRecorderState extends State<InteractiveVoiceRecorder> {
   late final KidVoiceRecorderService _recorder;
+  bool _isComparing = false;
 
   @override
   void initState() {
     super.initState();
     _recorder = KidVoiceRecorderService(audioService: widget.audioService);
+  }
+
+  Future<void> _compareWithModel() async {
+    final model = widget.referenceModelText;
+    if (model == null || model.trim().isEmpty || _isComparing) return;
+    setState(() => _isComparing = true);
+    try {
+      await widget.audioService.speakText(model);
+      await widget.audioService.isPlayingStream
+          .firstWhere((playing) => !playing)
+          .timeout(const Duration(seconds: 25), onTimeout: () => false);
+      if (!mounted) return;
+      await Future.delayed(const Duration(milliseconds: 350));
+      if (!mounted) return;
+      await _recorder.playRecording();
+    } finally {
+      if (mounted) {
+        setState(() => _isComparing = false);
+      }
+    }
   }
 
   @override
@@ -228,6 +253,34 @@ class _InteractiveVoiceRecorderState extends State<InteractiveVoiceRecorder> {
                         ),
                       ],
                     ),
+                    if (widget.referenceModelText != null || widget.onSaveToPortfolio != null) ...[
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          if (widget.referenceModelText != null)
+                            FilledButton.tonalIcon(
+                              icon: Icon(
+                                _isComparing ? Icons.graphic_eq : Icons.compare_arrows_rounded,
+                                size: 18,
+                              ),
+                              label: Text(
+                                _isComparing
+                                    ? tr('Сравнение: эталон → ты...', 'Comparing: Model → You...')
+                                    : tr('Сравнить с носителем', 'Compare with Model'),
+                              ),
+                              onPressed: _isComparing ? null : _compareWithModel,
+                            ),
+                          if (widget.onSaveToPortfolio != null)
+                            OutlinedButton.icon(
+                              icon: const Icon(Icons.folder_special_outlined, size: 18),
+                              label: Text(tr('В IB Портфолио', 'Save to IB Portfolio')),
+                              onPressed: widget.onSaveToPortfolio,
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ],
               ),

@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/services.dart';
+import '../../../../core/content/seed_asset_loader.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
 import '../../domain/entities/reading_story_entity.dart';
@@ -7,13 +7,16 @@ import '../../domain/repositories/reading_lab_repository.dart';
 
 class LocalReadingLabRepository implements ReadingLabRepository {
   List<ReadingStoryEntity>? _cached;
+  int _loadedRevision = -1;
   final Map<String, int> _scores = {};
 
   @override
   Future<Result<List<ReadingStoryEntity>>> getAllStories() async {
     try {
-      if (_cached == null) {
-        final raw = await rootBundle.loadString('assets/seed/reading_lab_seed.json');
+      final rev = SeedAssetLoader.instance.contentRevision;
+      if (_cached == null || _loadedRevision != rev) {
+        final raw = await SeedAssetLoader.instance.loadString('assets/seed/reading_lab_seed.json');
+        _loadedRevision = rev;
         final list = jsonDecode(raw) as List;
         _cached = list.map((item) {
           final id = item['id'] as String;

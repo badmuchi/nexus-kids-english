@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
+import '../../../../core/learning/adaptive_mistake_helper.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../sentence_builder_bloc.dart';
@@ -43,6 +44,20 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
           listener: (context, state) {
             if (state is SentenceBuilderActive && state.isCorrect == true) {
               widget.audioService.speakText(state.currentPuzzle.correctSentence);
+            } else if (state is SentenceBuilderActive && state.isCorrect == false) {
+              final puzzle = state.currentPuzzle;
+              recordLearningMistake(
+                context,
+                id: 'syntax_${puzzle.id}',
+                taskType: 'SYNTAX',
+                prompt: puzzle.translation,
+                wrongAnswer: state.selectedWords.join(' '),
+                correctAnswer: puzzle.correctSentence,
+                explanation: puzzle.explanation,
+                srsFront: puzzle.correctSentence,
+                srsBack: '${puzzle.grammarTopic}: ${puzzle.translation}',
+                srsExample: puzzle.explanation,
+              );
             }
           },
           builder: (context, state) {

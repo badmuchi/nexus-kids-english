@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
-import 'package:flutter/services.dart';
+import '../content/seed_asset_loader.dart';
 
 part 'app_database.g.dart';
 
@@ -218,6 +218,30 @@ class IbPortfolioEntries extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('CachedContentPackRow')
+class CachedContentPacks extends Table {
+  TextColumn get assetPath => text()();
+  TextColumn get contentHash => text()();
+  TextColumn get jsonPayload => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {assetPath};
+}
+
+@DataClassName('WritingDraftRow')
+class WritingDrafts extends Table {
+  TextColumn get id => text()();
+  TextColumn get mode => text()();
+  TextColumn get title => text()();
+  TextColumn get content => text()();
+  IntColumn get wordCount => integer().withDefault(const Constant(0))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(tables: [
   OgeGrammarTasks,
   OgeWordFormationTasks,
@@ -232,6 +256,8 @@ class IbPortfolioEntries extends Table {
   DailyQuests,
   StudyMistakes,
   IbPortfolioEntries,
+  CachedContentPacks,
+  WritingDrafts,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? driftDatabase(
@@ -243,7 +269,7 @@ class AppDatabase extends _$AppDatabase {
         ));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -257,6 +283,10 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(dailyQuests);
             await m.createTable(studyMistakes);
             await m.createTable(ibPortfolioEntries);
+          }
+          if (from < 3) {
+            await m.createTable(cachedContentPacks);
+            await m.createTable(writingDrafts);
           }
         },
       );
@@ -323,6 +353,9 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> updateSrsCard(SrsCardsCompanion card) =>
       into(srsCards).insertOnConflictUpdate(card);
+
+  Future<void> insertSrsCardIfAbsent(SrsCardsCompanion card) =>
+      into(srsCards).insert(card, mode: InsertMode.insertOrIgnore);
 
   // ---------------- Study Goals ----------------
   Future<List<StudyGoalRow>> getAllGoals() => select(studyGoals).get();
@@ -529,22 +562,78 @@ class AppDatabase extends _$AppDatabase {
   Future<void> insertIbPortfolioEntry(IbPortfolioEntriesCompanion entry) =>
       into(ibPortfolioEntries).insertOnConflictUpdate(entry);
 
-  // ---------------- Seed Initializer ----------------
+  // ---------------- Cached OTA Content Packs ----------------
+  Future<CachedContentPackRow?> getCachedContentPack(String assetPath) =>
+      (select(cachedContentPacks)..where((t) => t.assetPath.equals(assetPath))).getSingleOrNull();
+
+  Future<List<CachedContentPackRow>> getAllCachedContentPacks() =>
+      select(cachedContentPacks).get();
+
+  Future<void> upsertCachedContentPack({
+    required String assetPath,
+    required String contentHash,
+    required String jsonPayload,
+  }) =>
+      into(cachedContentPacks).insertOnConflictUpdate(
+        CachedContentPacksCompanion.insert(
+          assetPath: assetPath,
+          contentHash: contentHash,
+          jsonPayload: jsonPayload,
+          updatedAt: DateTime.now(),
+        ),
+      );
+
+  // ---------------- Writing Drafts ----------------
+  Future<WritingDraftRow?> getWritingDraft(String id) =>
+      (select(writingDrafts)..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Future<List<WritingDraftRow>> getWritingDraftsByMode(String mode) =>
+      (select(writingDrafts)
+            ..where((t) => t.mode.equals(mode))
+            ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+          .get();
+
+  Future<void> upsertWritingDraft(WritingDraftsCompanion draft) =>
+      into(writingDrafts).insertOnConflictUpdate(draft);
+
+  // ---------------- Seed Initializer (Idempotent Incremental) ----------------
   Future<void> seedDatabaseIfEmpty() async {
-    final grammarCount = await countGrammarTasks();
-    if (grammarCount == 0) {
+    final isFirstInstall = (await countGrammarTasks()) == 0;
+    await transaction(() async {
       await _seedGrammar();
       await _seedWordFormation();
       await _seedIbUnits();
       await _seedSrsCards();
       await _seedGoals();
       await _seedBadges();
-      await getUserProgress();
-    }
+    });
+    await getUserProgress();
     await getOrCreateMascotProfile();
     await getDailyQuestsForDate(formatDateKey(DateTime.now()));
-    await _seedDefaultMistakesIfEmpty();
-    await _seedDefaultIbPortfolioIfEmpty();
+    if (isFirstInstall) {
+      await _seedDefaultMistakesIfEmpty();
+      await _seedDefaultIbPortfolioIfEmpty();
+    }
+  }
+
+  /// Applies OTA JSON seed updates safely without overwriting user progress.
+  Future<void> syncTableSeedFromJson(String assetPath, String rawJson) async {
+    await transaction(() async {
+      switch (assetPath) {
+        case 'assets/seed/oge_grammar_seed.json':
+          await _seedGrammar(rawOverride: rawJson);
+        case 'assets/seed/oge_word_formation_seed.json':
+          await _seedWordFormation(rawOverride: rawJson);
+        case 'assets/seed/ib_inquiry_seed.json':
+          await _seedIbUnits(rawOverride: rawJson);
+        case 'assets/seed/srs_seed.json':
+          await _seedSrsCards(rawOverride: rawJson);
+        case 'assets/seed/goals_seed.json':
+          await _seedGoals(rawOverride: rawJson);
+        case 'assets/seed/badges_seed.json':
+          await _seedBadges(rawOverride: rawJson);
+      }
+    });
   }
 
   Future<void> _seedDefaultMistakesIfEmpty() async {
@@ -630,11 +719,12 @@ class AppDatabase extends _$AppDatabase {
     return row.read(count) ?? 0;
   }
 
-  Future<void> _seedGrammar() async {
-    final raw = await rootBundle.loadString('assets/seed/oge_grammar_seed.json');
+  Future<void> _seedGrammar({String? rawOverride}) async {
+    final raw = rawOverride ??
+        await SeedAssetLoader.instance.loadString('assets/seed/oge_grammar_seed.json');
     final list = jsonDecode(raw) as List;
     for (final item in list) {
-      await into(ogeGrammarTasks).insertOnConflictUpdate(
+      await into(ogeGrammarTasks).insert(
         OgeGrammarTasksCompanion.insert(
           id: item['id'] as String,
           baseWord: item['baseWord'] as String,
@@ -646,15 +736,17 @@ class AppDatabase extends _$AppDatabase {
           ruleExplanation: item['ruleExplanation'] as String,
           cefrLevel: Value(item['cefrLevel'] as String? ?? 'A2'),
         ),
+        mode: InsertMode.insertOrIgnore,
       );
     }
   }
 
-  Future<void> _seedWordFormation() async {
-    final raw = await rootBundle.loadString('assets/seed/oge_word_formation_seed.json');
+  Future<void> _seedWordFormation({String? rawOverride}) async {
+    final raw = rawOverride ??
+        await SeedAssetLoader.instance.loadString('assets/seed/oge_word_formation_seed.json');
     final list = jsonDecode(raw) as List;
     for (final item in list) {
-      await into(ogeWordFormationTasks).insertOnConflictUpdate(
+      await into(ogeWordFormationTasks).insert(
         OgeWordFormationTasksCompanion.insert(
           id: item['id'] as String,
           baseWord: item['baseWord'] as String,
@@ -667,15 +759,17 @@ class AppDatabase extends _$AppDatabase {
           explanation: item['explanation'] as String,
           cefrLevel: Value(item['cefrLevel'] as String? ?? 'A2'),
         ),
+        mode: InsertMode.insertOrIgnore,
       );
     }
   }
 
-  Future<void> _seedIbUnits() async {
-    final raw = await rootBundle.loadString('assets/seed/ib_inquiry_seed.json');
+  Future<void> _seedIbUnits({String? rawOverride}) async {
+    final raw = rawOverride ??
+        await SeedAssetLoader.instance.loadString('assets/seed/ib_inquiry_seed.json');
     final list = jsonDecode(raw) as List;
     for (final item in list) {
-      await into(ibInquiryUnits).insertOnConflictUpdate(
+      await into(ibInquiryUnits).insert(
         IbInquiryUnitsCompanion.insert(
           id: item['id'] as String,
           title: item['title'] as String,
@@ -687,16 +781,18 @@ class AppDatabase extends _$AppDatabase {
           inquiryQuestionsJson: jsonEncode(item['inquiryQuestions']),
           criteriaTasksJson: jsonEncode(item['criteriaTasks']),
         ),
+        mode: InsertMode.insertOrIgnore,
       );
     }
   }
 
-  Future<void> _seedSrsCards() async {
-    final raw = await rootBundle.loadString('assets/seed/srs_seed.json');
+  Future<void> _seedSrsCards({String? rawOverride}) async {
+    final raw = rawOverride ??
+        await SeedAssetLoader.instance.loadString('assets/seed/srs_seed.json');
     final list = jsonDecode(raw) as List;
     final now = DateTime.now();
     for (final item in list) {
-      await into(srsCards).insertOnConflictUpdate(
+      await into(srsCards).insert(
         SrsCardsCompanion.insert(
           id: item['id'] as String,
           frontEnglish: item['frontEnglish'] as String,
@@ -708,15 +804,17 @@ class AppDatabase extends _$AppDatabase {
           exampleTranslation: Value(item['exampleTranslation'] as String?),
           dueAt: now,
         ),
+        mode: InsertMode.insertOrIgnore,
       );
     }
   }
 
-  Future<void> _seedGoals() async {
-    final raw = await rootBundle.loadString('assets/seed/goals_seed.json');
+  Future<void> _seedGoals({String? rawOverride}) async {
+    final raw = rawOverride ??
+        await SeedAssetLoader.instance.loadString('assets/seed/goals_seed.json');
     final list = jsonDecode(raw) as List;
     for (final item in list) {
-      await into(studyGoals).insertOnConflictUpdate(
+      await into(studyGoals).insert(
         StudyGoalsCompanion.insert(
           id: item['id'] as String,
           title: item['title'] as String,
@@ -728,15 +826,17 @@ class AppDatabase extends _$AppDatabase {
           deadlineDays: item['deadlineDays'] as int,
           isPrimary: Value(item['isPrimary'] as bool? ?? false),
         ),
+        mode: InsertMode.insertOrIgnore,
       );
     }
   }
 
-  Future<void> _seedBadges() async {
-    final raw = await rootBundle.loadString('assets/seed/badges_seed.json');
+  Future<void> _seedBadges({String? rawOverride}) async {
+    final raw = rawOverride ??
+        await SeedAssetLoader.instance.loadString('assets/seed/badges_seed.json');
     final list = jsonDecode(raw) as List;
     for (final item in list) {
-      await into(userBadges).insertOnConflictUpdate(
+      await into(userBadges).insert(
         UserBadgesCompanion.insert(
           id: item['id'] as String,
           title: item['title'] as String,
@@ -745,6 +845,7 @@ class AppDatabase extends _$AppDatabase {
           category: item['category'] as String,
           isUnlocked: Value(item['isUnlocked'] as bool? ?? false),
         ),
+        mode: InsertMode.insertOrIgnore,
       );
     }
   }

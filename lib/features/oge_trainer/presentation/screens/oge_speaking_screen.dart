@@ -2,7 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/home_nav_button.dart';
 import '../../../../core/widgets/immersion_mode_toggle_button.dart';
+import '../../../../core/widgets/interactive_voice_recorder.dart';
 
 class OgeSpeakingScreen extends StatefulWidget {
   final HybridAudioPlaybackService audioService;
@@ -103,6 +105,7 @@ class _OgeSpeakingScreenState extends State<OgeSpeakingScreen> with SingleTicker
         appBar: AppBar(
           title: Text(tr('ОГЭ • Устная часть (Говорение)', 'OGE • Speaking Exam (Parts 1–3)')),
           actions: const [
+            HomeNavButton(),
             Padding(
               padding: EdgeInsets.only(right: 12),
               child: ImmersionModeToggleButton(),
@@ -358,6 +361,16 @@ class _OgeSpeakingScreenState extends State<OgeSpeakingScreen> with SingleTicker
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 16),
+          InteractiveVoiceRecorder(
+            audioService: widget.audioService,
+            label: tr(
+              'Запиши свой монолог и сравни с эталоном:',
+              'Record your monologue & compare with model:',
+            ),
+            referenceModelText:
+                'I am going to give a talk about school and my future career. Getting a good education is essential for modern teenagers because it opens doors to exciting opportunities. For me, Computer Science and English are the most useful subjects. I believe part-time holiday jobs teach responsibility. In the future, I am planning to become a software engineer. That is all I wanted to say. Thank you for listening.',
           ),
         ],
       ),

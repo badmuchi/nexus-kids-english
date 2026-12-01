@@ -24,8 +24,11 @@ jobs:
           channel: 'stable'
           cache: true
       - run: flutter pub get
+      - run: dart run tool/content_pack.dart validate
       - run: flutter analyze --no-fatal-infos
-      - run: flutter build web --release --base-href "/nexus-kids-english/"
+      - run: flutter test
+      - run: flutter build web --release --base-href "/nexus-kids-english/" --dart-define=APP_BUILD_SHA=${{ github.sha }}
+      - run: printf '{"sha":"%s","built_at":"%s"}\n' "${{ github.sha }}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > build/web/build_meta.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

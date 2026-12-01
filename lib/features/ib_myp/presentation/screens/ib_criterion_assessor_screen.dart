@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../../../../core/content/seed_asset_loader.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../domain/services/cohesive_devices_analyzer.dart';
@@ -30,7 +30,7 @@ class _IbCriterionAssessorScreenState extends State<IbCriterionAssessorScreen> w
 
   Future<void> _loadRubrics() async {
     try {
-      final raw = await rootBundle.loadString('assets/seed/ib_rubrics_seed.json');
+      final raw = await SeedAssetLoader.instance.loadString('assets/seed/ib_rubrics_seed.json');
       final list = jsonDecode(raw) as List;
       if (mounted) {
         setState(() {

@@ -1,7 +1,10 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:english_for_children/features/ib_myp/domain/services/cohesive_devices_analyzer.dart';
+import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/home_nav_button.dart';
 import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../ib_writing_bloc.dart';
 import '../ib_writing_event.dart';
@@ -37,6 +40,7 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
         appBar: AppBar(
           title: const Text('✍️ IB MYP Writing Studio'),
           actions: const [
+            HomeNavButton(),
             Padding(
               padding: EdgeInsets.only(right: 12),
               child: ImmersionModeToggleButton(),
@@ -44,12 +48,29 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
           ],
         ),
         body: BlocConsumer<IbWritingBloc, IbWritingState>(
-          listener: (context, state) {
+          listener: (context, state) async {
             if (state is IbWritingLoaded) {
               final task = state.currentTask;
               if (task != null && task.id != _lastLoadedTaskId) {
                 _lastLoadedTaskId = task.id;
-                _textController.text = state.currentText;
+                final bloc = context.read<IbWritingBloc>();
+                var restored = state.currentText;
+                if (restored.isEmpty) {
+                  try {
+                    final db = context.read<AppDatabase>();
+                    final draft = await db.getWritingDraft('ib_${task.id}');
+                    if (draft != null && draft.content.isNotEmpty) {
+                      restored = draft.content;
+                    }
+                  } catch (_) {}
+                }
+                if (!mounted) return;
+                _textController.text = restored;
+                if (restored.isNotEmpty && state.currentText.isEmpty) {
+                  bloc.add(
+                    AnalyzeTextEvent(taskId: task.id, text: restored),
+                  );
+                }
               }
             }
           },
@@ -251,6 +272,18 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
                                 score: score,
                               ),
                             );
+                        try {
+                          context.read<AppDatabase>().upsertWritingDraft(
+                                WritingDraftsCompanion(
+                                  id: Value('ib_${task.id}'),
+                                  mode: const Value('IB_WRITING'),
+                                  title: Value(task.title),
+                                  content: Value(_textController.text),
+                                  wordCount: Value(wordsCount),
+                                  updatedAt: Value(DateTime.now()),
+                                ),
+                              );
+                        } catch (_) {}
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
@@ -338,6 +371,35 @@ class _IbWritingStudioScreenState extends State<IbWritingStudioScreen> {
                           child: Text('• $s', style: const TextStyle(fontSize: 12)),
                         )),
                   ],
+                  Builder(
+                    builder: (context) {
+                      final repeated = const CohesiveDevicesAnalyzer()
+                          .findRepeatedWords(_textController.text);
+                      if (repeated.isEmpty) return const SizedBox.shrink();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Divider(height: 20),
+                          Text(
+                            tr(
+                              '🔁 Частые повторы (подбери синонимы):',
+                              '🔁 Repeated Words (try synonyms):',
+                            ),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                              color: AppTheme.accentColor,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            repeated.entries.map((e) => '${e.key} (${e.value}x)').join(', '),
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ],
               ),
             ),

@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/home_nav_button.dart';
 import '../../../../core/widgets/immersion_mode_toggle_button.dart';
 import '../../../../core/widgets/interactive_voice_recorder.dart';
+import '../../../ib_portfolio/presentation/ib_portfolio_bloc.dart';
+import '../../../ib_portfolio/presentation/ib_portfolio_event.dart';
 import '../../domain/entities/ib_speaking_entity.dart';
 import '../ib_speaking_bloc.dart';
 import '../ib_speaking_event.dart';
@@ -100,6 +103,7 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
         appBar: AppBar(
           title: const Text('🎙️ IB MYP Speaking Studio'),
           actions: const [
+            HomeNavButton(),
             Padding(
               padding: EdgeInsets.only(right: 12),
               child: ImmersionModeToggleButton(),
@@ -294,6 +298,32 @@ class _IbSpeakingStudioScreenState extends State<IbSpeakingStudioScreen> {
         InteractiveVoiceRecorder(
           audioService: widget.audioService,
           label: tr('Запись твоего ответа (Picture Description):', 'Record your response (Picture Description):'),
+          referenceModelText: task.sampleAnswer,
+          onSaveToPortfolio: () {
+            try {
+              context.read<IbPortfolioBloc>().add(
+                    AddIbPortfolioSubmission(
+                      unitId: task.id,
+                      unitTitle: task.globalContext,
+                      criterion: 'Criterion C (Speaking)',
+                      taskTitle: task.title,
+                      content:
+                          'Spoken Practice Recorded (${_formatTime(task.speakTimeSeconds - _secondsLeft > 0 ? task.speakTimeSeconds - _secondsLeft : task.speakTimeSeconds)}). Topic: ${task.topic}. Key phrases: ${task.phraseBank.take(3).join(" | ")}',
+                      scoreOutOf8: _selfScore,
+                    ),
+                  );
+            } catch (_) {}
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  tr(
+                    '🎙️ Устный ответ сохранён в IB Портфолио!',
+                    '🎙️ Speaking take saved to IB Portfolio!',
+                  ),
+                ),
+              ),
+            );
+          },
         ),
         const SizedBox(height: 16),
         Card(

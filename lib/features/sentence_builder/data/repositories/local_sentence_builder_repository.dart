@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/services.dart';
+import '../../../../core/content/seed_asset_loader.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
 import '../../domain/entities/sentence_puzzle_entity.dart';
@@ -7,12 +7,15 @@ import '../../domain/repositories/sentence_builder_repository.dart';
 
 class LocalSentenceBuilderRepository implements SentenceBuilderRepository {
   List<SentencePuzzleEntity>? _cached;
+  int _loadedRevision = -1;
 
   @override
   Future<Result<List<SentencePuzzleEntity>>> getAllPuzzles() async {
     try {
-      if (_cached == null) {
-        final raw = await rootBundle.loadString('assets/seed/sentence_puzzles_seed.json');
+      final rev = SeedAssetLoader.instance.contentRevision;
+      if (_cached == null || _loadedRevision != rev) {
+        final raw = await SeedAssetLoader.instance.loadString('assets/seed/sentence_puzzles_seed.json');
+        _loadedRevision = rev;
         final list = jsonDecode(raw) as List;
         _cached = list.map((item) {
           final wordsList = (item['words'] as List).map((w) => w.toString()).toList();

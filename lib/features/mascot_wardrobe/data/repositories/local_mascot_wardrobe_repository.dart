@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
-import 'package:flutter/services.dart';
+import '../../../../core/content/seed_asset_loader.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
@@ -11,12 +11,13 @@ class LocalMascotWardrobeRepository implements MascotWardrobeRepository {
   final AppDatabase? _db;
   List<MascotAccessoryEntity>? _accessories;
   List<BadgeEntity>? _badges;
+  int _badgesRevision = -1;
   String? _equippedHatId = 'acc_headphones';
 
   LocalMascotWardrobeRepository([this._db]);
 
   Future<List<Map<String, dynamic>>> _loadAccessoryTemplates() async {
-    final raw = await rootBundle.loadString('assets/seed/mascot_rewards_seed.json');
+    final raw = await SeedAssetLoader.instance.loadString('assets/seed/mascot_rewards_seed.json');
     final data = jsonDecode(raw) as Map<String, dynamic>;
     return (data['accessories'] as List).cast<Map<String, dynamic>>();
   }
@@ -79,8 +80,10 @@ class LocalMascotWardrobeRepository implements MascotWardrobeRepository {
   @override
   Future<Result<List<BadgeEntity>>> getBadges() async {
     try {
-      if (_badges == null) {
-        final raw = await rootBundle.loadString('assets/seed/mascot_rewards_seed.json');
+      final rev = SeedAssetLoader.instance.contentRevision;
+      if (_badges == null || _badgesRevision != rev) {
+        final raw = await SeedAssetLoader.instance.loadString('assets/seed/mascot_rewards_seed.json');
+        _badgesRevision = rev;
         final data = jsonDecode(raw) as Map<String, dynamic>;
         final badgeList = data['badges'] as List;
         _badges = badgeList.map((item) {

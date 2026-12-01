@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../../../core/audio/hybrid_audio_playback_service.dart';
+import '../../../../core/learning/adaptive_mistake_helper.dart';
 import '../../../../core/settings/immersion_mode_controller.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/immersion_mode_toggle_button.dart';
@@ -76,6 +77,19 @@ class _VerbsBlitzQuizScreenState extends State<VerbsBlitzQuizScreen> {
         widget.audioService.speakText('Great! $correctAnswer');
       } else {
         widget.audioService.speakText('Correct was $correctAnswer');
+        recordLearningMistake(
+          context,
+          id: 'verb_${currentVerb.id}_${_askForV2 ? "v2" : "v3"}',
+          taskType: 'VERBS',
+          prompt: '${currentVerb.v1} → ${_askForV2 ? "V2 (Past Simple)" : "V3 (Past Participle)"}',
+          wrongAnswer: option,
+          correctAnswer: correctAnswer,
+          explanation: '${currentVerb.v1} - ${currentVerb.v2} - ${currentVerb.v3} (${currentVerb.translation})',
+          srsFront: '${currentVerb.v1} - ${currentVerb.v2} - ${currentVerb.v3}',
+          srsBack: currentVerb.translation,
+          srsExample: currentVerb.exampleSentence,
+          cefrLevel: 'A2',
+        );
       }
     });
 
