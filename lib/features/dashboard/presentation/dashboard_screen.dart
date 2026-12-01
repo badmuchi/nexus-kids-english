@@ -96,123 +96,145 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() => _currentAccent = newAccent);
   }
 
+  String _tr(bool englishOnly, String ru, String en) => englishOnly ? en : ru;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'English Master • 13',
-          style: TextStyle(fontWeight: FontWeight.w800),
-        ),
-        actions: [
-          const ImmersionModeToggleButton(),
-          const SizedBox(width: 4),
-          ValueListenableBuilder<ThemeMode>(
-            valueListenable: ThemeModeController.instance,
-            builder: (context, _, __) {
-              final isDark = ThemeModeController.instance.isDarkActive(
-                MediaQuery.platformBrightnessOf(context),
-              );
-              return IconButton(
-                icon: Icon(
-                  isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                  color: isDark ? AppTheme.accentColor : AppTheme.primaryColor,
-                ),
-                tooltip: isDark ? 'Светлая тема' : 'Темная молодежная тема',
-                onPressed: () {
-                  ThemeModeController.instance.toggle(
-                    MediaQuery.platformBrightnessOf(context),
-                  );
-                },
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.emoji_events_outlined, color: AppTheme.accentColor),
-            tooltip: 'Мои ачивки',
-            onPressed: () {
-              context.read<BadgesBloc>().add(const LoadBadgesEvent());
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const BadgesScreen()),
-              );
-            },
-          ),
-          TextButton.icon(
-            style: TextButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            ),
-            icon: Icon(
-              _currentAccent == 'en-US' ? Icons.flag : Icons.flag_outlined,
-              size: 18,
-              color: AppTheme.primaryColor,
-            ),
-            label: Text(
-              _currentAccent == 'en-US' ? 'US Accent' : 'UK Accent',
-              style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor),
-            ),
-            onPressed: _toggleAccent,
-          ),
-          const SizedBox(width: 16),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildMascotCard(context),
-            const SizedBox(height: 16),
-            _buildKidsArenaSection(context),
-            const SizedBox(height: 20),
-            _buildHeroBanner(),
-            const SizedBox(height: 16),
-            _buildFullExamBanner(context),
-            const SizedBox(height: 16),
-            _buildReadinessCard(context),
-            const SizedBox(height: 24),
-            const Text(
-              'Тренировочные разделы ОГЭ (7–9 класс):',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            _buildOgeGrid(context),
-            const SizedBox(height: 24),
-            const Text(
-              'Международный бакалавриат (IB MYP Phase 3/4):',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            _buildIbGrid(context),
-            const SizedBox(height: 24),
-            const Text(
-              'Международные экзамены (TOEFL & IELTS Bridge):',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            _buildGlobalExamBridgeCard(context),
-          const SizedBox(height: 12),
-          _buildSpeakingCoachCard(context),
-            const SizedBox(height: 24),
-            const Text(
-              'Словарь и системные цели:',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            _buildSystemGrid(context),
-            const SizedBox(height: 20),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMascotCard(BuildContext context) {
     return ValueListenableBuilder<bool>(
       valueListenable: ImmersionModeController.instance,
       builder: (context, englishOnly, _) {
-        String tr(String ru, String en) => englishOnly ? en : ru;
-        return BlocBuilder<MascotWardrobeBloc, MascotWardrobeState>(
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text(
+              'English Master • 13',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
+            actions: [
+              const ImmersionModeToggleButton(),
+              const SizedBox(width: 4),
+              ValueListenableBuilder<ThemeMode>(
+                valueListenable: ThemeModeController.instance,
+                builder: (context, _, __) {
+                  final isDark = ThemeModeController.instance.isDarkActive(
+                    MediaQuery.platformBrightnessOf(context),
+                  );
+                  return IconButton(
+                    icon: Icon(
+                      isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                      color: isDark ? AppTheme.accentColor : AppTheme.primaryColor,
+                    ),
+                    tooltip: isDark
+                        ? _tr(englishOnly, 'Светлая тема', 'Light theme')
+                        : _tr(englishOnly, 'Темная молодежная тема', 'Dark theme'),
+                    onPressed: () {
+                      ThemeModeController.instance.toggle(
+                        MediaQuery.platformBrightnessOf(context),
+                      );
+                    },
+                  );
+                },
+              ),
+              IconButton(
+                icon: const Icon(Icons.emoji_events_outlined, color: AppTheme.accentColor),
+                tooltip: _tr(englishOnly, 'Мои ачивки', 'My Badges'),
+                onPressed: () {
+                  context.read<BadgesBloc>().add(const LoadBadgesEvent());
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const BadgesScreen()),
+                  );
+                },
+              ),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                ),
+                icon: Icon(
+                  _currentAccent == 'en-US' ? Icons.flag : Icons.flag_outlined,
+                  size: 18,
+                  color: AppTheme.primaryColor,
+                ),
+                label: Text(
+                  _currentAccent == 'en-US' ? 'US Accent' : 'UK Accent',
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor),
+                ),
+                onPressed: _toggleAccent,
+              ),
+              const SizedBox(width: 16),
+            ],
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildMascotCard(context, englishOnly),
+                const SizedBox(height: 16),
+                _buildKidsArenaSection(context, englishOnly),
+                const SizedBox(height: 20),
+                _buildHeroBanner(englishOnly),
+                const SizedBox(height: 16),
+                _buildFullExamBanner(context, englishOnly),
+                const SizedBox(height: 16),
+                _buildReadinessCard(context, englishOnly),
+                const SizedBox(height: 24),
+                Text(
+                  _tr(
+                    englishOnly,
+                    'Тренировочные разделы ОГЭ (7–9 класс):',
+                    'OGE Practice Modules (Grades 7–9):',
+                  ),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                _buildOgeGrid(context, englishOnly),
+                const SizedBox(height: 24),
+                Text(
+                  _tr(
+                    englishOnly,
+                    'Международный бакалавриат (IB MYP Phase 3/4):',
+                    'International Baccalaureate (IB MYP Phase 3/4):',
+                  ),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                _buildIbGrid(context, englishOnly),
+                const SizedBox(height: 24),
+                Text(
+                  _tr(
+                    englishOnly,
+                    'Международные экзамены (TOEFL & IELTS Bridge):',
+                    'Global Exam Bridge (TOEFL & IELTS):',
+                  ),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                _buildGlobalExamBridgeCard(context),
+                const SizedBox(height: 12),
+                _buildSpeakingCoachCard(context, englishOnly),
+                const SizedBox(height: 24),
+                Text(
+                  _tr(
+                    englishOnly,
+                    'Словарь и системные цели:',
+                    'Vocabulary & Study Systems:',
+                  ),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                _buildSystemGrid(context, englishOnly),
+                const SizedBox(height: 20),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildMascotCard(BuildContext context, bool englishOnly) {
+    String tr(String ru, String en) => _tr(englishOnly, ru, en);
+    return BlocBuilder<MascotWardrobeBloc, MascotWardrobeState>(
           builder: (context, wardrobeState) {
             final equippedEmoji =
                 wardrobeState is MascotWardrobeLoaded && wardrobeState.equippedItem != null
@@ -399,24 +421,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
             );
           },
         );
-      },
-    );
   }
 
-  Widget _buildKidsArenaSection(BuildContext context) {
+  Widget _buildKidsArenaSection(BuildContext context, bool englishOnly) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              '🎮 Интерактивная Арена (5–7 класс):',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            Text(
+              _tr(
+                englishOnly,
+                '🎮 Интерактивная Арена (5–7 класс):',
+                '🎮 Interactive Arena (Grades 5–7):',
+              ),
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             ),
             TextButton.icon(
               icon: const Icon(Icons.military_tech, size: 16, color: AppTheme.accentColor),
-              label: const Text('Бейджи', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.accentColor)),
+              label: Text(
+                _tr(englishOnly, 'Бейджи', 'Badges'),
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.accentColor),
+              ),
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const AchievementsScreen()),
@@ -431,8 +458,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: '⚡ Арена глаголов\n(V1 → V2 → V3)',
-                subtitle: 'Атлас рифмовок и блиц-квиз',
+                title: _tr(
+                  englishOnly,
+                  '⚡ Арена глаголов\n(V1 → V2 → V3)',
+                  '⚡ Verbs Arena\n(V1 → V2 → V3)',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Атлас рифмовок и блиц-квиз',
+                  'Rhyme atlas & blitz quiz',
+                ),
                 icon: Icons.flash_on,
                 color: const Color(0xFFD97706),
                 onTap: () {
@@ -449,8 +484,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: '🧩 Пазл фраз\nSentence Builder',
-                subtitle: 'Порядок слов без ошибок',
+                title: _tr(
+                  englishOnly,
+                  '🧩 Пазл фраз\nSentence Builder',
+                  '🧩 Sentence Builder\nWord Order Lab',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Порядок слов без ошибок',
+                  'Master syntax & word order',
+                ),
                 icon: Icons.extension,
                 color: const Color(0xFF4F46E5),
                 onTap: () {
@@ -470,8 +513,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: '🎯 Minimal Pairs\nСлуховая лаба',
-                subtitle: 'Sheep / Ship и звуки',
+                title: _tr(
+                  englishOnly,
+                  '🎯 Minimal Pairs\nСлуховая лаба',
+                  '🎯 Minimal Pairs\nListening Lab',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Sheep / Ship и звуки',
+                  'Sheep / Ship & ear training',
+                ),
                 icon: Icons.hearing,
                 color: const Color(0xFF059669),
                 onTap: () {
@@ -487,8 +538,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: '🎒 Симулятор ВПР\n5, 6, 7 классы',
-                subtitle: 'Все 4 задания ВПР РФ',
+                title: _tr(
+                  englishOnly,
+                  '🎒 Симулятор ВПР\n5, 6, 7 классы',
+                  '🎒 VPR Simulator\nGrades 5, 6, 7',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Все 4 задания ВПР РФ',
+                  'All 4 national test parts',
+                ),
                 icon: Icons.school,
                 color: const Color(0xFF0284C7),
                 onTap: () {
@@ -510,7 +569,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: _buildActionTile(
                 context,
                 title: '🎙️ IB Speaking\nStudio (Crit. C)',
-                subtitle: 'Таймер и банк речевых клише',
+                subtitle: _tr(
+                  englishOnly,
+                  'Таймер и банк речевых клише',
+                  'Timer & speaking phrase bank',
+                ),
                 icon: Icons.mic,
                 color: const Color(0xFF9333EA),
                 onTap: () {
@@ -527,7 +590,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: _buildActionTile(
                 context,
                 title: '✍️ IB Writing\nStudio (Crit. D)',
-                subtitle: 'Трекер связующих слов',
+                subtitle: _tr(
+                  englishOnly,
+                  'Трекер связующих слов',
+                  'Cohesive linkers tracker',
+                ),
                 icon: Icons.draw,
                 color: const Color(0xFFEA580C),
                 onTap: () {
@@ -547,8 +614,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: '📚 Reading Lab\nСмысловое чтение',
-                subtitle: 'Рассказы, аудио и квиз',
+                title: _tr(
+                  englishOnly,
+                  '📚 Reading Lab\nСмысловое чтение',
+                  '📚 Reading Lab\nStories & Quiz',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Рассказы, аудио и квиз',
+                  'Graded stories, audio & quiz',
+                ),
                 icon: Icons.auto_stories,
                 color: const Color(0xFF0D9488),
                 onTap: () {
@@ -564,8 +639,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: '⚔️ Дуэль со Спарки\nБлиц 60 сек',
-                subtitle: 'Битва на скорость реакции',
+                title: _tr(
+                  englishOnly,
+                  '⚔️ Дуэль со Спарки\nБлиц 60 сек',
+                  '⚔️ Sparky Duel\n60-sec Blitz',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Битва на скорость реакции',
+                  'Fast-paced quiz battle',
+                ),
                 icon: Icons.sports_esports,
                 color: const Color(0xFFDC2626),
                 onTap: () {
@@ -583,7 +666,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildHeroBanner() {
+  Widget _buildHeroBanner(bool englishOnly) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -600,25 +683,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Привет! Готовимся к максимуму 🚀',
-                  style: TextStyle(
+                Text(
+                  _tr(
+                    englishOnly,
+                    'Привет! Готовимся к максимуму 🚀',
+                    'Hey! Aiming for top scores 🚀',
+                  ),
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  'ОГЭ 7–9 класс + Международный бакалавриат (IB MYP).',
-                  style: TextStyle(color: Colors.white70, fontSize: 13),
+                Text(
+                  _tr(
+                    englishOnly,
+                    'ОГЭ 7–9 класс + Международный бакалавриат (IB MYP).',
+                    'OGE Grades 7–9 + International Baccalaureate (IB MYP).',
+                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    _buildPill('🔥 5 дней подряд', Colors.white.withValues(alpha: 0.2)),
+                    _buildPill(
+                      _tr(englishOnly, '🔥 5 дней подряд', '🔥 5-day streak'),
+                      Colors.white.withValues(alpha: 0.2),
+                    ),
                     const SizedBox(width: 8),
-                    _buildPill('🎯 15 мин/день', Colors.white.withValues(alpha: 0.2)),
+                    _buildPill(
+                      _tr(englishOnly, '🎯 15 мин/день', '🎯 15 min/day'),
+                      Colors.white.withValues(alpha: 0.2),
+                    ),
                   ],
                 ),
               ],
@@ -638,7 +735,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildFullExamBanner(BuildContext context) {
+  Widget _buildFullExamBanner(BuildContext context, bool englishOnly) {
     return Card(
       color: const Color(0xFF0F172A),
       child: InkWell(
@@ -662,18 +759,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: const Icon(Icons.timer_outlined, color: AppTheme.accentColor, size: 32),
               ),
               const SizedBox(width: 16),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Полный симулятор экзамена ОГЭ',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                      _tr(
+                        englishOnly,
+                        'Полный симулятор экзамена ОГЭ',
+                        'Full OGE Exam Simulator',
+                      ),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
-                      '120 минут • 68 баллов • Перевод в оценку 2–5',
-                      style: TextStyle(color: Colors.white70, fontSize: 13),
+                      _tr(
+                        englishOnly,
+                        '120 минут • 68 баллов • Перевод в оценку 2–5',
+                        '120 mins • 68 points • Grade conversion 2–5',
+                      ),
+                      style: const TextStyle(color: Colors.white70, fontSize: 13),
                     ),
                   ],
                 ),
@@ -700,7 +805,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildReadinessCard(BuildContext context) {
+  Widget _buildReadinessCard(BuildContext context, bool englishOnly) {
     return BlocBuilder<GoalsBloc, GoalsState>(
       builder: (context, state) {
         int percent = 62;
@@ -744,13 +849,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Готовность к ОГЭ: 68/68 баллов',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        Text(
+                          _tr(
+                            englishOnly,
+                            'Готовность к ОГЭ: 68/68 баллов',
+                            'OGE Readiness: 68/68 points',
+                          ),
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Нажми, чтобы открыть детальный аналитический отчет.',
+                          _tr(
+                            englishOnly,
+                            'Нажми, чтобы открыть детальный аналитический отчет.',
+                            'Tap to open detailed analytics & readiness report.',
+                          ),
                           style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                         ),
                       ],
@@ -766,7 +879,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildOgeGrid(BuildContext context) {
+  Widget _buildOgeGrid(BuildContext context, bool englishOnly) {
     return Column(
       children: [
         Row(
@@ -774,8 +887,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: 'Аудирование\nОГЭ (1–11)',
-                subtitle: 'Диалоги и таблица фактов',
+                title: _tr(
+                  englishOnly,
+                  'Аудирование\nОГЭ (1–11)',
+                  'Listening\nOGE (1–11)',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Диалоги и таблица фактов',
+                  'Dialogues & fact table',
+                ),
                 icon: Icons.headphones,
                 color: const Color(0xFF2563EB),
                 onTap: () {
@@ -794,8 +915,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: 'Чтение текстов\nОГЭ (12–19)',
-                subtitle: 'Заголовки и True/False',
+                title: _tr(
+                  englishOnly,
+                  'Чтение текстов\nОГЭ (12–19)',
+                  'Reading Texts\nOGE (12–19)',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Заголовки и True/False',
+                  'Headings & True/False',
+                ),
                 icon: Icons.menu_book,
                 color: const Color(0xFF0D9488),
                 onTap: () {
@@ -817,8 +946,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: 'Грамматика\nОГЭ (20–28)',
-                subtitle: 'Времена, пассив, условные',
+                title: _tr(
+                  englishOnly,
+                  'Грамматика\nОГЭ (20–28)',
+                  'Grammar\nOGE (20–28)',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Времена, пассив, условные',
+                  'Tenses, passive, conditionals',
+                ),
                 icon: Icons.edit_note,
                 color: AppTheme.primaryColor,
                 onTap: () {
@@ -835,8 +972,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: 'Словообразование\nОГЭ (29–34)',
-                subtitle: 'Суффиксы и приставки',
+                title: _tr(
+                  englishOnly,
+                  'Словообразование\nОГЭ (29–34)',
+                  'Word Formation\nOGE (29–34)',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Суффиксы и приставки',
+                  'Prefixes & suffixes',
+                ),
                 icon: Icons.build_outlined,
                 color: AppTheme.secondaryColor,
                 onTap: () {
@@ -857,8 +1002,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: 'Email Другу\nЗадание 35',
-                subtitle: 'Счетчик 100-120 слов',
+                title: _tr(
+                  englishOnly,
+                  'Email Другу\nЗадание 35',
+                  'Friend Email\nTask 35',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Счетчик 100-120 слов',
+                  '100–120 word counter',
+                ),
                 icon: Icons.mark_email_read_outlined,
                 color: const Color(0xFF8B5CF6),
                 onTap: () {
@@ -872,8 +1025,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: 'Устная часть\nГоворение 1–3',
-                subtitle: 'Чтение, диалог, монолог',
+                title: _tr(
+                  englishOnly,
+                  'Устная часть\nГоворение 1–3',
+                  'Speaking Exam\nParts 1–3',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Чтение, диалог, монолог',
+                  'Read aloud, Q&A, monologue',
+                ),
                 icon: Icons.record_voice_over_outlined,
                 color: AppTheme.accentColor,
                 onTap: () {
@@ -891,14 +1052,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildIbGrid(BuildContext context) {
+  Widget _buildIbGrid(BuildContext context, bool englishOnly) {
     return Row(
       children: [
         Expanded(
           child: _buildActionTile(
             context,
             title: 'IB MYP Units\nPhase 3/4',
-            subtitle: 'Исследовательские темы',
+            subtitle: _tr(
+              englishOnly,
+              'Исследовательские темы',
+              'Global inquiry units',
+            ),
             icon: Icons.public,
             color: const Color(0xFF059669),
             onTap: () {
@@ -913,8 +1078,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Expanded(
           child: _buildActionTile(
             context,
-            title: 'Критериальный\nАсессор (1–8)',
-            subtitle: 'Рубрики & Анализ связок',
+            title: _tr(
+              englishOnly,
+              'Критериальный\nАсессор (1–8)',
+              'Criterion\nAssessor (1–8)',
+            ),
+            subtitle: _tr(
+              englishOnly,
+              'Рубрики & Анализ связок',
+              'Rubrics & cohesion check',
+            ),
             icon: Icons.rule,
             color: const Color(0xFFD97706),
             onTap: () {
@@ -928,8 +1101,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-
-  Widget _buildSpeakingCoachCard(BuildContext context) {
+  Widget _buildSpeakingCoachCard(BuildContext context, bool englishOnly) {
     return Card(
       elevation: 3,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -963,22 +1135,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: const Icon(Icons.record_voice_over_rounded, color: Colors.white, size: 30),
               ),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Разговор по уровням (A2 → C1)',
-                      style: TextStyle(
+                      _tr(
+                        englishOnly,
+                        'Разговор по уровням (A2 → C1)',
+                        'Speaking Coach (A2 → C1)',
+                      ),
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
-                      'Живые диалоги (US/UK) • Запись речи • EN Only',
-                      style: TextStyle(
+                      _tr(
+                        englishOnly,
+                        'Живые диалоги (US/UK) • Запись речи • RU/EN',
+                        'Natural dialogues (US/UK) • Mic shadowing • EN Only',
+                      ),
+                      style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
                       ),
@@ -1060,7 +1240,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildSystemGrid(BuildContext context) {
+  Widget _buildSystemGrid(BuildContext context, bool englishOnly) {
     return Column(
       children: [
         Row(
@@ -1068,8 +1248,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: 'SRS Карточки\nЛексика & Аудио',
-                subtitle: 'Интервалы FSRS',
+                title: _tr(
+                  englishOnly,
+                  'SRS Карточки\nЛексика & Аудио',
+                  'SRS Flashcards\nVocab & Audio',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Интервалы FSRS',
+                  'FSRS spaced repetition',
+                ),
                 icon: Icons.view_carousel_outlined,
                 color: const Color(0xFFEC4899),
                 onTap: () {
@@ -1086,8 +1274,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: 'Мои цели\nи привычки',
-                subtitle: 'Рубеж 68/68 баллов',
+                title: _tr(
+                  englishOnly,
+                  'Мои цели\nи привычки',
+                  'My Goals\n& Habits',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Рубеж 68/68 баллов',
+                  'Target: 68/68 score',
+                ),
                 icon: Icons.track_changes,
                 color: const Color(0xFF3B82F6),
                 onTap: () {
@@ -1106,8 +1302,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: 'Кабинет\nрепетитора',
-                subtitle: 'Табель, PDF и экспорт',
+                title: _tr(
+                  englishOnly,
+                  'Кабинет\nрепетитора',
+                  'Tutor &\nParent Report',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Табель, PDF и экспорт',
+                  'Progress card & PDF export',
+                ),
                 icon: Icons.assignment_ind_rounded,
                 color: const Color(0xFF7C3AED),
                 onTap: () {
@@ -1121,8 +1325,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(
               child: _buildActionTile(
                 context,
-                title: 'Тетрадь\nошибок',
-                subtitle: 'Блиц-закрепление правил',
+                title: _tr(
+                  englishOnly,
+                  'Тетрадь\nошибок',
+                  'Mistake\nNotebook',
+                ),
+                subtitle: _tr(
+                  englishOnly,
+                  'Блиц-закрепление правил',
+                  'Quick rule reinforcement',
+                ),
                 icon: Icons.fact_check_outlined,
                 color: const Color(0xFFE11D48),
                 onTap: () {
